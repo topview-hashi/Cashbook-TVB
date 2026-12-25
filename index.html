@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Site CashBook (Multi-Company)</title>
+    <title>CashBook (Multi-Company)</title>
     <meta name="theme-color" content="#1d4ed8">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Site CashBook">
+    <meta name="apple-mobile-web-app-title" content="CashBook">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><text x='50' y='67' font-size='56' font-family='Arial,sans-serif' font-weight='bold' text-anchor='middle' fill='white'>₹</text></svg>">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -303,8 +303,69 @@
         }
         .filter-panel-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
             gap: 8px;
+        }
+        /* Track Book Modal Styles */
+        .track-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .track-tab-btn {
+            background: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 4px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .track-tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .track-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .track-sum-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .track-sum-box .t-lbl { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+        .track-sum-box .t-val { font-size: 14px; font-weight: 800; color: var(--text); }
+        .track-sum-box .t-val.in { color: var(--in-color); }
+        .track-sum-box .t-val.out { color: var(--out-color); }
+        .track-item-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            border-left: 4px solid var(--primary);
+        }
+        .track-item-card.in { border-left-color: var(--in-color); }
+        .track-item-card.out { border-left-color: var(--out-color); }
+        html[data-theme="dark"] .track-tab-btn:not(.active),
+        html[data-theme="dark"] .track-sum-box,
+        html[data-theme="dark"] .track-item-card {
+            background: #0f172a;
+            border-color: var(--border);
+            color: var(--text);
         }
         @media (max-width: 520px) {
             .filter-panel-grid {
@@ -739,38 +800,65 @@
         }
         .rpt-header {
             border-bottom: 2px solid #0f172a;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
-            text-align: center;
+            padding-bottom: 7px;
+            margin-bottom: 10px;
+            text-align: left;
         }
         .rpt-top-meta {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            gap: 10px;
-            font-size: 11px;
-            color: #475569;
+            gap: 12px;
             margin-bottom: 6px;
             text-align: left;
         }
+        .rpt-header-left {
+            text-align: left;
+            flex: 1;
+            min-width: 0;
+        }
+        .rpt-header-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
         .rpt-gen-on {
+            font-size: 11px;
             color: #475569;
             font-weight: 600;
             white-space: nowrap;
+            text-align: right;
+            margin: 0;
         }
         .rpt-doc-label {
+            font-size: 15px;
             color: #0f172a;
-            font-weight: 700;
-            text-align: right;
-            white-space: nowrap;
+            font-weight: 800;
+            margin: 0;
+            text-align: left;
         }
-        .rpt-company { font-size: 21px; font-weight: 800; margin: 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.3px; text-align: center; }
-        .rpt-comp-sub { font-size: 12.5px; color: #334155; margin: 3px 0 0; font-weight: 600; text-align: center; }
-        .rpt-site { font-size: 15px; font-weight: 700; color: #0f172a; margin: 8px 0 0; text-align: center; }
+        .rpt-duration-top {
+            font-size: 12px;
+            color: #334155;
+            font-weight: 600;
+            margin: 3px 0 0;
+            text-align: left;
+        }
+        .rpt-company { font-size: 16px; font-weight: 800; margin: 0; color: #0f172a; text-transform: uppercase; letter-spacing: 0.2px; text-align: right; }
+        .rpt-comp-sub { font-size: 11px; color: #334155; margin: 2px 0 0; font-weight: 600; text-align: right; }
+        .rpt-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin: 8px 0 0;
+            flex-wrap: wrap;
+        }
+        .rpt-site { font-size: 15px; font-weight: 700; color: #0f172a; margin: 0; text-align: left; }
+        .rpt-meta-lbl { font-size: 12px; font-weight: 600; color: #334155; margin-right: 4px; }
         .rpt-site-lbl { font-size: 12px; font-weight: 600; color: #334155; margin-right: 4px; }
         .rpt-site-val { font-size: 15px; font-weight: 700; color: var(--primary); }
         .rpt-duration { font-size: 13.5px; font-weight: 800; color: var(--primary); margin: 6px 0 0; background: none; display: block; padding: 0; border: none; text-align: center; }
-        .rpt-sub { font-size: 11.5px; color: #64748b; margin: 4px 0 0; text-align: center; }
+        .rpt-sub { font-size: 11.5px; color: #64748b; margin: 0; text-align: right; }
         .rpt-sec-row {
             display: flex;
             justify-content: space-between;
@@ -796,6 +884,14 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
             margin-bottom: 14px;
+        }
+        .rpt-summary.cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        @media (max-width: 560px) {
+            .rpt-summary.cols-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
         .rpt-sum-box {
             border: 1px solid #cbd5e1;
@@ -829,7 +925,41 @@
         table.rpt-table td.date-col, table.rpt-table th.date-col { white-space: nowrap; }
         table.rpt-table td.nowrap-col, table.rpt-table th.nowrap-col { white-space: nowrap; }
         table.rpt-table td.remark-col { word-break: break-word; overflow-wrap: anywhere; }
-        .rpt-sec-title { font-size: 13.5px; font-weight: 800; color: var(--primary); margin: 18px 0 6px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; text-transform: uppercase; }
+        .rpt-sec-title { font-size: 13.5px; font-weight: 800; color: #0f172a; margin: 18px 0 6px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; text-transform: uppercase; }
+        .rpt-notes-section {
+            margin-top: 18px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            background: #f8fafc;
+            page-break-inside: avoid;
+        }
+        .rpt-notes-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0 0 6px 0;
+            text-transform: uppercase;
+        }
+        .rpt-notes-list {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 12px;
+            color: #1e293b;
+        }
+        .rpt-notes-list li {
+            margin-bottom: 4px;
+            line-height: 1.4;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+        .rpt-notes-list li:last-child { margin-bottom: 0; }
+        .rpt-note-meta {
+            font-size: 10px;
+            color: #64748b;
+            margin-left: 6px;
+        }
         .txt-in { color: var(--in-color); font-weight: 700; }
         .txt-out { color: var(--out-color); font-weight: 700; }
         .txt-bal { color: #0f172a; font-weight: 700; }
@@ -1128,6 +1258,89 @@
             color: white;
         }
 
+
+        /* PDF Page Custom Layout Classes */
+        .pdf-page-compact .rpt-table th, .pdf-page-compact .rpt-table td { padding: 4px 5px; }
+        .pdf-page-spacious .rpt-table th, .pdf-page-spacious .rpt-table td { padding: 9px 10px; }
+        .pdf-hide-gridlines table.rpt-table th, .pdf-hide-gridlines table.rpt-table td { border-left: none; border-right: none; }
+        .pdf-hide-zebra table.rpt-table tr:nth-child(even) td { background: transparent !important; }
+        .pdf-header-left .rpt-top-meta { flex-direction: row-reverse; }
+        .pdf-header-left .rpt-company, .pdf-header-left .rpt-comp-sub { text-align: left; }
+        .pdf-header-left .rpt-header-left, .pdf-header-left .rpt-doc-label, .pdf-header-left .rpt-duration-top { text-align: right; }
+        .pdf-header-center .rpt-top-meta { flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+        .pdf-header-center .rpt-company, .pdf-header-center .rpt-comp-sub,
+        .pdf-header-center .rpt-header-left, .pdf-header-center .rpt-doc-label, .pdf-header-center .rpt-duration-top { text-align: center; }
+        .pdf-footer-bar {
+            margin-top: 14px;
+            padding-top: 6px;
+            border-top: 1px solid #cbd5e1;
+            font-size: 10.5px;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pdf-sign-row {
+            margin-top: 26px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+            page-break-inside: avoid;
+        }
+        .pdf-sign-box {
+            border-top: 1px solid #64748b;
+            padding-top: 4px;
+            min-width: 140px;
+            text-align: center;
+        }
+        #dynamicPrintStyle {}
+
+
+        .rpt-collapse-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .rpt-collapse-header {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+        }
+        .rpt-collapse-arrow {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .rpt-collapse-body {
+            padding: 0 12px 12px;
+            display: none;
+        }
+        .rpt-collapse-box.open .rpt-collapse-body {
+            display: block;
+        }
+        html[data-theme="dark"] .rpt-collapse-box {
+            background: #0f172a;
+            border-color: var(--border);
+        }
+        html[data-theme="dark"] .rpt-collapse-header {
+            color: var(--text);
+        }
+
         /* Print Layout */
         #printArea { display: none; }
         @media print {
@@ -1247,9 +1460,9 @@
                 <span class="sync-dot"></span>
                 <span class="sync-icon">☁</span>
             </button>
-            <button class="lang-btn" id="langToggleSite" onclick="toggleLanguage()">EN</button>
+            <button class="icon-btn" id="btnSiteTrackBook" title="Track Book" onclick="openTrackBookModal()">📊</button>
             <button class="icon-btn" id="btnSitePdfSettings" title="PDF Settings" onclick="openPdfSettingsModal()">📄</button>
-            <button class="icon-btn" id="btnSiteSettings" onclick="openSiteSettings()">⋮</button>
+            <button class="icon-btn" id="btnSiteSettings" onclick="openSiteMenu()">⋮</button>
         </div>
     </div>
 
@@ -1279,7 +1492,11 @@
             </button>
         </div>
         <div id="filterPanel" class="filter-panel hidden">
-            <div class="filter-panel-grid">
+            <div class="filter-panel-grid" id="filterPanelGrid">
+                <div class="filter-field">
+                    <label id="lblFilterType"></label>
+                    <select id="filterType" class="filter-select" onchange="renderEntries()"></select>
+                </div>
                 <div class="filter-field">
                     <label id="lblFilterMode"></label>
                     <select id="filterMode" class="filter-select" onchange="renderEntries()"></select>
@@ -1292,6 +1509,7 @@
                     <label id="lblFilterParty"></label>
                     <select id="filterParty" class="filter-select" onchange="renderEntries()"></select>
                 </div>
+                <div id="filterCustomColsContainer" style="display:contents;"></div>
             </div>
             <div class="filter-panel-footer">
                 <button type="button" id="btnClearFilters" class="filter-clear-btn" onclick="clearAllFilters()"></button>
@@ -1301,8 +1519,6 @@
         <div class="action-chips">
             <button class="chip primary" id="chipReport" onclick="openReportModal()"></button>
             <button class="chip" id="chipNotes" onclick="openSiteNotesModal()"></button>
-            <button class="chip" id="chipCsv" onclick="exportCSV()"></button>
-            <button class="chip" id="chipBackup" onclick="exportJSON()"></button>
         </div>
 
         <div class="list-header">
@@ -1433,43 +1649,94 @@
     <div class="modal-sheet report-sheet">
         <div class="modal-header">
             <h3 class="modal-title" id="lblReportModalTitle"></h3>
-            <button class="close-btn" onclick="closeModal('reportModal')">&times;</button>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" class="icon-btn" id="btnReportPdfSettings" title="PDF Page Settings" onclick="closeModal('reportModal'); openPdfSettingsModal();" style="background:#eff6ff; color:var(--primary); border:1px solid #bfdbfe;">⚙</button>
+                <button class="close-btn" onclick="closeModal('reportModal')">&times;</button>
+            </div>
         </div>
 
-        <!-- Duration Filter -->
-        <div class="col-config-box">
-            <div class="col-config-title" id="lblDurationTitle"></div>
-            <div class="duration-row">
-                <div>
-                    <label id="lblFromDate"></label>
-                    <input type="date" id="reportFromDate" onchange="onCustomDateChange()">
-                </div>
-                <div>
-                    <label id="lblToDate"></label>
-                    <input type="date" id="reportToDate" onchange="onCustomDateChange()">
-                </div>
-                <div class="duration-preset-wrap">
-                    <label id="lblDurationPreset"></label>
-                    <select id="reportDurationPreset" onchange="applyDurationPreset(this.value)">
-                        <option value="all" id="optDurAll"></option>
-                        <option value="today" id="optDurToday"></option>
-                        <option value="yesterday" id="optDurYesterday"></option>
-                        <option value="thisWeek" id="optDurThisWeek"></option>
-                        <option value="lastWeek" id="optDurLastWeek"></option>
-                        <option value="thisMonth" id="optDurThisMonth"></option>
-                        <option value="lastMonth" id="optDurLastMonth"></option>
-                        <option value="thisYear" id="optDurThisYear"></option>
-                        <option value="lastYear" id="optDurLastYear"></option>
-                        <option value="custom" id="optDurCustom"></option>
-                    </select>
+        <!-- Duration Filter (Collapsed Dropdown) -->
+        <div class="rpt-collapse-box" id="rptDurationBox">
+            <button type="button" class="rpt-collapse-header" onclick="toggleRptCollapse('rptDurationBox')">
+                <span id="lblDurationTitle"></span>
+                <span class="rpt-collapse-arrow" id="arrowDurationBox">▾</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <div class="duration-row">
+                    <div>
+                        <label id="lblFromDate"></label>
+                        <input type="date" id="reportFromDate" onchange="onCustomDateChange()">
+                    </div>
+                    <div>
+                        <label id="lblToDate"></label>
+                        <input type="date" id="reportToDate" onchange="onCustomDateChange()">
+                    </div>
+                    <div class="duration-preset-wrap">
+                        <label id="lblDurationPreset"></label>
+                        <select id="reportDurationPreset" onchange="applyDurationPreset(this.value)">
+                            <option value="all" id="optDurAll"></option>
+                            <option value="today" id="optDurToday"></option>
+                            <option value="yesterday" id="optDurYesterday"></option>
+                            <option value="thisWeek" id="optDurThisWeek"></option>
+                            <option value="lastWeek" id="optDurLastWeek"></option>
+                            <option value="thisMonth" id="optDurThisMonth"></option>
+                            <option value="lastMonth" id="optDurLastMonth"></option>
+                            <option value="thisYear" id="optDurThisYear"></option>
+                            <option value="lastYear" id="optDurLastYear"></option>
+                            <option value="custom" id="optDurCustom"></option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Column Checkboxes -->
-        <div class="col-config-box">
-            <div class="col-config-title" id="lblColConfigTitle"></div>
-            <div class="col-checkboxes" id="colCheckboxes"></div>
+        <!-- Report Types (Collapsed Dropdown) -->
+        <div class="rpt-collapse-box" id="rptTypesBox">
+            <button type="button" class="rpt-collapse-header" onclick="toggleRptCollapse('rptTypesBox')">
+                <span id="lblReportTypesInModal">1. Report Types</span>
+                <span class="rpt-collapse-arrow" id="arrowTypesBox">▾</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <div class="col-checkboxes" id="reportModalTypesChecks"></div>
+            </div>
+        </div>
+
+        <!-- Select Columns to Include in Report (OPEN by default) -->
+        <div class="rpt-collapse-box open" id="rptColsBox">
+            <button type="button" class="rpt-collapse-header" onclick="toggleRptCollapse('rptColsBox')">
+                <span id="lblColConfigTitle"></span>
+                <span class="rpt-collapse-arrow" id="arrowColsBox">▴</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <div class="col-checkboxes" id="colCheckboxes"></div>
+            </div>
+        </div>
+
+        <!-- Additional Options: Opening Balance & Notes (Collapsed Dropdown) -->
+        <div class="rpt-collapse-box" id="rptExtraBox">
+            <button type="button" class="rpt-collapse-header" onclick="toggleRptCollapse('rptExtraBox')">
+                <span id="lblRptExtraTitle">Additional Options</span>
+                <span class="rpt-collapse-arrow" id="arrowExtraBox">▾</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <div style="margin-bottom:8px; display:flex; flex-wrap:wrap; gap:8px;">
+                    <label class="col-check" style="background:#eff6ff; border-color:#93c5fd; color:var(--primary-dark);">
+                        <input type="checkbox" id="chkShowOpeningBal" checked onchange="onToggleOpeningBal()">
+                        <span id="lblShowOpeningBal"></span>
+                    </label>
+                    <div class="col-check" style="background:#eff6ff; border-color:#93c5fd; color:var(--primary-dark); padding-right:6px;">
+                        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; margin:0;">
+                            <input type="checkbox" id="chkShowNotesInReport" checked onchange="onToggleShowNotes()">
+                            <span id="lblShowNotesInReport"></span>
+                        </label>
+                        <button type="button" id="btnToggleNotesDropdown" onclick="toggleReportNotesDropdown()" style="background:rgba(29,78,216,0.12); border:none; color:var(--primary-dark); border-radius:12px; width:22px; height:22px; display:none; align-items:center; justify-content:center; font-size:11px; font-weight:800; cursor:pointer; padding:0; margin-left:2px;">▾</button>
+                    </div>
+                </div>
+                <div id="reportNotesSelectBox" style="display:none; margin-bottom:4px; padding:8px 10px; background:white; border:1px solid #cbd5e1; border-radius:8px;">
+                    <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:6px;" id="lblSelectNotesTitle"></div>
+                    <div id="reportNotesCheckboxes" style="display:flex; flex-direction:column; gap:5px; max-height:140px; overflow-y:auto;"></div>
+                </div>
+            </div>
         </div>
 
         <div class="report-preview-wrap" id="reportPreviewContent"></div>
@@ -1573,24 +1840,145 @@
     </div>
 </div>
 
-<!-- PDF Settings Modal -->
+<!-- PDF Settings Modal (PDF Page Setup for CashBook PDF & Track Book PDF) -->
 <div class="modal-overlay" id="pdfSettingsModal">
     <div class="modal-sheet">
         <div class="modal-header">
-            <h3 class="modal-title" id="lblPdfSettingsTitle">PDF സെറ്റിംഗ്സ്</h3>
+            <h3 class="modal-title" id="lblPdfSettingsTitle">PDF പേജ് സെറ്റിംഗ്സ്</h3>
             <button class="close-btn" onclick="closeModal('pdfSettingsModal')">&times;</button>
         </div>
 
-        <div class="settings-section">
-            <h4 class="settings-sec-title" id="secPdfReportTypes">1. റിപ്പോർട്ട് ടൈപ്പുകൾ (Report Types)</h4>
-            <p class="hint-text" id="hintPdfReportTypes">പ്രിന്റ് എടുക്കുമ്പോൾ വരേണ്ട റിപ്പോർട്ട് ഭാഗങ്ങൾ ടിക്ക് ചെയ്യുക.</p>
-            <div class="col-checkboxes" id="pdfReportTypesChecks" style="flex-direction:column; align-items:stretch;"></div>
+        <!-- 1. Page Size, Orientation & Margin -->
+        <div class="rpt-collapse-box" id="pdfSecPageBox">
+            <button type="button" class="rpt-collapse-header" onclick="togglePdfSecCollapse('pdfSecPageBox')">
+                <span id="secPdfPageSetup">1. പേജ് സൈസ് &amp; മാർജിൻ (Page Size &amp; Fit)</span>
+                <span class="rpt-collapse-arrow" id="arrowPdfSecPageBox">▾</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <p class="hint-text" id="hintPdfPageSetup">PDF റിപ്പോർട്ടിനും Track റിപ്പോർട്ടിനും ഒരുപോലെ ബാധകമായ പേജ് സൈസ്, ദിശ, മാർജിൻ എന്നിവ.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label id="lblPdfPageSize">പേജ് സൈസ്</label>
+                        <select id="pdfPageSize">
+                            <option value="a4">A4 (210 × 297 mm)</option>
+                            <option value="a5">A5 (148 × 210 mm)</option>
+                            <option value="letter">Letter (8.5 × 11 in)</option>
+                            <option value="legal">Legal (8.5 × 14 in)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label id="lblPdfOrientation">ദിശ (Orientation)</label>
+                        <select id="pdfOrientation">
+                            <option value="portrait">Portrait (നീളത്തിൽ)</option>
+                            <option value="landscape">Landscape (വീതിയിൽ)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label id="lblPdfMargin">മാർജിൻ (mm)</label>
+                        <select id="pdfMarginMm">
+                            <option value="4">4 mm (Ultra Compact)</option>
+                            <option value="6">6 mm (Narrow)</option>
+                            <option value="8" selected>8 mm (Normal)</option>
+                            <option value="12">12 mm (Wide)</option>
+                            <option value="15">15 mm (Extra Wide)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label id="lblPdfFontSize">ഫോണ്ട് സൈസ് (px)</label>
+                        <select id="pdfFontSize">
+                            <option value="9">9 px (Very Small / Fit More)</option>
+                            <option value="10">10 px (Small)</option>
+                            <option value="11" selected>11 px (Normal)</option>
+                            <option value="12">12 px (Medium)</option>
+                            <option value="13">13 px (Large)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="settings-section">
-            <h4 class="settings-sec-title" id="secPdfCols">2. ഓൾ എൻട്രി ടേബിളിൽ കാണേണ്ട കോളങ്ങൾ</h4>
-            <p class="hint-text" id="hintPdfCols">All Entries റിപ്പോർട്ടിൽ കാണേണ്ട കോളങ്ങൾ തിരഞ്ഞെടുക്കുക.</p>
-            <div class="col-checkboxes" id="pdfSettingsColChecks"></div>
+        <!-- 2. Header & Branding Settings -->
+        <div class="rpt-collapse-box" id="pdfSecHeaderBox">
+            <button type="button" class="rpt-collapse-header" onclick="togglePdfSecCollapse('pdfSecHeaderBox')">
+                <span id="secPdfHeaderSetup">2. ഹെഡർ സെറ്റിംഗ്സ് (Header)</span>
+                <span class="rpt-collapse-arrow" id="arrowPdfSecHeaderBox">▾</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label id="lblPdfHeaderAlign">ഹെഡർ അലൈൻമെന്റ്</label>
+                        <select id="pdfHeaderAlign">
+                            <option value="right">കമ്പനി വലതുവശത്ത് (Default)</option>
+                            <option value="left">കമ്പനി ഇടതുവശത്ത്</option>
+                            <option value="center">മധ്യഭാഗത്ത് (Centered)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label id="lblPdfHeaderColor">ഹെഡർ / ടേബിൾ നിറം</label>
+                        <input type="color" id="pdfAccentColor" value="#1e293b" style="height:40px; padding:3px 6px;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label id="lblPdfCustomTitle">കസ്റ്റം റിപ്പോർട്ട് ടൈറ്റിൽ (ഒഴിച്ചിട്ടാൽ ഡിഫോൾട്ട് വരും)</label>
+                    <input type="text" id="pdfCustomTitle" placeholder="ഉദാ: Cash Book Statement">
+                </div>
+                <div class="col-checkboxes" style="gap:6px;">
+                    <label class="col-check"><input type="checkbox" id="pdfShowCompany" checked><span id="lblPdfShowComp">കമ്പനി പേര്</span></label>
+                    <label class="col-check"><input type="checkbox" id="pdfShowCompSub" checked><span id="lblPdfShowCompSub">സബ്-ഹെഡർ</span></label>
+                    <label class="col-check"><input type="checkbox" id="pdfShowDuration" checked><span id="lblPdfShowDur">കാലയളവ് (Duration)</span></label>
+                    <label class="col-check"><input type="checkbox" id="pdfShowGenOn" checked><span id="lblPdfShowGenOn">Generated Date</span></label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Table & Columns Style -->
+        <div class="rpt-collapse-box" id="pdfSecTableBox">
+            <button type="button" class="rpt-collapse-header" onclick="togglePdfSecCollapse('pdfSecTableBox')">
+                <span id="secPdfTableSetup">3. ടേബിൾ &amp; കോളം ഫിറ്റ് (Table &amp; Columns)</span>
+                <span class="rpt-collapse-arrow" id="arrowPdfSecTableBox">▾</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label id="lblPdfRowPadding">വരികളുടെ അകലം (Density)</label>
+                        <select id="pdfRowDensity">
+                            <option value="compact">Compact (ചെറുത് - കൂടുതൽ വരികൾ)</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="spacious">Spacious (വിശാലം)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label id="lblPdfHeaderRepeat">ടേബിൾ ബോർഡർ</label>
+                        <select id="pdfTableBorder">
+                            <option value="grid" selected>Full Gridlines</option>
+                            <option value="horizontal">Horizontal Lines Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-checkboxes" style="gap:6px;">
+                    <label class="col-check"><input type="checkbox" id="pdfShowZebra" checked><span id="lblPdfShowZebra">Zebra Striping</span></label>
+                    <label class="col-check"><input type="checkbox" id="pdfFitColumns" checked><span id="lblPdfFitCols">Fit Columns to Page Width</span></label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Footer & Signature -->
+        <div class="rpt-collapse-box" id="pdfSecFooterBox">
+            <button type="button" class="rpt-collapse-header" onclick="togglePdfSecCollapse('pdfSecFooterBox')">
+                <span id="secPdfFooterSetup">4. ഫൂട്ടർ &amp; ഒപ്പ് (Footer &amp; Signature)</span>
+                <span class="rpt-collapse-arrow" id="arrowPdfSecFooterBox">▾</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <div class="form-group">
+                    <label id="lblPdfFooterText">ഫൂട്ടർ കുറിപ്പ് (Footer Note)</label>
+                    <input type="text" id="pdfFooterText" placeholder="ഉദാ: Computer generated report">
+                </div>
+                <div class="col-checkboxes" style="gap:6px;">
+                    <label class="col-check"><input type="checkbox" id="pdfShowSignature"><span id="lblPdfShowSign">ഒപ്പ് ഭാഗം കാണിക്കുക (Signature Line)</span></label>
+                </div>
+            </div>
         </div>
 
         <div class="btn-row">
@@ -1639,61 +2027,61 @@
 <div class="modal-overlay" id="appSettingsModal">
     <div class="modal-sheet">
         <div class="modal-header">
-            <h3 class="modal-title" id="lblAppSettingsTitle">⚙ സെറ്റിംഗ്സ് (Settings)</h3>
+            <h3 class="modal-title" id="lblAppSettingsTitle">⚙ സെറ്റിംഗ്സ്</h3>
             <button class="close-btn" onclick="closeModal('appSettingsModal')">&times;</button>
         </div>
 
-        <!-- Tabs: App Settings | Business Settings | Common -->
+        <!-- Tabs: App | Business | Common -->
         <div class="form-row" style="grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:14px;">
-            <button type="button" class="btn-sm-outline" id="tabBtnApp" onclick="switchSettingsTab('app')" style="background:var(--primary); color:white;">App</button>
-            <button type="button" class="btn-sm-outline" id="tabBtnBusiness" onclick="switchSettingsTab('business')">Business</button>
-            <button type="button" class="btn-sm-outline" id="tabBtnCommon" onclick="switchSettingsTab('common')">Common</button>
+            <button type="button" class="btn-sm-outline" id="tabBtnApp" onclick="switchSettingsTab('app')" style="background:var(--primary); color:white;">ആപ്പ്</button>
+            <button type="button" class="btn-sm-outline" id="tabBtnBusiness" onclick="switchSettingsTab('business')">ബിസിനസ്സ്</button>
+            <button type="button" class="btn-sm-outline" id="tabBtnCommon" onclick="switchSettingsTab('common')">പൊതുവായവ</button>
         </div>
 
         <!-- TAB 1: APP SETTINGS -->
         <div id="settingsTabApp">
             <div class="app-setting-item" onclick="closeModal('appSettingsModal'); openModal('settingsModal');">
                 <div class="app-setting-item-left">
-                    <span class="app-setting-item-title">☁ ക്ലൗഡ് & ബാക്കപ്പ് (Cloud Sync)</span>
-                    <span class="app-setting-item-sub">Google Sheets സിങ്ക് URL സെറ്റിംഗ്സ്</span>
+                    <span class="app-setting-item-title" id="lblSetCloudTitle">☁ ക്ലൗഡ് &amp; ബാക്കപ്പ്</span>
+                    <span class="app-setting-item-sub" id="lblSetCloudSub">ഗൂഗിൾ ഷീറ്റ്സ് സിങ്ക് യു.ആർ.എൽ സെറ്റിംഗ്സ്</span>
                 </div>
                 <span class="app-setting-arrow">›</span>
             </div>
 
             <div class="app-setting-item" onclick="exportJSON();">
                 <div class="app-setting-item-left">
-                    <span class="app-setting-item-title">💾 ഓൾ ഡാറ്റ ബാക്കപ്പ് (All Data Backup)</span>
-                    <span class="app-setting-item-sub">എല്ലാ കമ്പനികളും സൈറ്റുകളും JSON ഫയലായി സേവ് ചെയ്യുക</span>
+                    <span class="app-setting-item-title" id="lblSetBackupTitle">💾 ഓൾ ഡാറ്റ ബാക്കപ്പ്</span>
+                    <span class="app-setting-item-sub" id="lblSetBackupSub">എല്ലാ കമ്പനികളും ബുക്കുകളും ജെ.എസ്.ഒ.എൻ ഫയലായി സേവ് ചെയ്യുക</span>
                 </div>
                 <span class="app-setting-arrow">↓</span>
             </div>
 
             <div class="app-setting-item" onclick="toggleLanguage(); updateAppSettingsInfo();">
                 <div class="app-setting-item-left">
-                    <span class="app-setting-item-title">🌐 ഭാഷ (Language)</span>
-                    <span class="app-setting-item-sub">മലയാളം / English മാറ്റുക</span>
+                    <span class="app-setting-item-title" id="lblSetLangTitle">🌐 ഭാഷ</span>
+                    <span class="app-setting-item-sub" id="lblSetLangSub">ആപ്പിന്റെ ഭാഷ മാറ്റുക</span>
                 </div>
                 <span class="btn-sm-outline" id="appSettingsLangBtn">EN</span>
             </div>
 
             <div class="settings-section">
-                <h4 class="settings-sec-title">🌓 തീം മോഡ് (Theme Mode)</h4>
+                <h4 class="settings-sec-title" id="lblSetThemeTitle">🌓 തീം മോഡ്</h4>
                 <div class="form-row" style="grid-template-columns: repeat(3, 1fr);">
-                    <button type="button" class="btn-sm-outline" id="themeBtnAuto" onclick="setThemeMode('auto')">Auto</button>
-                    <button type="button" class="btn-sm-outline" id="themeBtnLight" onclick="setThemeMode('light')">Light</button>
-                    <button type="button" class="btn-sm-outline" id="themeBtnDark" onclick="setThemeMode('dark')">Dark</button>
+                    <button type="button" class="btn-sm-outline" id="themeBtnAuto" onclick="setThemeMode('auto')">ഓട്ടോ</button>
+                    <button type="button" class="btn-sm-outline" id="themeBtnLight" onclick="setThemeMode('light')">ലൈറ്റ്</button>
+                    <button type="button" class="btn-sm-outline" id="themeBtnDark" onclick="setThemeMode('dark')">ഡാർക്ക്</button>
                 </div>
             </div>
 
             <div class="settings-section">
-                <h4 class="settings-sec-title">⏰ ഡെയ്‌ലി എൻട്രി റിമൈൻഡർ (Daily Entry Reminder)</h4>
+                <h4 class="settings-sec-title" id="lblSetRemTitle">⏰ ഡെയ്‌ലി എൻട്രി റിമൈൻഡർ</h4>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
-                    <span style="font-size:13px; font-weight:600; color:var(--text);">ദിവസേന ഓർമ്മിപ്പിക്കുക</span>
+                    <span id="lblSetRemToggle" style="font-size:13px; font-weight:600; color:var(--text);">ദിവസേന ഓർമ്മിപ്പിക്കുക</span>
                     <input type="checkbox" id="dailyReminderToggle" onchange="saveReminderSettings()" style="width:18px; height:18px; accent-color:var(--primary);">
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <input type="time" id="dailyReminderTime" value="20:00" onchange="saveReminderSettings()" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
-                    <button type="button" class="btn-sm-outline" onclick="saveReminderSettings(true)">സേവ്</button>
+                    <button type="button" class="btn-sm-outline" id="btnSetRemSave" onclick="saveReminderSettings(true)">സേവ്</button>
                 </div>
                 <p class="hint-text" id="reminderStatusText" style="margin:6px 0 0;"></p>
             </div>
@@ -1702,15 +2090,15 @@
         <!-- TAB 2: BUSINESS SETTINGS -->
         <div id="settingsTabBusiness" class="hidden">
             <div class="settings-section">
-                <h4 class="settings-sec-title">🏢 ആകെ കമ്പനികൾ (Total Companies)</h4>
+                <h4 class="settings-sec-title" id="lblSetTotalCompTitle">🏢 ആകെ കമ്പനികൾ</h4>
                 <div id="allCompaniesManageList"></div>
-                <button type="button" class="btn-save" style="width:100%; margin-top:8px;" onclick="closeModal('appSettingsModal'); openCompanyModal(false);">+ പുതിയ കമ്പനി ചേർക്കുക</button>
+                <button type="button" class="btn-save" id="btnSetAddComp" style="width:100%; margin-top:8px;" onclick="closeModal('appSettingsModal'); openCompanyModal(false);">+ പുതിയ കമ്പനി ചേർക്കുക</button>
             </div>
 
             <div class="app-setting-item" onclick="closeModal('appSettingsModal'); openCompanyBookSettings();">
                 <div class="app-setting-item-left">
-                    <span class="app-setting-item-title">📘 നിലവിലെ കമ്പനി & സൈറ്റുകൾ (Headers & Sites)</span>
-                    <span class="app-setting-item-sub">ഹെഡർ എഡിറ്റ് ചെയ്യുക, സൈറ്റുകൾ മാനേജ്/നീക്കം ചെയ്യുക</span>
+                    <span class="app-setting-item-title" id="lblSetCurrCompTitle">📘 നിലവിലെ കമ്പനി &amp; ബുക്കുകൾ</span>
+                    <span class="app-setting-item-sub" id="lblSetCurrCompSub">ഹെഡർ എഡിറ്റ് ചെയ്യുക, ബുക്കുകൾ മാനേജ് അല്ലെങ്കിൽ നീക്കം ചെയ്യുക</span>
                 </div>
                 <span class="app-setting-arrow">›</span>
             </div>
@@ -1719,22 +2107,22 @@
         <!-- TAB 3: COMMON SETTINGS -->
         <div id="settingsTabCommon" class="hidden">
             <div class="settings-section">
-                <h4 class="settings-sec-title">📊 ആപ്പ് ഡാറ്റ വിവരങ്ങൾ (Data Summary)</h4>
+                <h4 class="settings-sec-title" id="lblSetDataSumTitle">📊 ആപ്പ് ഡാറ്റ വിവരങ്ങൾ</h4>
                 <p class="hint-text" id="appDataStatsText" style="font-size:12.5px; color:var(--text); margin:0;"></p>
             </div>
 
             <div class="app-setting-item" onclick="document.getElementById('importFile').click();">
                 <div class="app-setting-item-left">
-                    <span class="app-setting-item-title">↺ ബാക്കപ്പ് റീസ്റ്റോർ (Restore JSON)</span>
-                    <span class="app-setting-item-sub">പഴയ JSON ബാക്കപ്പ് ഫയൽ തിരികെ കയറ്റുക</span>
+                    <span class="app-setting-item-title" id="lblSetRestoreTitle">↺ ബാക്കപ്പ് റീസ്റ്റോർ</span>
+                    <span class="app-setting-item-sub" id="lblSetRestoreSub">പഴയ ബാക്കപ്പ് ഫയൽ തിരികെ കയറ്റുക</span>
                 </div>
                 <span class="app-setting-arrow">↑</span>
             </div>
 
             <div class="settings-section" style="border-color:#fca5a5;">
-                <h4 class="settings-sec-title" style="color:var(--out-color);">⚠ ഡാറ്റ റീസെറ്റ് (Reset Local Data)</h4>
-                <p class="hint-text">ഇത് ഈ ഡിവൈസിലെ ലോക്കൽ ഡാറ്റ മുഴുവൻ മായ്ച്ചു കളയും. മുമ്പ് ബാക്കപ്പ് എടുക്കാൻ മറക്കരുത്.</p>
-                <button type="button" class="btn-del" style="width:100%;" onclick="resetAllLocalData()">എല്ലാ ലോക്കൽ ഡാറ്റയും റീസെറ്റ് ചെയ്യുക</button>
+                <h4 class="settings-sec-title" id="lblSetResetTitle" style="color:var(--out-color);">⚠ ഡാറ്റ റീസെറ്റ്</h4>
+                <p class="hint-text" id="lblSetResetSub">ഇത് ഈ ഡിവൈസിലെ ലോക്കൽ ഡാറ്റ മുഴുവൻ മായ്ച്ചു കളയും. മുമ്പ് ബാക്കപ്പ് എടുക്കാൻ മറക്കരുത്.</p>
+                <button type="button" class="btn-del" id="btnSetResetAll" style="width:100%;" onclick="resetAllLocalData()">എല്ലാ ലോക്കൽ ഡാറ്റയും റീസെറ്റ് ചെയ്യുക</button>
             </div>
         </div>
     </div>
@@ -1762,9 +2150,9 @@
         </div>
 
         <div class="settings-section">
-            <h4 class="settings-sec-title" id="cbSitesListTitle">2. ഈ കമ്പനിയിലെ സൈറ്റുകൾ</h4>
+            <h4 class="settings-sec-title" id="cbSitesListTitle">2. ഈ കമ്പനിയിലെ ബുക്കുകൾ</h4>
             <div id="cbSitesListContainer"></div>
-            <button type="button" class="btn-sm-outline" style="width:100%; margin-top:6px;" onclick="closeModal('companyBookSettingsModal'); addNewSite();">+ പുതിയ സൈറ്റ് ചേർക്കുക</button>
+            <button type="button" class="btn-sm-outline" style="width:100%; margin-top:6px;" onclick="closeModal('companyBookSettingsModal'); addNewSite();">+ പുതിയ ബുക്ക് ചേർക്കുക</button>
         </div>
 
         <div class="btn-row">
@@ -1791,6 +2179,80 @@
     </div>
 </div>
 
+<!-- Site 3-Dot Menu Modal -->
+<div class="modal-overlay" id="siteMenuModal">
+    <div class="modal-sheet">
+        <div class="modal-header">
+            <h3 class="modal-title" id="lblSiteMenuTitle">ബുക്ക് ഓപ്ഷനുകൾ</h3>
+            <button class="close-btn" onclick="closeModal('siteMenuModal')">&times;</button>
+        </div>
+        <div class="app-setting-item" onclick="closeModal('siteMenuModal'); openSiteSettings();">
+            <div class="app-setting-item-left">
+                <span class="app-setting-item-title" id="lblMenuBookSettings">⚙ ബുക്ക് സെറ്റിംഗ്സ്</span>
+                <span class="app-setting-item-sub" id="lblMenuBookSettingsSub">പേര് മാറ്റുക, പാർട്ടി, കാറ്റഗറി, മോഡ്, അധിക കോളങ്ങൾ</span>
+            </div>
+            <span class="app-setting-arrow">›</span>
+        </div>
+        <div class="app-setting-item" onclick="closeModal('siteMenuModal'); exportCSV();">
+            <div class="app-setting-item-left">
+                <span class="app-setting-item-title" id="lblMenuCsv">📊 Excel (CSV)</span>
+                <span class="app-setting-item-sub" id="lblMenuCsvSub">ഈ ബുക്കിലെ എൻട്രികൾ Excel (CSV) ഫയലായി ഡൗൺലോഡ് ചെയ്യുക</span>
+            </div>
+            <span class="app-setting-arrow">↓</span>
+        </div>
+        <div class="app-setting-item" onclick="closeModal('siteMenuModal'); exportJSON();">
+            <div class="app-setting-item-left">
+                <span class="app-setting-item-title" id="lblMenuBackup">☁ ബാക്കപ്പ് (JSON)</span>
+                <span class="app-setting-item-sub" id="lblMenuBackupSub">എല്ലാ ഡാറ്റയും ബാക്കപ്പ് ഫയലായി സേവ് ചെയ്യുക</span>
+            </div>
+            <span class="app-setting-arrow">↓</span>
+        </div>
+    </div>
+</div>
+
+<!-- Track Book Modal -->
+<div class="modal-overlay" id="trackBookModal">
+    <div class="modal-sheet report-sheet">
+        <div class="modal-header">
+            <h3 class="modal-title" id="lblTrackBookTitle">📊 ട്രാക്ക് ബുക്ക്</h3>
+            <button class="close-btn" onclick="closeModal('trackBookModal')">&times;</button>
+        </div>
+        <div class="track-summary-grid" id="trackSummaryGrid"></div>
+        <div class="track-tabs" id="trackTabsBar" style="display:flex; overflow-x:auto; gap:6px; padding-bottom:6px; margin-bottom:10px; align-items:center;">
+            <button type="button" class="track-tab-btn active" data-tab="log" onclick="switchTrackBookTab('log')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">എല്ലാം</button>
+            <button type="button" class="track-tab-btn" data-tab="category" onclick="switchTrackBookTab('category')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">കാറ്റഗറി</button>
+            <button type="button" class="track-tab-btn" data-tab="party" onclick="switchTrackBookTab('party')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">പാർട്ടി</button>
+            <button type="button" class="track-tab-btn" data-tab="mode" onclick="switchTrackBookTab('mode')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">മോഡ്</button>
+            <select id="trackEntryTypeSelect" class="track-tab-btn" onchange="onTrackEntryTypeChange(this.value)" style="white-space:nowrap; flex-shrink:0; padding:8px 10px; outline:none;">
+                <option value="" disabled selected>എൻട്രി ടൈപ്പ്</option>
+                <option value="in">വരവ് (Cash In)</option>
+                <option value="out">ചെലവ് (Cash Out)</option>
+            </select>
+            <select id="trackDateWiseSelect" class="track-tab-btn" onchange="onTrackDateWiseChange(this.value)" style="white-space:nowrap; flex-shrink:0; padding:8px 10px; outline:none;">
+                <option value="" disabled selected>ഡേറ്റ് വൈസ്</option>
+                <option value="date">ദിവസം (Daily)</option>
+                <option value="week">ആഴ്ച (Weekly)</option>
+                <option value="month">മാസം (Monthly)</option>
+                <option value="year">വർഷം (Yearly)</option>
+                <option value="dateRange">ഡേറ്റ് വൈസ് (Date Wise)</option>
+            </select>
+            <button type="button" class="track-tab-btn" data-tab="custom" onclick="switchTrackBookTab('custom')" id="trackTabCustomBtn" style="white-space:nowrap; flex-shrink:0; padding:8px 12px; display:none;">അധിക കോളം</button>
+        </div>
+        <div class="form-row" style="grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+            <input type="date" id="trackFromDate" onchange="renderTrackBookContent()" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12.5px;">
+            <input type="date" id="trackToDate" onchange="renderTrackBookContent()" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12.5px;">
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+            <input type="text" id="trackSearchInput" oninput="renderTrackBookContent()" placeholder="തിരയുക...">
+        </div>
+        <div id="trackBookContent" style="max-height:48vh; overflow-y:auto;"></div>
+        <div class="btn-row" style="flex-wrap:wrap;">
+            <button type="button" class="btn-save" style="background:#15803d;" id="btnTrackReport" onclick="openTrackBookReportPDF()">📄 റിപ്പോർട്ട് (PDF / പ്രിന്റ്)</button>
+            <button type="button" class="btn-save" style="background:#334155;" id="btnCloseTrackBook" onclick="closeModal('trackBookModal')">അടയ്ക്കുക</button>
+        </div>
+    </div>
+</div>
+
 <!-- Hidden Print Area -->
 <div id="printArea"></div>
 
@@ -1808,24 +2270,42 @@
     const I18N = {
         ml: {
             toggleLabel: 'EN',
-            docTitle: 'സൈറ്റ് ക്യാഷ് ബുക്ക്',
+            docTitle: 'ക്യാഷ് ബുക്ക്',
             editHeader: 'ഹെഡർ മാറ്റുക',
             noHeaderHint: 'ഹെഡർ നൽകാൻ "ഹെഡർ മാറ്റുക" ക്ലിക്ക് ചെയ്യുക',
             allSitesBalance: 'ആകെ ബാലൻസ്',
             totalInHome: 'ആകെ വരവ്',
             totalOutHome: 'ആകെ ചെലവ്',
-            sitesHeading: (n) => `സൈറ്റുകൾ (${n})`,
-            addNewSite: '+ പുതിയ സൈറ്റ്',
-            emptySites: 'ഈ കമ്പനിയിൽ സൈറ്റുകൾ ഒന്നുമില്ല.<br>താഴെയുള്ള <b>+ പുതിയ സൈറ്റ്</b> ബട്ടൺ അമർത്തുക.',
+            sitesHeading: (n) => `ബുക്കുകൾ (${n})`,
+            addNewSite: '+ പുതിയ ബുക്ക്',
+            emptySites: 'ഈ കമ്പനിയിൽ ബുക്കുകൾ ഒന്നുമില്ല.<br>താഴെയുള്ള <b>+ പുതിയ ബുക്ക്</b> ബട്ടൺ അമർത്തുക.',
             entriesLabel: (n) => `${n} എൻട്രികൾ`,
             balanceLabel: 'ബാലൻസ്',
             netBalance: 'ബാക്കി തുക',
             totalIn: 'വരവ്',
             totalOut: 'ചെലവ്',
             searchPlaceholder: 'വിവരണം, പാർട്ടി, തുക തിരയുക...',
+            lblType: 'എൻട്രി ടൈപ്പ്',
+            allTypes: 'എല്ലാം (വരവ് & ചെലവ്)',
+            typeIn: 'വരവ് (Cash In)',
+            typeOut: 'ചെലവ് (Cash Out)',
             allModes: 'എല്ലാ മോഡുകളും',
             allCategories: 'എല്ലാ കാറ്റഗറികളും',
             allParties: 'എല്ലാ പാർട്ടികളും',
+            siteMenuTitle: 'ബുക്ക് ഓപ്ഷനുകൾ',
+            menuBookSettings: '⚙ ബുക്ക് സെറ്റിംഗ്സ്',
+            menuBookSettingsSub: 'പേര് മാറ്റുക, പാർട്ടി, കാറ്റഗറി, മോഡ്, അധിക കോളങ്ങൾ',
+            menuCsvSub: 'ഈ ബുക്കിലെ എൻട്രികൾ Excel (CSV) ഫയലായി ഡൗൺലോഡ് ചെയ്യുക',
+            menuBackupSub: 'എല്ലാ ഡാറ്റയും ബാക്കപ്പ് ഫയലായി സേവ് ചെയ്യുക',
+            menuTrackBook: '📊 ട്രാക്ക് ബുക്ക്',
+            menuTrackBookSub: 'ഈ ബുക്കിൽ എന്റർ ചെയ്ത ഓരോ കാര്യങ്ങളും ട്രാക്ക് ചെയ്യുക',
+            trackBookTitle: '📊 ട്രാക്ക് ബുക്ക്',
+            trackTabLog: 'എല്ലാം',
+            trackTabCategory: 'കാറ്റഗറി',
+            trackTabParty: 'പാർട്ടി',
+            trackTabMode: 'മോഡ്',
+            trackSearchPh: 'വിവരണം, പാർട്ടി, തുക തിരയുക...',
+            trackEmpty: 'ട്രാക്ക് ചെയ്യാൻ എൻട്രികൾ ഒന്നുമില്ല.',
             filterBtn: 'ഫിൽറ്റർ',
             clearFilters: 'റീസെറ്റ്',
             chipReport: '🖨 PDF റിപ്പോർട്ട്',
@@ -1872,11 +2352,11 @@
             attachTooLarge: 'ഫയൽ വലുപ്പം കൂടുതലാണ് (പരമാവധി 2 MB). ദയവായി ചെറിയ ഫയൽ തിരഞ്ഞെടുക്കുക.',
             notesTickerLbl: '📌 നോട്ടുകൾ',
             notesEmptyTicker: 'പ്രധാന നോട്ടുകൾ ചേർക്കാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക...',
-            siteNotesTitle: 'സൈറ്റ് പ്രധാന നോട്ടുകൾ',
-            hintSiteNotes: 'ഈ സൈറ്റിലെ പ്രധാന നോട്ടുകൾ ഇവിടെ സേവ് ചെയ്യാം. ഇവ മുകളിൽ റൺ ചെയ്ത് കാണും.',
+            siteNotesTitle: 'ബുക്ക് പ്രധാന നോട്ടുകൾ',
+            hintSiteNotes: 'ഈ ബുക്കിലെ പ്രധാന നോട്ടുകൾ ഇവിടെ സേവ് ചെയ്യാം. ഇവ മുകളിൽ റൺ ചെയ്ത് കാണും.',
             phNewSiteNote: 'ഉദാ: സിമന്റ് ബാക്കി 15 ചാക്ക് / നാളെ 9 മണിക്ക് എഞ്ചിനീയർ വരും',
             btnAddNote: 'ചേർക്കുക',
-            noSiteNotesYet: 'ഈ സൈറ്റിൽ നോട്ടുകൾ ഒന്നുമില്ല.',
+            noSiteNotesYet: 'ഈ ബുക്കിൽ നോട്ടുകൾ ഒന്നുമില്ല.',
             reportModalTitle: 'PDF / റിപ്പോർട്ട് പ്രിവ്യൂ',
             durationTitle: 'കാലയളവ് (ഡ്യൂറേഷൻ / തീയതി തിരഞ്ഞെടുക്കുക):',
             fromDate: 'മുതൽ (From)',
@@ -1898,7 +2378,8 @@
             rptDurationFrom: (a) => `${a} മുതൽ`,
             rptDurationTo: (b) => `${b} വരെ`,
             rptGeneratedOn: (dt) => `generated on ${dt}`,
-            rptTopRightTitle: 'സൈറ്റ് ക്യാഷ് ബുക്ക്',
+            rptDocSubTitle: 'ക്യാഷ് ബുക്ക് റിപ്പോർട്ട്',
+            rptTopRightTitle: 'ക്യാഷ് ബുക്ക് റിപ്പോർട്ട്',
             rptTotalEntriesSmall: (n) => `Total entries: ${n}`,
             colConfigTitle: 'റിപ്പോർട്ടിൽ കാണേണ്ട കോളങ്ങൾ ടിക്ക് ചെയ്യുക:',
             colDate: 'തീയതി',
@@ -1909,8 +2390,14 @@
             colIncome: 'വരവ്',
             colExpense: 'ചെലവ്',
             colBalance: 'ബാലൻസ്',
-            rptSitePrefix: 'സൈറ്റ്',
+            rptSitePrefix: 'ബുക്ക്',
             rptSub: (d, n) => `Duration: ${d}`,
+            rptOpeningBal: 'ഓപ്പണിംഗ് ബാലൻസ്',
+            rptOpeningBalShort: 'ഓപ്പണിംഗ്',
+            showOpeningBalLabel: 'ഓപ്പണിംഗ് ബാലൻസ് കാണിക്കുക',
+            showNotesLabel: 'നോട്ടുകൾ കാണിക്കുക',
+            selectNotesTitle: 'പിഡിഎഫിൽ കാണിക്കേണ്ട നോട്ടുകൾ തിരഞ്ഞെടുക്കുക:',
+            rptNotesTitle: 'നോട്ടുകൾ',
             rptTotalIn: 'ആകെ വരവ്',
             rptTotalOut: 'ആകെ ചെലവ്',
             rptFinalBal: 'ആകെ ബാലൻസ്',
@@ -1941,8 +2428,8 @@
             btnPushAll: '↑ ക്ലൗഡിലേക്ക് അയക്കുക',
             btnBackupJson: '☁ ബാക്കപ്പ് (JSON)',
             btnRestoreJson: '↺ റീസ്റ്റോർ (JSON)',
-            siteSettingsTitle: 'സൈറ്റ് സെറ്റിംഗ്സ്',
-            secRename: '1. സൈറ്റിന്റെ പേര് മാറ്റുക',
+            siteSettingsTitle: 'ബുക്ക് സെറ്റിംഗ്സ്',
+            secRename: '1. ബുക്കിന്റെ പേര് മാറ്റുക',
             btnRenameSite: 'മാറ്റുക',
             secParties: '2. പാർട്ടികൾ / വ്യക്തികൾ',
             hintParties: 'ഇവിടെ ചേർക്കുന്ന പേരുകൾ എൻട്രി ചെയ്യുമ്പോൾ ഡ്രോപ്പ്-ഡൗണിൽ വരും.',
@@ -1954,7 +2441,7 @@
             secCustomCols: '5. അധിക കോളങ്ങൾ (Additional Columns)',
             hintCustomCols: 'ബിൽ നമ്പർ, വാഹന നമ്പർ തുടങ്ങിയ കോളങ്ങൾ ഇവിടെ ചേർക്കാം. ഇവ എൻട്രി ഫോമിലും PDF റിപ്പോർട്ടിലും കാണും.',
             phNewCustomCol: 'ഉദാ: Bill No / Vehicle No',
-            btnDeleteSite: 'ഈ സൈറ്റ് നീക്കം ചെയ്യുക',
+            btnDeleteSite: 'ഈ ബുക്ക് നീക്കം ചെയ്യുക',
             emptyTags: 'ഇതുവരെ ചേർത്തിട്ടില്ല.',
             cloudConnected: 'സ്റ്റാറ്റസ്: ക്ലൗഡ് URL കണക്ട് ചെയ്തിട്ടുണ്ട്.',
             cloudLocal: 'സ്റ്റാറ്റസ്: ലോക്കൽ മോഡ് (URL നൽകിയിട്ടില്ല).',
@@ -1967,10 +2454,10 @@
             cloudAutoSynced: 'ഓട്ടോ-സിങ്ക് പൂർത്തിയായി',
             cloudAutoOffline: 'ഓഫ്‌ലൈൻ (നെറ്റ് വരുമ്പോൾ സിങ്ക് ആകും)',
             cloudSyncErr: 'സ്റ്റാറ്റസ്: സിങ്ക് പരാജയപ്പെട്ടു.',
-            promptNewSite: 'പുതിയ സൈറ്റിന്റെ പേര് നൽകുക:',
+            promptNewSite: 'പുതിയ ബുക്കിന്റെ പേര് നൽകുക:',
             alertMinComp: 'കുറഞ്ഞത് ഒരു കമ്പനി എങ്കിലും ഉണ്ടായിരിക്കണം.',
-            confirmDelComp: (n) => `"${n}" എന്ന കമ്പനിയും അതിലെ സൈറ്റുകളും കണക്കുകളും നീക്കം ചെയ്യണോ?`,
-            confirmDelSite: (n) => `"${n}" എന്ന സൈറ്റും അതിലെ എൻട്രികളും നീക്കം ചെയ്യണോ?`,
+            confirmDelComp: (n) => `"${n}" എന്ന കമ്പനിയും അതിലെ ബുക്കുകളും കണക്കുകളും നീക്കം ചെയ്യണോ?`,
+            confirmDelSite: (n) => `"${n}" എന്ന ബുക്കും അതിലെ എൻട്രികളും നീക്കം ചെയ്യണോ?`,
             confirmDelEntry: 'ഈ എൻട്രി നീക്കം ചെയ്യണോ?',
             alertSelectCol: 'കുറഞ്ഞത് ഒരു കോളം എങ്കിലും തിരഞ്ഞെടുക്കുക.',
             alertCloudLoaded: (n) => `ക്ലൗഡിൽ നിന്ന് ${n} എൻട്രികൾ ലോഡ് ചെയ്തു!`,
@@ -1981,24 +2468,42 @@
         },
         en: {
             toggleLabel: 'ML',
-            docTitle: 'Site CashBook',
+            docTitle: 'CashBook',
             editHeader: 'Edit Header',
             noHeaderHint: 'Tap "Edit Header" to add company subtitle',
             allSitesBalance: 'Total Balance',
             totalInHome: 'Total Cash In',
             totalOutHome: 'Total Cash Out',
-            sitesHeading: (n) => `Sites (${n})`,
-            addNewSite: '+ New Site',
-            emptySites: 'No sites in this company.<br>Tap <b>+ New Site</b> below to create one.',
+            sitesHeading: (n) => `Books (${n})`,
+            addNewSite: '+ New Book',
+            emptySites: 'No books in this company.<br>Tap <b>+ New Book</b> below to create one.',
             entriesLabel: (n) => `${n} Entries`,
             balanceLabel: 'Balance',
             netBalance: 'Total Amount',
             totalIn: 'Cash In',
             totalOut: 'Cash Out',
             searchPlaceholder: 'Search remark, party, amount...',
+            lblType: 'Entry Type',
+            allTypes: 'All (In & Out)',
+            typeIn: 'Cash In',
+            typeOut: 'Cash Out',
             allModes: 'All Modes',
             allCategories: 'All Categories',
             allParties: 'All Parties',
+            siteMenuTitle: 'Book Options',
+            menuBookSettings: '⚙ Book Settings',
+            menuBookSettingsSub: 'Rename, parties, categories, modes & custom columns',
+            menuCsvSub: 'Download this book entries as Excel (CSV) file',
+            menuBackupSub: 'Save all data as a JSON backup file',
+            menuTrackBook: '📊 Track Book',
+            menuTrackBookSub: 'Track every entry & breakdown inside this book',
+            trackBookTitle: '📊 Track Book',
+            trackTabLog: 'All',
+            trackTabCategory: 'Category',
+            trackTabParty: 'Party',
+            trackTabMode: 'Mode',
+            trackSearchPh: 'Search remark, party, amount...',
+            trackEmpty: 'No entries to track yet.',
             filterBtn: 'Filter',
             clearFilters: 'Reset',
             chipReport: '🖨 PDF Report',
@@ -2044,12 +2549,12 @@
             attachDownload: '⬇ Download',
             attachTooLarge: 'File is too large (max 2 MB). Please select a smaller file.',
             notesTickerLbl: '📌 Notes',
-            notesEmptyTicker: 'Tap here to add important site notes...',
-            siteNotesTitle: 'Site Important Notes',
-            hintSiteNotes: 'Save important notes for this site. They scroll across the top bar.',
+            notesEmptyTicker: 'Tap here to add important book notes...',
+            siteNotesTitle: 'Book Important Notes',
+            hintSiteNotes: 'Save important notes for this book. They scroll across the top bar.',
             phNewSiteNote: 'e.g. 15 bags cement pending / Engineer visit at 9 AM',
             btnAddNote: 'Add',
-            noSiteNotesYet: 'No notes added for this site yet.',
+            noSiteNotesYet: 'No notes added for this book yet.',
             reportModalTitle: 'PDF / Report Preview',
             durationTitle: 'Duration (Select Date Range):',
             fromDate: 'From',
@@ -2071,7 +2576,8 @@
             rptDurationFrom: (a) => `From ${a}`,
             rptDurationTo: (b) => `Up to ${b}`,
             rptGeneratedOn: (dt) => `generated on ${dt}`,
-            rptTopRightTitle: 'Site CashBook',
+            rptDocSubTitle: 'Cash Book Report',
+            rptTopRightTitle: 'Cash Book Report',
             rptTotalEntriesSmall: (n) => `Total entries: ${n}`,
             colConfigTitle: 'Select columns to include in the report:',
             colDate: 'Date',
@@ -2082,8 +2588,14 @@
             colIncome: 'Cash In',
             colExpense: 'Cash Out',
             colBalance: 'Balance',
-            rptSitePrefix: 'Site',
+            rptSitePrefix: 'Book',
             rptSub: (d, n) => `Duration: ${d}`,
+            rptOpeningBal: 'Opening Balance',
+            rptOpeningBalShort: 'Opening',
+            showOpeningBalLabel: 'Show Opening Balance',
+            showNotesLabel: 'Show Notes',
+            selectNotesTitle: 'Select notes to show in PDF:',
+            rptNotesTitle: 'Notes',
             rptTotalIn: 'Total Cash In',
             rptTotalOut: 'Total Cash Out',
             rptFinalBal: 'Final Balance',
@@ -2114,8 +2626,8 @@
             btnPushAll: '↑ Push to Cloud',
             btnBackupJson: '☁ Backup (JSON)',
             btnRestoreJson: '↺ Restore (JSON)',
-            siteSettingsTitle: 'Site Settings',
-            secRename: '1. Rename Site',
+            siteSettingsTitle: 'Book Settings',
+            secRename: '1. Rename Book',
             btnRenameSite: 'Save',
             secParties: '2. Parties / Persons',
             hintParties: 'Names added here appear in the Entry dropdown.',
@@ -2127,7 +2639,7 @@
             secCustomCols: '5. Additional Columns',
             hintCustomCols: 'Add fields like Bill No, Vehicle No. They appear in the Entry form and PDF report.',
             phNewCustomCol: 'e.g. Bill No / Vehicle No',
-            btnDeleteSite: 'Delete This Site',
+            btnDeleteSite: 'Delete This Book',
             emptyTags: 'None added yet.',
             cloudConnected: 'Status: Cloud URL connected.',
             cloudLocal: 'Status: Local mode (no URL set).',
@@ -2140,10 +2652,10 @@
             cloudAutoSynced: 'Auto-synced',
             cloudAutoOffline: 'Offline (will sync when online)',
             cloudSyncErr: 'Status: Sync failed.',
-            promptNewSite: 'Enter new site name:',
+            promptNewSite: 'Enter new book name:',
             alertMinComp: 'At least one company is required.',
-            confirmDelComp: (n) => `Delete company "${n}" and all its sites and entries?`,
-            confirmDelSite: (n) => `Delete site "${n}" and all its entries?`,
+            confirmDelComp: (n) => `Delete company "${n}" and all its books and entries?`,
+            confirmDelSite: (n) => `Delete book "${n}" and all its entries?`,
             confirmDelEntry: 'Delete this entry?',
             alertSelectCol: 'Please select at least one column.',
             alertCloudLoaded: (n) => `Loaded ${n} entries from cloud!`,
@@ -2159,7 +2671,7 @@
         { id: 'c1', name: 'My Company', header: 'Engineers & Contractors' }
     ];
     let sites = JSON.parse(localStorage.getItem(SITES_KEY)) || [
-        { id: 's1', companyId: 'c1', name: 'Main Site', parties: [], categories: [...DEFAULT_CATEGORIES], modes: [...DEFAULT_MODES], customColumns: [] }
+        { id: 's1', companyId: 'c1', name: 'Main Book', parties: [], categories: [...DEFAULT_CATEGORIES], modes: [...DEFAULT_MODES], customColumns: [] }
     ];
     let entries = JSON.parse(localStorage.getItem(ENTRIES_KEY)) || [];
     let scriptUrl = localStorage.getItem(URL_KEY) || '';
@@ -2170,13 +2682,45 @@
         if (!Array.isArray(site.categories) || site.categories.length === 0) site.categories = [...DEFAULT_CATEGORIES];
         if (!Array.isArray(site.modes) || site.modes.length === 0) site.modes = [...DEFAULT_MODES];
         if (!Array.isArray(site.customColumns)) site.customColumns = [];
+        if (!site.customColumnOptions || typeof site.customColumnOptions !== 'object') site.customColumnOptions = {};
+        site.customColumns.forEach(col => {
+            if (!Array.isArray(site.customColumnOptions[col])) site.customColumnOptions[col] = [];
+        });
         if (!Array.isArray(site.notes)) site.notes = [];
         if (!site.lastUpdated) site.lastUpdated = 0;
         if (!site.pdfSettings || typeof site.pdfSettings !== 'object') {
             site.pdfSettings = {
                 reportTypes: ['allEntries', 'cashInOutSummary'],
-                columns: ['date', 'remark', 'party', 'category', 'income', 'expense', 'balance']
+                columns: ['date', 'remark', 'party', 'category', 'income', 'expense', 'balance'],
+                showOpeningBalance: true
             };
+        }
+        if (!site.pdfSettings.page || typeof site.pdfSettings.page !== 'object') {
+            site.pdfSettings.page = {
+                size: 'a4',
+                orientation: 'portrait',
+                marginMm: 8,
+                fontSize: 11,
+                headerAlign: 'right',
+                accentColor: '#1e293b',
+                customTitle: '',
+                showCompany: true,
+                showCompSub: true,
+                showDuration: true,
+                showGenOn: true,
+                rowDensity: 'normal',
+                tableBorder: 'grid',
+                showZebra: true,
+                fitColumns: true,
+                footerText: '',
+                showSignature: false
+            };
+        }
+        if (typeof site.pdfSettings.showOpeningBalance === 'undefined') {
+            site.pdfSettings.showOpeningBalance = true;
+        }
+        if (typeof site.pdfSettings.showNotes === 'undefined') {
+            site.pdfSettings.showNotes = true;
         }
         return site;
     }
@@ -2202,7 +2746,9 @@
             renderHome();
         }
         if (document.getElementById('reportModal').classList.contains('active')) {
+            buildReportModalTypesCheckboxes();
             buildReportCheckboxes();
+            buildReportNotesCheckboxes();
             renderReportPreview();
         }
         if (document.getElementById('siteSettingsModal').classList.contains('active')) {
@@ -2214,7 +2760,7 @@
         const s = t();
         document.title = s.docTitle;
         document.getElementById('langToggleHome').textContent = s.toggleLabel;
-        document.getElementById('langToggleSite').textContent = s.toggleLabel;
+        const lts = document.getElementById('langToggleSite'); if (lts) lts.textContent = s.toggleLabel;
         document.getElementById('btnEditHeader').textContent = s.editHeader;
         document.getElementById('lblHomeNetBalance').textContent = s.allSitesBalance;
         document.getElementById('lblHomeTotalIn').textContent = s.totalInHome;
@@ -2226,14 +2772,29 @@
         document.getElementById('lblTotalOut').textContent = s.totalOut;
         document.getElementById('searchInput').placeholder = s.searchPlaceholder;
         if (document.getElementById('lblFilterBtn')) document.getElementById('lblFilterBtn').textContent = s.filterBtn;
+        if (document.getElementById('lblFilterType')) document.getElementById('lblFilterType').textContent = s.lblType;
         if (document.getElementById('lblFilterMode')) document.getElementById('lblFilterMode').textContent = s.lblMode;
+        if (document.getElementById('lblSiteMenuTitle')) document.getElementById('lblSiteMenuTitle').textContent = s.siteMenuTitle;
+        if (document.getElementById('lblMenuBookSettings')) document.getElementById('lblMenuBookSettings').textContent = s.menuBookSettings;
+        if (document.getElementById('lblMenuBookSettingsSub')) document.getElementById('lblMenuBookSettingsSub').textContent = s.menuBookSettingsSub;
+        if (document.getElementById('lblMenuCsvSub')) document.getElementById('lblMenuCsvSub').textContent = s.menuCsvSub;
+        if (document.getElementById('lblMenuBackupSub')) document.getElementById('lblMenuBackupSub').textContent = s.menuBackupSub;
+        if (document.getElementById('lblMenuTrackBook')) document.getElementById('lblMenuTrackBook').textContent = s.menuTrackBook;
+        if (document.getElementById('lblMenuTrackBookSub')) document.getElementById('lblMenuTrackBookSub').textContent = s.menuTrackBookSub;
+        if (document.getElementById('lblTrackBookTitle')) document.getElementById('lblTrackBookTitle').textContent = s.trackBookTitle;
+        if (document.getElementById('trackTabLog')) document.getElementById('trackTabLog').textContent = s.trackTabLog;
+        if (document.getElementById('trackTabCategory')) document.getElementById('trackTabCategory').textContent = s.trackTabCategory;
+        if (document.getElementById('trackTabParty')) document.getElementById('trackTabParty').textContent = s.trackTabParty;
+        if (document.getElementById('trackTabMode')) document.getElementById('trackTabMode').textContent = s.trackTabMode;
+        if (document.getElementById('trackSearchInput')) document.getElementById('trackSearchInput').placeholder = s.trackSearchPh;
+        if (document.getElementById('btnCloseTrackBook')) document.getElementById('btnCloseTrackBook').textContent = s.btnClose;
         if (document.getElementById('lblFilterCategory')) document.getElementById('lblFilterCategory').textContent = s.lblCategory;
         if (document.getElementById('lblFilterParty')) document.getElementById('lblFilterParty').textContent = s.lblParty;
         if (document.getElementById('btnClearFilters')) document.getElementById('btnClearFilters').textContent = s.clearFilters;
         document.getElementById('chipReport').textContent = s.chipReport;
         document.getElementById('chipNotes').textContent = s.chipNotes;
-        document.getElementById('chipCsv').textContent = s.chipCsv;
-        document.getElementById('chipBackup').textContent = s.chipBackup;
+        if (document.getElementById('lblMenuCsv')) document.getElementById('lblMenuCsv').textContent = s.chipCsv;
+        if (document.getElementById('lblMenuBackup')) document.getElementById('lblMenuBackup').textContent = s.chipBackup;
         document.getElementById('lblListHeaderRight').textContent = s.listHeaderRight;
         document.getElementById('btnCashIn').textContent = s.btnCashIn;
         document.getElementById('btnCashOut').textContent = s.btnCashOut;
@@ -2284,6 +2845,8 @@
         document.getElementById('optDurLastYear').textContent = s.optDurLastYear;
         document.getElementById('optDurCustom').textContent = s.optDurCustom;
         document.getElementById('lblColConfigTitle').textContent = s.colConfigTitle;
+        if (document.getElementById('lblShowOpeningBal')) document.getElementById('lblShowOpeningBal').textContent = s.showOpeningBalLabel;
+        if (document.getElementById('lblShowNotesInReport')) document.getElementById('lblShowNotesInReport').textContent = s.showNotesLabel;
         document.getElementById('btnCloseReport').textContent = s.btnClose;
         if (document.getElementById('btnOpenPdfReport')) document.getElementById('btnOpenPdfReport').textContent = s.btnOpenPdf;
         document.getElementById('btnPrintReport').textContent = s.btnPrint;
@@ -2313,12 +2876,149 @@
         document.getElementById('newCustomColInput').placeholder = s.phNewCustomCol;
         document.getElementById('btnDeleteSite').textContent = s.btnDeleteSite;
         document.getElementById('lblPdfSettingsTitle').textContent = s.pdfSettingsTitle;
-        document.getElementById('secPdfReportTypes').textContent = s.secPdfReportTypes;
-        document.getElementById('hintPdfReportTypes').textContent = s.hintPdfReportTypes;
-        document.getElementById('secPdfCols').textContent = s.secPdfCols;
-        document.getElementById('hintPdfCols').textContent = s.hintPdfCols;
+        if (document.getElementById('secPdfReportTypes')) document.getElementById('secPdfReportTypes').textContent = s.secPdfReportTypes;
+        if (document.getElementById('hintPdfReportTypes')) document.getElementById('hintPdfReportTypes').textContent = s.hintPdfReportTypes;
+        if (document.getElementById('secPdfCols')) document.getElementById('secPdfCols').textContent = s.secPdfCols;
+        if (document.getElementById('hintPdfCols')) document.getElementById('hintPdfCols').textContent = s.hintPdfCols;
         document.getElementById('btnSavePdfSettings').textContent = s.btnSavePdfSettings;
         document.getElementById('btnSaveAndPreviewPdf').textContent = s.btnSaveAndPreviewPdf;
+        // Unified Settings Modal strict language sync
+        const isMl = (lang === 'ml');
+        const setTxt = (id, mlVal, enVal) => { const el = document.getElementById(id); if (el) el.textContent = isMl ? mlVal : enVal; };
+        setTxt('lblAppSettingsTitle', '⚙ സെറ്റിംഗ്സ്', '⚙ Settings');
+        setTxt('tabBtnApp', 'ആപ്പ്', 'App');
+        setTxt('tabBtnBusiness', 'ബിസിനസ്സ്', 'Business');
+        setTxt('tabBtnCommon', 'പൊതുവായവ', 'Common');
+        setTxt('lblSetCloudTitle', '☁ ക്ലൗഡ് & ബാക്കപ്പ്', '☁ Cloud & Backup');
+        setTxt('lblSetCloudSub', 'ഗൂഗിൾ ഷീറ്റ്സ് സിങ്ക് യു.ആർ.എൽ സെറ്റിംഗ്സ്', 'Google Sheets sync URL settings');
+        setTxt('lblSetBackupTitle', '💾 ഓൾ ഡാറ്റ ബാക്കപ്പ്', '💾 All Data Backup');
+        setTxt('lblSetBackupSub', 'എല്ലാ കമ്പനികളും ബുക്കുകളും ബാക്കപ്പ് ഫയലായി സേവ് ചെയ്യുക', 'Save all companies and books as a JSON file');
+        setTxt('lblSetLangTitle', '🌐 ഭാഷ', '🌐 Language');
+        setTxt('lblSetLangSub', 'ആപ്പിന്റെ ഭാഷ മാറ്റുക', 'Change app language');
+        setTxt('lblSetThemeTitle', '🌓 തീം മോഡ്', '🌓 Theme Mode');
+        setTxt('themeBtnAuto', 'ഓട്ടോ', 'Auto');
+        setTxt('themeBtnLight', 'ലൈറ്റ്', 'Light');
+        setTxt('themeBtnDark', 'ഡാർക്ക്', 'Dark');
+        setTxt('lblSetRemTitle', '⏰ ഡെയ്‌ലി എൻട്രി റിമൈൻഡർ', '⏰ Daily Entry Reminder');
+        setTxt('lblSetRemToggle', 'ദിവസേന ഓർമ്മിപ്പിക്കുക', 'Remind me daily');
+        setTxt('btnSetRemSave', 'സേവ്', 'Save');
+        setTxt('lblSetTotalCompTitle', '🏢 ആകെ കമ്പനികൾ', '🏢 Total Companies');
+        setTxt('btnSetAddComp', '+ പുതിയ കമ്പനി ചേർക്കുക', '+ Add New Company');
+        setTxt('lblSetCurrCompTitle', '📘 നിലവിലെ കമ്പനി & ബുക്കുകൾ', '📘 Current Company & Books');
+        setTxt('lblSetCurrCompSub', 'ഹെഡർ എഡിറ്റ് ചെയ്യുക, ബുക്കുകൾ മാനേജ് ചെയ്യുക', 'Edit header, manage or delete books');
+        setTxt('lblSetDataSumTitle', '📊 ആപ്പ് ഡാറ്റ വിവരങ്ങൾ', '📊 Data Summary');
+        setTxt('lblSetRestoreTitle', '↺ ബാക്കപ്പ് റീസ്റ്റോർ', '↺ Restore Backup');
+        setTxt('lblSetRestoreSub', 'പഴയ ബാക്കപ്പ് ഫയൽ തിരികെ കയറ്റുക', 'Restore a previous JSON backup file');
+        setTxt('lblSetResetTitle', '⚠ ഡാറ്റ റീസെറ്റ്', '⚠ Reset Local Data');
+        setTxt('lblSetResetSub', 'ഇത് ഈ ഡിവൈസിലെ ലോക്കൽ ഡാറ്റ മുഴുവൻ മായ്ച്ചു കളയും. മുമ്പ് ബാക്കപ്പ് എടുക്കാൻ മറക്കരുത്.', 'This will erase all local data on this device. Please take a backup first.');
+        setTxt('btnSetResetAll', 'എല്ലാ ലോക്കൽ ഡാറ്റയും റീസെറ്റ് ചെയ്യുക', 'Reset All Local Data');
+
+        // Report modal dropdown labels
+        setTxt('lblRptExtraTitle', 'കൂടുതൽ ഓപ്ഷനുകൾ (Opening Balance & Notes)', 'Additional Options (Opening Balance & Notes)');
+        if (document.getElementById('entryAttachmentUrl')) {
+            document.getElementById('entryAttachmentUrl').placeholder = isMl ? 'അല്ലെങ്കിൽ Google Drive / ഫയൽ ലിങ്ക് ഇവിടെ നൽകുക' : 'Or paste Google Drive / file link here';
+        }
+        if (document.getElementById('btnAddAttachLink')) {
+            document.getElementById('btnAddAttachLink').textContent = isMl ? 'ചേർക്കുക' : 'Add';
+        }
+
+        // PDF Settings modal full bilingual sync
+        setTxt('lblPdfSettingsTitle', 'PDF പേജ് സെറ്റിംഗ്സ്', 'PDF Page Settings');
+        setTxt('secPdfPageSetup', '1. പേജ് സൈസ് & മാർജിൻ (Page Size & Fit)', '1. Page Size & Margin');
+        setTxt('hintPdfPageSetup', 'PDF റിപ്പോർട്ടിനും Track റിപ്പോർട്ടിനും ഒരുപോലെ ബാധകമായ പേജ് സൈസ്, ദിശ, മാർജിൻ എന്നിവ.', 'Page size, orientation, and margin applied to both PDF Report and Track Book Report.');
+        setTxt('lblPdfPageSize', 'പേജ് സൈസ്', 'Page Size');
+        setTxt('lblPdfOrientation', 'ദിശ (Orientation)', 'Orientation');
+        setTxt('lblPdfMargin', 'മാർജിൻ (mm)', 'Margin (mm)');
+        setTxt('lblPdfFontSize', 'ഫോണ്ട് സൈസ് (px)', 'Font Size (px)');
+        setTxt('secPdfHeaderSetup', '2. ഹെഡർ സെറ്റിംഗ്സ് (Header)', '2. Header Settings');
+        setTxt('lblPdfHeaderAlign', 'ഹെഡർ അലൈൻമെന്റ്', 'Header Alignment');
+        setTxt('lblPdfHeaderColor', 'ഹെഡർ / ടേബിൾ നിറം', 'Header / Table Color');
+        setTxt('lblPdfCustomTitle', 'കസ്റ്റം റിപ്പോർട്ട് ടൈറ്റിൽ (ഒഴിച്ചിട്ടാൽ ഡിഫോൾട്ട് വരും)', 'Custom Report Title (leave blank for default)');
+        if (document.getElementById('pdfCustomTitle')) {
+            document.getElementById('pdfCustomTitle').placeholder = isMl ? 'ഉദാ: Cash Book Statement' : 'e.g. Cash Book Statement';
+        }
+        setTxt('lblPdfShowComp', 'കമ്പനി പേര്', 'Company Name');
+        setTxt('lblPdfShowCompSub', 'സബ്-ഹെഡർ', 'Subtitle');
+        setTxt('lblPdfShowDur', 'കാലയളവ് (Duration)', 'Duration');
+        setTxt('lblPdfShowGenOn', 'Generated Date', 'Generated Date');
+        setTxt('secPdfTableSetup', '3. ടേബിൾ & കോളം ഫിറ്റ് (Table & Columns)', '3. Table & Column Fit');
+        setTxt('lblPdfRowPadding', 'വരികളുടെ അകലം (Density)', 'Row Density');
+        setTxt('lblPdfHeaderRepeat', 'ടേബിൾ ബോർഡർ', 'Table Border');
+        setTxt('lblPdfShowZebra', 'Zebra Striping', 'Zebra Striping');
+        setTxt('lblPdfFitCols', 'Fit Columns to Page Width', 'Fit Columns to Page Width');
+        setTxt('secPdfFooterSetup', '4. ഫൂട്ടർ & ഒപ്പ് (Footer & Signature)', '4. Footer & Signature');
+        setTxt('lblPdfFooterText', 'ഫൂട്ടർ കുറിപ്പ് (Footer Note)', 'Footer Note');
+        if (document.getElementById('pdfFooterText')) {
+            document.getElementById('pdfFooterText').placeholder = isMl ? 'ഉദാ: Computer generated report' : 'e.g. Computer generated report';
+        }
+        setTxt('lblPdfShowSign', 'ഒപ്പ് ഭാഗം കാണിക്കുക (Signature Line)', 'Show Signature Line');
+
+        const pdfSelMap = {
+            pdfOrientation: [isMl ? 'Portrait (നീളത്തിൽ)' : 'Portrait', isMl ? 'Landscape (വീതിയിൽ)' : 'Landscape'],
+            pdfMarginMm: [
+                isMl ? '4 mm (Ultra Compact)' : '4 mm (Ultra Compact)',
+                isMl ? '6 mm (Narrow)' : '6 mm (Narrow)',
+                isMl ? '8 mm (Normal)' : '8 mm (Normal)',
+                isMl ? '12 mm (Wide)' : '12 mm (Wide)',
+                isMl ? '15 mm (Extra Wide)' : '15 mm (Extra Wide)'
+            ],
+            pdfFontSize: [
+                isMl ? '9 px (Very Small / Fit More)' : '9 px (Very Small / Fit More)',
+                isMl ? '10 px (Small)' : '10 px (Small)',
+                isMl ? '11 px (Normal)' : '11 px (Normal)',
+                isMl ? '12 px (Medium)' : '12 px (Medium)',
+                isMl ? '13 px (Large)' : '13 px (Large)'
+            ],
+            pdfHeaderAlign: [
+                isMl ? 'കമ്പനി വലതുവശത്ത് (Default)' : 'Company Right (Default)',
+                isMl ? 'കമ്പനി ഇടതുവശത്ത്' : 'Company Left',
+                isMl ? 'മധ്യഭാഗത്ത് (Centered)' : 'Centered'
+            ],
+            pdfRowDensity: [
+                isMl ? 'Compact (ചെറുത് - കൂടുതൽ വരികൾ)' : 'Compact (More Rows)',
+                isMl ? 'Normal' : 'Normal',
+                isMl ? 'Spacious (വിശാലം)' : 'Spacious'
+            ],
+            pdfTableBorder: [
+                isMl ? 'Full Gridlines' : 'Full Gridlines',
+                isMl ? 'Horizontal Lines Only' : 'Horizontal Lines Only'
+            ]
+        };
+        Object.entries(pdfSelMap).forEach(([id, labels]) => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            for (let i = 0; i < sel.options.length && i < labels.length; i++) {
+                sel.options[i].textContent = labels[i];
+            }
+        });
+    }
+
+    function toggleRptCollapse(boxId) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        const isOpen = box.classList.toggle('open');
+        const arrowMap = {
+            rptDurationBox: 'arrowDurationBox',
+            rptTypesBox: 'arrowTypesBox',
+            rptColsBox: 'arrowColsBox',
+            rptExtraBox: 'arrowExtraBox'
+        };
+        const arrowEl = document.getElementById(arrowMap[boxId]);
+        if (arrowEl) arrowEl.textContent = isOpen ? '▴' : '▾';
+    }
+
+    function togglePdfSecCollapse(boxId) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        const isOpen = box.classList.toggle('open');
+        const arrowMap = {
+            pdfSecPageBox: 'arrowPdfSecPageBox',
+            pdfSecHeaderBox: 'arrowPdfSecHeaderBox',
+            pdfSecTableBox: 'arrowPdfSecTableBox',
+            pdfSecFooterBox: 'arrowPdfSecFooterBox'
+        };
+        const arrowEl = document.getElementById(arrowMap[boxId]);
+        if (arrowEl) arrowEl.textContent = isOpen ? '▴' : '▾';
     }
 
     function init() {
@@ -2560,7 +3260,7 @@
                         onclick="handleSiteCardClick('${site.id}')">
                         <div class="site-card-left">
                             ${selectedSiteIds.size > 0 ? `<span class="sel-check-badge">${isSelSite ? '✓' : ''}</span>` : ''}
-                            <div class="site-icon">🏗</div>
+                            <div class="site-icon">📘</div>
                             <div class="site-info">
                                 <div class="site-title">${escapeHtml(site.name)}</div>
                                 <div class="site-meta">${s.entriesLabel(sEntries.length)} • ${s.totalIn} ₹${sIn.toLocaleString('en-IN')}</div>
@@ -2736,8 +3436,16 @@
         btn.classList.toggle('active', isHidden);
     }
 
-    function updateFilterBadge(modeVal, catVal, partyVal) {
-        const count = [modeVal, catVal, partyVal].filter(Boolean).length;
+    function getCustomFilterValues() {
+        const vals = {};
+        document.querySelectorAll('.filter-custom-select').forEach(sel => {
+            if (sel.dataset.col && sel.value) vals[sel.dataset.col] = sel.value;
+        });
+        return vals;
+    }
+
+    function updateFilterBadge(typeVal, modeVal, catVal, partyVal, customFilterCount = 0) {
+        const count = [typeVal, modeVal, catVal, partyVal].filter(Boolean).length + customFilterCount;
         const badge = document.getElementById('filterActiveCount');
         const btn = document.getElementById('filterToggleBtn');
         const panel = document.getElementById('filterPanel');
@@ -2752,9 +3460,12 @@
     }
 
     function clearAllFilters() {
+        if (document.getElementById('filterType')) document.getElementById('filterType').value = '';
+        if (document.getElementById('filterType')) document.getElementById('filterType').value = '';
         if (document.getElementById('filterMode')) document.getElementById('filterMode').value = '';
         if (document.getElementById('filterCategory')) document.getElementById('filterCategory').value = '';
         if (document.getElementById('filterParty')) document.getElementById('filterParty').value = '';
+        document.querySelectorAll('.filter-custom-select').forEach(sel => { sel.value = ''; });
         renderEntries();
     }
 
@@ -2780,6 +3491,16 @@
         const site = getSite(currentSiteId);
         if (!site) return;
         const s = t();
+
+        // Entry Type Filter (Cash In / Cash Out)
+        const typeSel = document.getElementById('filterType');
+        if (typeSel) {
+            const currentType = typeSel.value;
+            typeSel.innerHTML = `<option value="">${escapeHtml(s.allTypes)}</option>` +
+                `<option value="in">${escapeHtml(s.typeIn)}</option>` +
+                `<option value="out">${escapeHtml(s.typeOut)}</option>`;
+            if (currentType === 'in' || currentType === 'out') typeSel.value = currentType;
+        }
 
         // Mode Filter
         const modeSel = document.getElementById('filterMode');
@@ -2816,6 +3537,36 @@
             partySel.innerHTML = partyHtml;
             if ((site.parties || []).includes(currentParty)) partySel.value = currentParty;
         }
+
+        // Custom Columns Filters
+        const customContainer = document.getElementById('filterCustomColsContainer');
+        if (customContainer) {
+            const prevCustom = getCustomFilterValues();
+            if (site.customColumns && site.customColumns.length > 0) {
+                const siteEntries = entries.filter(e => e.siteId === currentSiteId);
+                customContainer.innerHTML = site.customColumns.map(col => {
+                    const optsSet = new Set(
+                        (site.customColumnOptions && Array.isArray(site.customColumnOptions[col])) ? site.customColumnOptions[col] : []
+                    );
+                    siteEntries.forEach(e => {
+                        if (e.custom && e.custom[col]) optsSet.add(e.custom[col]);
+                    });
+                    const opts = Array.from(optsSet);
+                    const curVal = prevCustom[col] || '';
+                    return `
+                        <div class="filter-field">
+                            <label>${escapeHtml(col)}</label>
+                            <select class="filter-select filter-custom-select" data-col="${escapeHtml(col)}" onchange="renderEntries()">
+                                <option value="">${escapeHtml(lang === 'ml' ? 'എല്ലാം' : 'All')}</option>
+                                ${opts.map(o => `<option value="${escapeHtml(o)}" ${o === curVal ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                customContainer.innerHTML = '';
+            }
+        }
     }
 
     function backToHome() {
@@ -2823,6 +3574,428 @@
         document.getElementById('siteView').classList.add('hidden');
         document.getElementById('homeView').classList.remove('hidden');
         renderHome();
+    }
+
+        /* ==================== 3-DOT MENU & TRACK BOOK ==================== */
+    let currentTrackTab = 'log';
+
+    function openSiteMenu() {
+        if (!currentSiteId) return;
+        openModal('siteMenuModal');
+    }
+
+    function openTrackBookModal() {
+        if (!currentSiteId) return;
+        const inp = document.getElementById('trackSearchInput');
+        if (inp) inp.value = '';
+        const fDate = document.getElementById('trackFromDate');
+        const tDate = document.getElementById('trackToDate');
+        if (fDate) fDate.value = '';
+        if (tDate) tDate.value = '';
+
+        const site = getSite(currentSiteId);
+        const customBtn = document.getElementById('trackTabCustomBtn');
+        if (customBtn) {
+            customBtn.style.display = (site && site.customColumns && site.customColumns.length > 0) ? 'inline-block' : 'none';
+        }
+        // Update tab labels for active language
+        const isMl = (lang === 'ml');
+        const tabLabels = {
+            log: isMl ? 'എല്ലാം' : 'All',
+            category: isMl ? 'കാറ്റഗറി' : 'Category',
+            party: isMl ? 'പാർട്ടി' : 'Party',
+            mode: isMl ? 'മോഡ്' : 'Mode',
+            custom: isMl ? 'അധിക കോളം' : 'Custom Cols'
+        };
+        document.querySelectorAll('#trackTabsBar button.track-tab-btn').forEach(btn => {
+            const k = btn.dataset.tab;
+            if (tabLabels[k]) btn.textContent = tabLabels[k];
+        });
+        const typeSel = document.getElementById('trackEntryTypeSelect');
+        if (typeSel) {
+            typeSel.options[0].textContent = isMl ? 'എൻട്രി ടൈപ്പ്' : 'Entry Type';
+            typeSel.options[1].textContent = isMl ? 'വരവ് (Cash In)' : 'Cash In';
+            typeSel.options[2].textContent = isMl ? 'ചെലവ് (Cash Out)' : 'Cash Out';
+            typeSel.value = '';
+        }
+        const dateSel = document.getElementById('trackDateWiseSelect');
+        if (dateSel) {
+            dateSel.options[0].textContent = isMl ? 'ഡേറ്റ് വൈസ്' : 'Date Wise';
+            dateSel.options[1].textContent = isMl ? 'ദിവസം (Daily)' : 'Daily';
+            dateSel.options[2].textContent = isMl ? 'ആഴ്ച (Weekly)' : 'Weekly';
+            dateSel.options[3].textContent = isMl ? 'മാസം (Monthly)' : 'Monthly';
+            dateSel.options[4].textContent = isMl ? 'വർഷം (Yearly)' : 'Yearly';
+            dateSel.options[5].textContent = isMl ? 'ഡേറ്റ് വൈസ് (Date Wise)' : 'Date Wise (Range)';
+            dateSel.value = '';
+        }
+        const rptBtn = document.getElementById('btnTrackReport');
+        if (rptBtn) rptBtn.textContent = isMl ? '📄 റിപ്പോർട്ട് (PDF / പ്രിന്റ്)' : '📄 Report (PDF / Print)';
+
+        currentTrackTab = 'log';
+        switchTrackBookTab('log');
+        openModal('trackBookModal');
+    }
+
+    function onTrackEntryTypeChange(val) {
+        if (!val) return;
+        const dSel = document.getElementById('trackDateWiseSelect');
+        if (dSel) dSel.value = '';
+        switchTrackBookTab(val);
+    }
+
+    function onTrackDateWiseChange(val) {
+        if (!val) return;
+        const tSel = document.getElementById('trackEntryTypeSelect');
+        if (tSel) tSel.value = '';
+        switchTrackBookTab(val);
+    }
+
+    function switchTrackBookTab(tab) {
+        currentTrackTab = tab;
+        document.querySelectorAll('#trackTabsBar button.track-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        const tSel = document.getElementById('trackEntryTypeSelect');
+        if (tSel) {
+            const isType = (tab === 'in' || tab === 'out');
+            tSel.classList.toggle('active', isType);
+            if (!isType) tSel.value = '';
+        }
+        const dSel = document.getElementById('trackDateWiseSelect');
+        if (dSel) {
+            const isDate = (tab === 'date' || tab === 'week' || tab === 'month' || tab === 'year' || tab === 'dateRange');
+            dSel.classList.toggle('active', isDate);
+            if (!isDate) dSel.value = '';
+        }
+        renderTrackBookContent();
+    }
+
+    function getTrackFilteredEntries() {
+        const fDate = document.getElementById('trackFromDate') ? document.getElementById('trackFromDate').value : '';
+        const tDate = document.getElementById('trackToDate') ? document.getElementById('trackToDate').value : '';
+        return getEnrichedSiteEntries(fDate, tDate, false);
+    }
+
+    function getTrackGroupKeyFn(tab) {
+        const isMl = (lang === 'ml');
+        if (tab === 'category') return (e => e.category || (isMl ? 'മറ്റുള്ളവ' : 'Uncategorized'));
+        if (tab === 'party') return (e => e.party || (isMl ? 'പാർട്ടി ഇല്ല' : 'No Party'));
+        if (tab === 'mode') return (e => e.mode || 'Cash');
+        if (tab === 'type') return (e => e.isIn ? (isMl ? 'വരവ് (Cash In)' : 'Cash In') : (isMl ? 'ചെലവ് (Cash Out)' : 'Cash Out'));
+        if (tab === 'date' || tab === 'dateRange') return (e => e.date ? formatDisplayDate(e.date) : (isMl ? 'തീയതി ഇല്ല' : 'No Date'));
+        if (tab === 'week') return (e => {
+            if (!e.date) return isMl ? 'തീയതി ഇല്ല' : 'No Date';
+            const d = new Date(e.date + 'T00:00:00');
+            if (isNaN(d.getTime())) return e.date;
+            const day = d.getDay();
+            const diffToMon = (day === 0 ? -6 : 1 - day);
+            const start = new Date(d);
+            start.setDate(d.getDate() + diffToMon);
+            const end = new Date(start);
+            end.setDate(start.getDate() + 6);
+            return `${formatDisplayDate(toYMD(start))} - ${formatDisplayDate(toYMD(end))}`;
+        });
+        if (tab === 'month') return (e => e.date ? e.date.slice(0, 7) : (isMl ? 'മാസം ഇല്ല' : 'No Month'));
+        if (tab === 'year') return (e => e.date ? e.date.slice(0, 4) : (isMl ? 'വർഷം ഇല്ല' : 'No Year'));
+        if (tab === 'custom') {
+            return (e => {
+                if (!e.custom || Object.keys(e.custom).length === 0) return isMl ? 'വിവരങ്ങൾ ഇല്ല' : 'None';
+                return Object.entries(e.custom).map(([k, v]) => `${k}: ${v}`).join(' | ');
+            });
+        }
+        return (e => e.note || e.category || '');
+    }
+
+    function renderTrackBookContent() {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        const s = t();
+        const isMl = (lang === 'ml');
+        const q = (document.getElementById('trackSearchInput') ? document.getElementById('trackSearchInput').value : '').trim().toLowerCase();
+        const { list, totalIn, totalOut, net } = getTrackFilteredEntries();
+
+        const sumGrid = document.getElementById('trackSummaryGrid');
+        if (sumGrid) {
+            sumGrid.innerHTML = `
+                <div class="track-sum-box">
+                    <span class="t-lbl">${escapeHtml(s.totalIn)}</span>
+                    <span class="t-val in">₹ ${totalIn.toLocaleString('en-IN')}</span>
+                </div>
+                <div class="track-sum-box">
+                    <span class="t-lbl">${escapeHtml(s.totalOut)}</span>
+                    <span class="t-val out">₹ ${totalOut.toLocaleString('en-IN')}</span>
+                </div>
+                <div class="track-sum-box">
+                    <span class="t-lbl">${escapeHtml(s.balanceLabel)} (${list.length})</span>
+                    <span class="t-val">₹ ${net.toLocaleString('en-IN')}</span>
+                </div>
+            `;
+        }
+
+        const container = document.getElementById('trackBookContent');
+        if (!container) return;
+
+        if (list.length === 0) {
+            container.innerHTML = `<div class="empty-state" style="padding:20px;">${escapeHtml(s.trackEmpty)}</div>`;
+            return;
+        }
+
+        if (currentTrackTab === 'log' || currentTrackTab === 'in' || currentTrackTab === 'out') {
+            const filtered = [...list].reverse().filter(e => {
+                if (currentTrackTab === 'in' && !e.isIn) return false;
+                if (currentTrackTab === 'out' && e.isIn) return false;
+                if (!q) return true;
+                const customVals = e.custom ? Object.values(e.custom).join(' ').toLowerCase() : '';
+                return (e.note || '').toLowerCase().includes(q) ||
+                       (e.party || '').toLowerCase().includes(q) ||
+                       (e.category || '').toLowerCase().includes(q) ||
+                       (e.mode || '').toLowerCase().includes(q) ||
+                       customVals.includes(q) ||
+                       String(e.amt).includes(q);
+            });
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="padding:20px;">${escapeHtml(s.trackEmpty)}</div>`;
+                return;
+            }
+            container.innerHTML = filtered.map(e => {
+                const dt = [formatDisplayDate(e.date), e.time ? formatDisplayTime(e.time) : ''].filter(Boolean).join(' • ');
+                let customBadges = '';
+                if (site.customColumns && e.custom) {
+                    site.customColumns.forEach(col => {
+                        if (e.custom[col]) customBadges += `<span class="badge badge-custom">${escapeHtml(col)}: ${escapeHtml(e.custom[col])}</span>`;
+                    });
+                }
+                return `
+                    <div class="track-item-card ${e.isIn ? 'in' : 'out'}" style="cursor:pointer;" onclick="closeModal('trackBookModal'); openEntryViewModal('${e.id}')">
+                        <div class="entry-left">
+                            <div class="entry-remark" style="font-size:14px;">${escapeHtml(e.note || e.category || '')}</div>
+                            <div class="entry-meta">
+                                <span class="badge">${escapeHtml(dt)}</span>
+                                ${e.party ? `<span class="badge badge-party">${escapeHtml(e.party)}</span>` : ''}
+                                ${e.category ? `<span class="badge">${escapeHtml(e.category)}</span>` : ''}
+                                <span class="badge badge-mode">${escapeHtml(e.mode || 'Cash')}</span>
+                                ${e.attachment ? `<span class="badge badge-attach">📎</span>` : ''}
+                                ${customBadges}
+                            </div>
+                        </div>
+                        <div class="entry-right">
+                            <div class="entry-amt ${e.isIn ? 'in' : 'out'}" style="font-size:15px;">${e.isIn ? '+' : '−'} ₹ ${e.amt.toLocaleString('en-IN')}</div>
+                            <div class="entry-bal">${escapeHtml(s.balanceLabel)}: ₹ ${e.running.toLocaleString('en-IN')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            const keyFn = getTrackGroupKeyFn(currentTrackTab);
+            const map = {};
+            list.forEach(e => {
+                const k = keyFn(e);
+                if (!map[k]) map[k] = { count: 0, inAmt: 0, outAmt: 0, items: [] };
+                map[k].count++;
+                map[k].items.push(e);
+                if (e.isIn) map[k].inAmt += e.amt;
+                else map[k].outAmt += e.amt;
+            });
+            const keys = Object.keys(map).filter(k => !q || k.toLowerCase().includes(q));
+            if (keys.length === 0) {
+                container.innerHTML = `<div class="empty-state" style="padding:20px;">${escapeHtml(s.trackEmpty)}</div>`;
+                return;
+            }
+            window._trackGroupMap = map;
+            container.innerHTML = keys.map((k, idx) => {
+                const m = map[k];
+                const bal = m.inAmt - m.outAmt;
+                const safeK = escapeHtml(k).replace(/'/g, '&#39;');
+                return `
+                    <div class="track-item-card ${bal >= 0 ? 'in' : 'out'}">
+                        <div class="entry-left">
+                            <div class="entry-remark" style="font-size:14px;">${escapeHtml(k)}</div>
+                            <div class="entry-meta">
+                                <span class="badge">${s.entriesLabel(m.count)}</span>
+                                <span class="badge" style="color:var(--in-color);">${s.totalIn}: ₹${m.inAmt.toLocaleString('en-IN')}</span>
+                                <span class="badge" style="color:var(--out-color);">${s.totalOut}: ₹${m.outAmt.toLocaleString('en-IN')}</span>
+                            </div>
+                        </div>
+                        <div class="entry-right" style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                            <div class="entry-amt ${bal >= 0 ? 'in' : 'out'}" style="font-size:15px;">₹ ${bal.toLocaleString('en-IN')}</div>
+                            <button type="button" class="btn-sm-outline" style="padding:4px 8px; font-size:11px;" onclick="exportSingleTrackGroupReport(${JSON.stringify(k).replace(/"/g, '&quot;')})">${isMl ? '📄 റിപ്പോർട്ട്' : '📄 Report'}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    function openTrackBookReportPDF() {
+        const site = getSite(currentSiteId);
+        const comp = site ? getCompany(site.companyId) : getCompany(currentCompanyId);
+        if (!site) return;
+        const s = t();
+        const isMl = (lang === 'ml');
+        const { list, totalIn, totalOut, net } = getTrackFilteredEntries();
+        const q = (document.getElementById('trackSearchInput') ? document.getElementById('trackSearchInput').value : '').trim().toLowerCase();
+        const fDate = document.getElementById('trackFromDate') ? document.getElementById('trackFromDate').value : '';
+        const tDate = document.getElementById('trackToDate') ? document.getElementById('trackToDate').value : '';
+        const tabNames = {
+            log: isMl ? 'എല്ലാ എൻട്രികളും' : 'All Entries Log',
+            category: isMl ? 'കാറ്റഗറി റിപ്പോർട്ട്' : 'Category Summary',
+            party: isMl ? 'പാർട്ടി റിപ്പോർട്ട്' : 'Party Summary',
+            mode: isMl ? 'മോഡ് റിപ്പോർട്ട്' : 'Payment Mode Summary',
+            in: isMl ? 'വരവ് റിപ്പോർട്ട് (Cash In)' : 'Cash In Report',
+            out: isMl ? 'ചെലവ് റിപ്പോർട്ട് (Cash Out)' : 'Cash Out Report',
+            date: isMl ? 'ദിവസേനയുള്ള റിപ്പോർട്ട്' : 'Daily Summary',
+            week: isMl ? 'ആഴ്ചതോറുമുള്ള റിപ്പോർട്ട്' : 'Weekly Summary',
+            dateRange: isMl ? 'ഡേറ്റ് വൈസ് റിപ്പോർട്ട്' : 'Date Wise Summary',
+            month: isMl ? 'പ്രതിമാസ റിപ്പോർട്ട്' : 'Monthly Summary',
+            year: isMl ? 'വാർഷിക റിപ്പോർട്ട്' : 'Yearly Summary',
+            custom: isMl ? 'അധിക കോളം റിപ്പോർട്ട്' : 'Custom Column Summary'
+        };
+        const titleStr = tabNames[currentTrackTab] || 'Track Book Report';
+        let durStr = s.rptDurationAll;
+        if (fDate && tDate) {
+            durStr = s.rptDurationRange(formatDisplayDate(fDate), formatDisplayDate(tDate));
+        } else if (fDate) {
+            durStr = s.rptDurationFrom(formatDisplayDate(fDate));
+        } else if (tDate) {
+            durStr = s.rptDurationTo(formatDisplayDate(tDate));
+        } else if (list.length > 0) {
+            durStr = s.rptDurationRange(formatDisplayDate(list[0].date), formatDisplayDate(list[list.length - 1].date));
+        }
+        const genStr = new Date().toLocaleString('en-IN');
+
+        let tableHtml = '';
+        if (currentTrackTab === 'log' || currentTrackTab === 'in' || currentTrackTab === 'out') {
+            const filtered = list.filter(e => {
+                if (currentTrackTab === 'in' && !e.isIn) return false;
+                if (currentTrackTab === 'out' && e.isIn) return false;
+                if (!q) return true;
+                const cv = e.custom ? Object.values(e.custom).join(' ').toLowerCase() : '';
+                return (e.note || '').toLowerCase().includes(q) || (e.party || '').toLowerCase().includes(q) ||
+                       (e.category || '').toLowerCase().includes(q) || (e.mode || '').toLowerCase().includes(q) ||
+                       cv.includes(q) || String(e.amt).includes(q);
+            });
+            tableHtml = `<table class="rpt-table"><thead><tr>
+                <th>${s.colDate}</th><th>${s.colRemark}</th><th>${s.colParty}</th><th>${s.colCategory}</th><th>${s.colMode}</th>
+                <th class="num">${s.colIncome}</th><th class="num">${s.colExpense}</th><th class="num">${s.colBalance}</th>
+            </tr></thead><tbody>` + filtered.map(e => `<tr>
+                <td class="date-col">${formatDisplayDate(e.date)}</td>
+                <td>${escapeHtml(e.note || '')}</td>
+                <td>${escapeHtml(e.party || '')}</td>
+                <td>${escapeHtml(e.category || '')}</td>
+                <td>${escapeHtml(e.mode || 'Cash')}</td>
+                <td class="num txt-in">${e.isIn ? '₹ ' + e.amt.toLocaleString('en-IN') : ''}</td>
+                <td class="num txt-out">${!e.isIn ? '₹ ' + e.amt.toLocaleString('en-IN') : ''}</td>
+                <td class="num txt-bal">₹ ${e.running.toLocaleString('en-IN')}</td>
+            </tr>`).join('') + `</tbody></table>`;
+        } else {
+            const keyFn = getTrackGroupKeyFn(currentTrackTab);
+            const map = {};
+            list.forEach(e => {
+                const k = keyFn(e);
+                if (!map[k]) map[k] = { count: 0, inAmt: 0, outAmt: 0 };
+                map[k].count++;
+                if (e.isIn) map[k].inAmt += e.amt;
+                else map[k].outAmt += e.amt;
+            });
+            const keys = Object.keys(map).filter(k => !q || k.toLowerCase().includes(q));
+            tableHtml = `<table class="rpt-table"><thead><tr>
+                <th>${escapeHtml(s.sumColItem)}</th><th class="num">${escapeHtml(s.sumColCount)}</th>
+                <th class="num">${escapeHtml(s.colIncome)}</th><th class="num">${escapeHtml(s.colExpense)}</th><th class="num">${escapeHtml(s.colBalance)}</th>
+            </tr></thead><tbody>` + keys.map(k => {
+                const m = map[k];
+                const bal = m.inAmt - m.outAmt;
+                return `<tr>
+                    <td>${escapeHtml(k)}</td>
+                    <td class="num">${m.count}</td>
+                    <td class="num txt-in">₹ ${m.inAmt.toLocaleString('en-IN')}</td>
+                    <td class="num txt-out">₹ ${m.outAmt.toLocaleString('en-IN')}</td>
+                    <td class="num ${bal < 0 ? 'txt-out' : 'txt-bal'}">₹ ${bal.toLocaleString('en-IN')}</td>
+                </tr>`;
+            }).join('') + `</tbody></table>`;
+        }
+
+        const pageCfg = getPdfPageConfig(site);
+        applyDynamicPrintPageStyle(pageCfg);
+        const wrapCls = buildPdfWrapperClass(pageCfg);
+        const headerHtml = buildPdfHeaderHtml(site, comp, s, pageCfg, 'Duration', durStr, genStr);
+        const footerHtml = buildPdfFooterAndSignHtml(pageCfg);
+        const rptHtml = `<div class="${wrapCls}">
+            ${headerHtml}
+            <div class="rpt-summary">
+                <div class="rpt-sum-box"><span>${escapeHtml(s.rptTotalIn)}</span><strong class="txt-in">₹ ${totalIn.toLocaleString('en-IN')}</strong></div>
+                <div class="rpt-sum-box"><span>${escapeHtml(s.rptTotalOut)}</span><strong class="txt-out">₹ ${totalOut.toLocaleString('en-IN')}</strong></div>
+                <div class="rpt-sum-box"><span>${escapeHtml(s.rptFinalBal)}</span><strong class="${net < 0 ? 'txt-out' : 'txt-bal'}">₹ ${net.toLocaleString('en-IN')}</strong></div>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:#334155; margin:12px 0 6px; padding-left:2px;">${escapeHtml(titleStr)}</div>
+            ${tableHtml}
+            ${footerHtml}
+        </div>`;
+        document.getElementById('printArea').innerHTML = rptHtml;
+        window.print();
+    }
+
+    function exportSingleTrackGroupReport(groupKey) {
+        const site = getSite(currentSiteId);
+        const comp = site ? getCompany(site.companyId) : getCompany(currentCompanyId);
+        if (!site || !window._trackGroupMap || !window._trackGroupMap[groupKey]) return;
+        const s = t();
+        const m = window._trackGroupMap[groupKey];
+        const bal = m.inAmt - m.outAmt;
+        const genStr = new Date().toLocaleString('en-IN');
+
+        let run = 0;
+        const rowsHtml = m.items.map(e => {
+            run += e.isIn ? e.amt : -e.amt;
+            return `<tr>
+                <td class="date-col">${formatDisplayDate(e.date)}</td>
+                <td>${escapeHtml(e.note || '')}</td>
+                <td>${escapeHtml(e.party || '')}</td>
+                <td>${escapeHtml(e.category || '')}</td>
+                <td>${escapeHtml(e.mode || 'Cash')}</td>
+                <td class="num txt-in">${e.isIn ? '₹ ' + e.amt.toLocaleString('en-IN') : ''}</td>
+                <td class="num txt-out">${!e.isIn ? '₹ ' + e.amt.toLocaleString('en-IN') : ''}</td>
+                <td class="num txt-bal">₹ ${run.toLocaleString('en-IN')}</td>
+            </tr>`;
+        }).join('');
+
+        const isMl = (lang === 'ml');
+        const groupTypeLabels = {
+            category: isMl ? 'കാറ്റഗറി' : 'Category',
+            party: isMl ? 'പാർട്ടി' : 'Party',
+            mode: isMl ? 'മോഡ്' : 'Mode',
+            date: isMl ? 'ദിവസം' : 'Daily',
+            week: isMl ? 'ആഴ്ച' : 'Weekly',
+            dateRange: isMl ? 'തീയതി' : 'Date Wise',
+            month: isMl ? 'മാസം' : 'Monthly',
+            year: isMl ? 'വർഷം' : 'Yearly',
+            custom: isMl ? 'അധിക കോളം' : 'Custom'
+        };
+        const typeLabel = groupTypeLabels[currentTrackTab] || (isMl ? 'ടൈപ്പ്' : 'Type');
+
+        const pageCfg = getPdfPageConfig(site);
+        applyDynamicPrintPageStyle(pageCfg);
+        const wrapCls = buildPdfWrapperClass(pageCfg);
+        const headerHtml = buildPdfHeaderHtml(site, comp, s, pageCfg, typeLabel, groupKey, genStr);
+        const footerHtml = buildPdfFooterAndSignHtml(pageCfg);
+        const rptHtml = `<div class="${wrapCls}">
+            ${headerHtml}
+            <div class="rpt-summary">
+                <div class="rpt-sum-box"><span>${escapeHtml(s.rptTotalIn)}</span><strong class="txt-in">₹ ${m.inAmt.toLocaleString('en-IN')}</strong></div>
+                <div class="rpt-sum-box"><span>${escapeHtml(s.rptTotalOut)}</span><strong class="txt-out">₹ ${m.outAmt.toLocaleString('en-IN')}</strong></div>
+                <div class="rpt-sum-box"><span>${escapeHtml(s.rptFinalBal)}</span><strong class="${bal < 0 ? 'txt-out' : 'txt-bal'}">₹ ${bal.toLocaleString('en-IN')}</strong></div>
+            </div>
+            <div class="rpt-sec-row">
+                <div class="rpt-sec-title">${escapeHtml(groupKey)}</div>
+                <span class="rpt-total-entries">${escapeHtml(s.rptTotalEntriesSmall(m.count))}</span>
+            </div>
+            <table class="rpt-table"><thead><tr>
+                <th>${s.colDate}</th><th>${s.colRemark}</th><th>${s.colParty}</th><th>${s.colCategory}</th><th>${s.colMode}</th>
+                <th class="num">${s.colIncome}</th><th class="num">${s.colExpense}</th><th class="num">${s.colBalance}</th>
+            </tr></thead><tbody>${rowsHtml}</tbody></table>
+            ${footerHtml}
+        </div>`;
+        document.getElementById('printArea').innerHTML = rptHtml;
+        window.print();
     }
 
     /* ==================== EXPANDED SITE SETTINGS ==================== */
@@ -2840,7 +4013,68 @@
         renderTagList('partiesTagList', site.parties, 'parties');
         renderTagList('categoriesTagList', site.categories, 'categories');
         renderTagList('modesTagList', site.modes, 'modes');
-        renderTagList('customColsTagList', site.customColumns, 'customColumns');
+        renderCustomColsSettings(site);
+    }
+
+    function renderCustomColsSettings(site) {
+        const el = document.getElementById('customColsTagList');
+        if (!el) return;
+        if (!site.customColumns || site.customColumns.length === 0) {
+            el.innerHTML = `<span class="hint-text" style="margin:0;">${t().emptyTags}</span>`;
+            return;
+        }
+        el.innerHTML = site.customColumns.map((col, idx) => {
+            const opts = (site.customColumnOptions && Array.isArray(site.customColumnOptions[col])) ? site.customColumnOptions[col] : [];
+            const optsHtml = opts.length === 0
+                ? `<span class="hint-text" style="margin:0; font-size:11px;">${lang === 'ml' ? 'ഡ്രോപ്പ് ഡൗൺ ഓപ്ഷനുകൾ ഒന്നുമില്ല.' : 'No dropdown options yet.'}</span>`
+                : opts.map((opt, oIdx) => `
+                    <span class="tag-pill" style="font-size:11px; padding:3px 8px;">
+                        ${escapeHtml(opt)}
+                        <button type="button" onclick="removeCustomColOption(${idx}, ${oIdx})">&times;</button>
+                    </span>
+                `).join('');
+            return `
+                <div style="width:100%; background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:13px; font-weight:700; color:var(--text);">📋 ${escapeHtml(col)}</span>
+                        <button type="button" class="btn-del" style="padding:3px 8px; font-size:11px;" onclick="removeSiteListItem('customColumns', ${idx})">&times; ${lang === 'ml' ? 'നീക്കം' : 'Remove'}</button>
+                    </div>
+                    <div class="add-inline-row" style="margin-bottom:6px;">
+                        <input type="text" id="newCustomColOpt_${idx}" placeholder="${lang === 'ml' ? col + ' - പുതിയ ഓപ്ഷൻ ചേർക്കുക...' : 'Add option for ' + col + '...'}" style="font-size:12px; padding:7px 9px;">
+                        <button type="button" class="btn-add-mini" onclick="addCustomColOption(${idx})" style="padding:0 12px; font-size:14px;">+</button>
+                    </div>
+                    <div class="tag-list">${optsHtml}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function addCustomColOption(colIdx) {
+        const site = getSite(currentSiteId);
+        if (!site || !site.customColumns[colIdx]) return;
+        const colName = site.customColumns[colIdx];
+        const inp = document.getElementById('newCustomColOpt_' + colIdx);
+        if (!inp) return;
+        const val = inp.value.trim();
+        if (!val) return;
+        if (!site.customColumnOptions || typeof site.customColumnOptions !== 'object') site.customColumnOptions = {};
+        if (!Array.isArray(site.customColumnOptions[colName])) site.customColumnOptions[colName] = [];
+        if (!site.customColumnOptions[colName].includes(val)) {
+            site.customColumnOptions[colName].push(val);
+            saveData();
+            renderCustomColsSettings(site);
+        }
+        inp.value = '';
+    }
+
+    function removeCustomColOption(colIdx, optIdx) {
+        const site = getSite(currentSiteId);
+        if (!site || !site.customColumns[colIdx]) return;
+        const colName = site.customColumns[colIdx];
+        if (!site.customColumnOptions || !Array.isArray(site.customColumnOptions[colName])) return;
+        site.customColumnOptions[colName].splice(optIdx, 1);
+        saveData();
+        renderCustomColsSettings(site);
     }
 
     function renderTagList(containerId, items, key) {
@@ -2864,6 +4098,10 @@
         const site = getSite(currentSiteId);
         if (!site[key].includes(val)) {
             site[key].push(val);
+            if (key === 'customColumns') {
+                if (!site.customColumnOptions || typeof site.customColumnOptions !== 'object') site.customColumnOptions = {};
+                if (!Array.isArray(site.customColumnOptions[val])) site.customColumnOptions[val] = [];
+            }
             saveData();
             renderSiteSettingsLists();
             if (key === 'modes' || key === 'categories' || key === 'parties') populateFilterModes();
@@ -2902,13 +4140,28 @@
     }
 
     /* ==================== ENTRIES ==================== */
-    function getEnrichedSiteEntries(fromDate = '', toDate = '') {
-        const siteEntries = entries
+    function getEnrichedSiteEntries(fromDate = '', toDate = '', includeOpeningInRunning = false) {
+        const allSiteEntries = entries
             .filter(e => e.siteId === currentSiteId)
-            .filter(e => (!fromDate || e.date >= fromDate) && (!toDate || e.date <= toDate))
             .sort((a, b) => ((a.date || '') + ' ' + (a.time || '00:00') + ' ' + (a.id || '')).localeCompare((b.date || '') + ' ' + (b.time || '00:00') + ' ' + (b.id || '')));
 
-        let totalIn = 0, totalOut = 0, running = 0;
+        let openingBalance = 0;
+        if (fromDate) {
+            allSiteEntries.forEach(e => {
+                if (e.date && e.date < fromDate) {
+                    const amt = parseFloat(e.amount) || 0;
+                    const isIn = (e.type === 'in' || e.type === 'income');
+                    if (isIn) openingBalance += amt;
+                    else openingBalance -= amt;
+                }
+            });
+        }
+
+        const siteEntries = allSiteEntries
+            .filter(e => (!fromDate || e.date >= fromDate) && (!toDate || e.date <= toDate));
+
+        let totalIn = 0, totalOut = 0;
+        let running = includeOpeningInRunning ? openingBalance : 0;
         const list = siteEntries.map(e => {
             const amt = parseFloat(e.amount) || 0;
             const isIn = (e.type === 'in' || e.type === 'income');
@@ -2916,17 +4169,21 @@
             else { totalOut += amt; running -= amt; }
             return { ...e, amt, isIn, running };
         });
-        return { list, totalIn, totalOut, net: totalIn - totalOut };
+        const net = includeOpeningInRunning ? (openingBalance + totalIn - totalOut) : (totalIn - totalOut);
+        return { list, totalIn, totalOut, net, openingBalance };
     }
 
     function renderEntries() {
         const s = t();
         const site = getSite(currentSiteId);
         const search = document.getElementById('searchInput').value.toLowerCase();
+        const typeFilter = document.getElementById('filterType') ? document.getElementById('filterType').value : '';
         const modeFilter = document.getElementById('filterMode') ? document.getElementById('filterMode').value : '';
         const catFilter = document.getElementById('filterCategory') ? document.getElementById('filterCategory').value : '';
         const partyFilter = document.getElementById('filterParty') ? document.getElementById('filterParty').value : '';
-        updateFilterBadge(modeFilter, catFilter, partyFilter);
+        const customFilters = getCustomFilterValues();
+        const customFilterKeys = Object.keys(customFilters);
+        updateFilterBadge(typeFilter, modeFilter, catFilter, partyFilter, customFilterKeys.length);
         const { list, totalIn, totalOut, net } = getEnrichedSiteEntries();
 
         const filtered = [...list].reverse().filter(e => {
@@ -2936,10 +4193,12 @@
                               (e.category || '').toLowerCase().includes(search) ||
                               customVals.includes(search) ||
                               String(e.amt).includes(search);
+            const matchType = !typeFilter || (typeFilter === 'in' ? e.isIn : !e.isIn);
             const matchMode = !modeFilter || (e.mode || 'Cash') === modeFilter;
             const matchCat = !catFilter || (e.category || '') === catFilter;
             const matchParty = !partyFilter || (e.party || '') === partyFilter;
-            return matchText && matchMode && matchCat && matchParty;
+            const matchCustom = customFilterKeys.every(col => (e.custom && e.custom[col]) === customFilters[col]);
+            return matchText && matchType && matchMode && matchCat && matchParty && matchCustom;
         });
 
         document.getElementById('totalIn').textContent = `₹ ${totalIn.toLocaleString('en-IN')}`;
@@ -3020,14 +4279,59 @@
 
         const cfContainer = document.getElementById('customFieldsInputs');
         if (site.customColumns && site.customColumns.length > 0) {
-            cfContainer.innerHTML = site.customColumns.map(col => `
+            if (!site.customColumnOptions || typeof site.customColumnOptions !== 'object') site.customColumnOptions = {};
+            cfContainer.innerHTML = site.customColumns.map((col, cIdx) => {
+                const savedOpts = Array.isArray(site.customColumnOptions[col]) ? [...site.customColumnOptions[col]] : [];
+                const currentVal = customValues[col] || '';
+                if (currentVal && !savedOpts.includes(currentVal)) savedOpts.push(currentVal);
+                const optsHtml = `<option value="">${escapeHtml(t().selectPartyNone)}</option>` +
+                    savedOpts.map(opt => `<option value="${escapeHtml(opt)}" ${opt === currentVal ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('');
+                return `
                 <div class="form-group">
                     <label>${escapeHtml(col)}</label>
-                    <input type="text" class="custom-field-input" data-col="${escapeHtml(col)}" value="${escapeHtml(customValues[col] || '')}">
-                </div>
-            `).join('');
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <select class="custom-field-input" data-col="${escapeHtml(col)}" id="customFieldSel_${cIdx}" style="flex:1;">
+                            ${optsHtml}
+                        </select>
+                        <button type="button" class="btn-add-mini" onclick="promptAddCustomColValue(${cIdx})" title="${lang === 'ml' ? 'പുതിയ ഓപ്ഷൻ ചേർക്കുക' : 'Add new option'}" style="height:44px; padding:0 14px; font-size:18px; font-weight:800; flex-shrink:0;">+</button>
+                    </div>
+                </div>`;
+            }).join('');
         } else {
             cfContainer.innerHTML = '';
+        }
+    }
+
+
+    function promptAddCustomColValue(colIdx) {
+        const site = getSite(currentSiteId);
+        if (!site || !site.customColumns[colIdx]) return;
+        const colName = site.customColumns[colIdx];
+        const msg = lang === 'ml'
+            ? `"${colName}" എന്ന കോളത്തിലേക്ക് ചേർക്കേണ്ട പുതിയ വിവരം നൽകുക:`
+            : `Enter new value to add to "${colName}":`;
+        const val = prompt(msg);
+        if (!val || !val.trim()) return;
+        const cleanVal = val.trim();
+        if (!site.customColumnOptions || typeof site.customColumnOptions !== 'object') site.customColumnOptions = {};
+        if (!Array.isArray(site.customColumnOptions[colName])) site.customColumnOptions[colName] = [];
+        if (!site.customColumnOptions[colName].includes(cleanVal)) {
+            site.customColumnOptions[colName].push(cleanVal);
+            saveData();
+        }
+        const sel = document.getElementById('customFieldSel_' + colIdx);
+        if (sel) {
+            let exists = false;
+            for (let i = 0; i < sel.options.length; i++) {
+                if (sel.options[i].value === cleanVal) { exists = true; break; }
+            }
+            if (!exists) {
+                const opt = document.createElement('option');
+                opt.value = cleanVal;
+                opt.textContent = cleanVal;
+                sel.appendChild(opt);
+            }
+            sel.value = cleanVal;
         }
     }
 
@@ -3411,7 +4715,7 @@
             // Site Name
             ctx.fillStyle = '#64748b';
             ctx.font = `600 14px ${fontFamily}`;
-            ctx.fillText('Site :', padX, y);
+            ctx.fillText('Book :', padX, y);
 
             ctx.fillStyle = '#1e40af';
             ctx.font = `700 16px ${fontFamily}`;
@@ -3515,7 +4819,7 @@
         const shareTextLines = [
             `📅 ${dtStr}`,
             e.party ? `👤 ${e.party}` : '',
-            site && site.name ? `🏗 ${site.name}` : '',
+            site && site.name ? `📘 ${site.name}` : '',
             e.note ? `📝 ${e.note}` : '',
             `💳 ${modeText}: *₹ ${amt.toLocaleString('en-IN')}* (${isIn ? 'CASH IN' : 'CASH OUT'})`,
             comp && comp.name ? `_${comp.name}_` : ''
@@ -3642,11 +4946,125 @@
         return `${y}-${m}-${d}`;
     }
 
+    function onToggleOpeningBal() {
+        const site = getSite(currentSiteId);
+        const chk = document.getElementById('chkShowOpeningBal');
+        if (site && chk) {
+            if (!site.pdfSettings || typeof site.pdfSettings !== 'object') site.pdfSettings = {};
+            site.pdfSettings.showOpeningBalance = chk.checked;
+            saveData();
+        }
+        renderReportPreview();
+    }
+
+    let reportNotesDropdownOpen = false;
+
+    function toggleReportNotesDropdown() {
+        const box = document.getElementById('reportNotesSelectBox');
+        const btn = document.getElementById('btnToggleNotesDropdown');
+        if (!box || !btn) return;
+        reportNotesDropdownOpen = !reportNotesDropdownOpen;
+        box.style.display = reportNotesDropdownOpen ? 'block' : 'none';
+        btn.textContent = reportNotesDropdownOpen ? '▴' : '▾';
+    }
+
+    function onToggleShowNotes() {
+        const site = getSite(currentSiteId);
+        const chk = document.getElementById('chkShowNotesInReport');
+        if (site && chk) {
+            if (!site.pdfSettings || typeof site.pdfSettings !== 'object') site.pdfSettings = {};
+            site.pdfSettings.showNotes = chk.checked;
+            saveData();
+        }
+        if (chk && !chk.checked) {
+            reportNotesDropdownOpen = false;
+        }
+        buildReportNotesCheckboxes();
+        renderReportPreview();
+    }
+
+    function buildReportNotesCheckboxes() {
+        const site = getSite(currentSiteId);
+        const box = document.getElementById('reportNotesSelectBox');
+        const listEl = document.getElementById('reportNotesCheckboxes');
+        const titleEl = document.getElementById('lblSelectNotesTitle');
+        const chkNotes = document.getElementById('chkShowNotesInReport');
+        const dropBtn = document.getElementById('btnToggleNotesDropdown');
+        if (!box || !listEl || !site) return;
+
+        if (titleEl) titleEl.textContent = t().selectNotesTitle;
+        const bookNotes = Array.isArray(site.notes) ? site.notes : [];
+        const showNotes = chkNotes ? chkNotes.checked : true;
+
+        if (!showNotes || bookNotes.length === 0) {
+            reportNotesDropdownOpen = false;
+            box.style.display = 'none';
+            if (dropBtn) {
+                dropBtn.style.display = 'none';
+                dropBtn.textContent = '▾';
+            }
+            listEl.innerHTML = '';
+            return;
+        }
+
+        if (dropBtn) {
+            dropBtn.style.display = 'inline-flex';
+            dropBtn.textContent = reportNotesDropdownOpen ? '▴' : '▾';
+        }
+
+        if (!site.pdfSettings || typeof site.pdfSettings !== 'object') site.pdfSettings = {};
+        if (!Array.isArray(site.pdfSettings.hiddenNoteIds)) site.pdfSettings.hiddenNoteIds = [];
+        const hiddenIds = site.pdfSettings.hiddenNoteIds;
+
+        box.style.display = reportNotesDropdownOpen ? 'block' : 'none';
+        listEl.innerHTML = bookNotes.map((n, idx) => {
+            const nid = n.id || ('note_' + idx);
+            const isChecked = !hiddenIds.includes(nid);
+            const shortText = n.text.length > 70 ? n.text.slice(0, 70) + '...' : n.text;
+            return `
+                <label class="col-check" style="border-radius:6px; padding:5px 8px; width:100%; font-weight:600; font-size:12px;">
+                    <input type="checkbox" class="report-note-cb" value="${escapeHtml(nid)}" ${isChecked ? 'checked' : ''} onchange="onToggleIndividualNote('${escapeHtml(nid)}', this.checked)">
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${idx + 1}. ${escapeHtml(shortText)}</span>
+                </label>
+            `;
+        }).join('');
+    }
+
+    function onToggleIndividualNote(noteId, isChecked) {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        if (!site.pdfSettings || typeof site.pdfSettings !== 'object') site.pdfSettings = {};
+        if (!Array.isArray(site.pdfSettings.hiddenNoteIds)) site.pdfSettings.hiddenNoteIds = [];
+        if (isChecked) {
+            site.pdfSettings.hiddenNoteIds = site.pdfSettings.hiddenNoteIds.filter(id => id !== noteId);
+        } else {
+            if (!site.pdfSettings.hiddenNoteIds.includes(noteId)) {
+                site.pdfSettings.hiddenNoteIds.push(noteId);
+            }
+        }
+        saveData();
+        renderReportPreview();
+    }
+
     function openReportModal() {
+        const site = getSite(currentSiteId);
+        const chk = document.getElementById('chkShowOpeningBal');
+        if (chk && site) {
+            chk.checked = (site.pdfSettings && typeof site.pdfSettings.showOpeningBalance !== 'undefined')
+                ? site.pdfSettings.showOpeningBalance : true;
+        }
+        const chkNotes = document.getElementById('chkShowNotesInReport');
+        if (chkNotes && site) {
+            chkNotes.checked = (site.pdfSettings && typeof site.pdfSettings.showNotes !== 'undefined')
+                ? site.pdfSettings.showNotes : true;
+        }
         const presetSel = document.getElementById('reportDurationPreset');
         if (presetSel) presetSel.value = 'all';
         applyDurationPreset('all', true);
+        reportNotesDropdownOpen = false;
+        buildReportModalTypesCheckboxes();
         buildReportCheckboxes();
+        buildReportNotesCheckboxes();
         renderReportPreview();
         openModal('reportModal');
     }
@@ -3750,12 +5168,99 @@
         ];
     }
 
-    function openPdfSettingsModal() {
+    function getPdfPageConfig(site) {
+        ensureSiteSchema(site);
+        return site.pdfSettings.page;
+    }
+
+    function applyDynamicPrintPageStyle(pageCfg) {
+        let styleEl = document.getElementById('dynamicPrintStyle');
+        if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = 'dynamicPrintStyle';
+            document.head.appendChild(styleEl);
+        }
+        const sz = (pageCfg.size || 'a4').toUpperCase();
+        const ori = pageCfg.orientation || 'portrait';
+        const m = parseInt(pageCfg.marginMm, 10) || 8;
+        const fs = parseInt(pageCfg.fontSize, 10) || 11;
+        const accent = pageCfg.accentColor || '#1e293b';
+        const fitRule = pageCfg.fitColumns ? 'width:100% !important; min-width:0 !important; table-layout:auto;' : '';
+        styleEl.textContent = `
+            @media print {
+                @page { size: ${sz} ${ori}; margin: ${m}mm; }
+                table.rpt-table { font-size: ${fs}px !important; ${fitRule} }
+                table.rpt-table th { background: ${accent} !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .rpt-sec-title { color: #0f172a !important; }
+                .rpt-site-val { color: #1d4ed8 !important; }
+                .rpt-header { border-bottom-color: ${accent} !important; }
+            }
+        `;
+    }
+
+    function buildPdfFooterAndSignHtml(pageCfg) {
+        let out = '';
+        if (pageCfg.showSignature) {
+            const isMl = (lang === 'ml');
+            out += `
+                <div class="pdf-sign-row">
+                    <div class="pdf-sign-box">${isMl ? 'തയ്യാറാക്കിയത്' : 'Prepared By'}</div>
+                    <div class="pdf-sign-box">${isMl ? 'അംഗീകരിച്ചത്' : 'Authorized Signatory'}</div>
+                </div>`;
+        }
+        if (pageCfg.footerText && pageCfg.footerText.trim()) {
+            out += `
+                <div class="pdf-footer-bar">
+                    <span>${escapeHtml(pageCfg.footerText.trim())}</span>
+                    <span>${new Date().toLocaleDateString('en-IN')}</span>
+                </div>`;
+        }
+        return out;
+    }
+
+    function buildPdfWrapperClass(pageCfg) {
+        const cls = [];
+        if (pageCfg.rowDensity === 'compact') cls.push('pdf-page-compact');
+        if (pageCfg.rowDensity === 'spacious') cls.push('pdf-page-spacious');
+        if (pageCfg.tableBorder === 'horizontal') cls.push('pdf-hide-gridlines');
+        if (!pageCfg.showZebra) cls.push('pdf-hide-zebra');
+        if (pageCfg.headerAlign === 'left') cls.push('pdf-header-left');
+        if (pageCfg.headerAlign === 'center') cls.push('pdf-header-center');
+        return cls.join(' ');
+    }
+
+    function buildPdfHeaderHtml(site, comp, s, pageCfg, leftMetaLabel, leftMetaVal, genStr) {
+        const docTitle = (pageCfg.customTitle && pageCfg.customTitle.trim()) ? pageCfg.customTitle.trim() : s.rptDocSubTitle;
+        const accent = pageCfg.accentColor || '#1e293b';
+        const bookBlue = '#1d4ed8';
+        return `
+            <div class="rpt-header" style="border-bottom-color:${escapeHtml(accent)};">
+                <div class="rpt-top-meta">
+                    <div class="rpt-header-left">
+                        <p class="rpt-doc-label" style="color:#0f172a;">${escapeHtml(docTitle)}</p>
+                        ${pageCfg.showDuration ? `<p class="rpt-duration-top"><span class="rpt-meta-lbl">${escapeHtml(leftMetaLabel)}:</span> ${escapeHtml(leftMetaVal)}</p>` : ''}
+                    </div>
+                    <div class="rpt-header-right">
+                        ${pageCfg.showCompany ? `<h2 class="rpt-company" style="color:#0f172a;">${escapeHtml(comp.name)}</h2>` : ''}
+                        ${(pageCfg.showCompSub && comp.header) ? `<p class="rpt-comp-sub">${escapeHtml(comp.header)}</p>` : ''}
+                    </div>
+                </div>
+                <div class="rpt-meta-row">
+                    <p class="rpt-site"><span class="rpt-meta-lbl">${escapeHtml(s.rptSitePrefix)}:</span><span class="rpt-site-val" style="color:${bookBlue};">${escapeHtml(site.name)}</span></p>
+                    ${pageCfg.showGenOn ? `<p class="rpt-gen-on">${escapeHtml(s.rptGeneratedOn(genStr))}</p>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    function buildReportModalTypesCheckboxes() {
         const s = t();
         const site = getSite(currentSiteId);
-        if (!site) return;
+        const container = document.getElementById('reportModalTypesChecks');
+        const lbl = document.getElementById('lblReportTypesInModal');
+        if (lbl) lbl.textContent = s.secPdfReportTypes || '1. Report Types';
+        if (!site || !container) return;
         const ps = site.pdfSettings;
-
         const reportTypesList = [
             { val: 'allEntries', label: s.rtAllEntries },
             { val: 'cashInOutSummary', label: s.rtCashInOutSummary },
@@ -3766,23 +5271,48 @@
                 label: s.rtCustomSummaryPrefix + col
             }))
         ];
-
-        document.getElementById('pdfReportTypesChecks').innerHTML = reportTypesList.map(rt => `
-            <label class="col-check" style="border-radius:8px; padding:8px 11px;">
-                <input type="checkbox" class="pdf-rt-cb" value="${escapeHtml(rt.val)}" ${ps.reportTypes.includes(rt.val) ? 'checked' : ''}>
+        container.innerHTML = reportTypesList.map(rt => `
+            <label class="col-check">
+                <input type="checkbox" class="rpt-modal-rt-cb" value="${escapeHtml(rt.val)}" ${ps.reportTypes.includes(rt.val) ? 'checked' : ''} onchange="onToggleReportModalType()">
                 <span>${escapeHtml(rt.label)}</span>
             </label>
         `).join('');
+    }
 
-        const allCols = getAllSiteColumnsOrdered(site);
-        document.getElementById('pdfSettingsColChecks').innerHTML = allCols.map(c => {
-            const isChecked = ps.columns.includes(c.val) || (c.val.startsWith('custom:') && !ps._customSaved);
-            return `
-            <label class="col-check">
-                <input type="checkbox" class="pdf-col-cb" value="${escapeHtml(c.val)}" ${isChecked ? 'checked' : ''}>
-                <span>${escapeHtml(c.label)}</span>
-            </label>`;
-        }).join('');
+    function onToggleReportModalType() {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        const rts = Array.from(document.querySelectorAll('.rpt-modal-rt-cb:checked')).map(cb => cb.value);
+        site.pdfSettings.reportTypes = rts.length > 0 ? rts : ['allEntries'];
+        saveData();
+        renderReportPreview();
+    }
+
+    function openPdfSettingsModal() {
+        applyTranslations();
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        const p = getPdfPageConfig(site);
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+
+        setVal('pdfPageSize', p.size || 'a4');
+        setVal('pdfOrientation', p.orientation || 'portrait');
+        setVal('pdfMarginMm', String(p.marginMm || 8));
+        setVal('pdfFontSize', String(p.fontSize || 11));
+        setVal('pdfHeaderAlign', p.headerAlign || 'right');
+        setVal('pdfAccentColor', p.accentColor || '#1e293b');
+        setVal('pdfCustomTitle', p.customTitle || '');
+        setChk('pdfShowCompany', p.showCompany !== false);
+        setChk('pdfShowCompSub', p.showCompSub !== false);
+        setChk('pdfShowDuration', p.showDuration !== false);
+        setChk('pdfShowGenOn', p.showGenOn !== false);
+        setVal('pdfRowDensity', p.rowDensity || 'normal');
+        setVal('pdfTableBorder', p.tableBorder || 'grid');
+        setChk('pdfShowZebra', p.showZebra !== false);
+        setChk('pdfFitColumns', p.fitColumns !== false);
+        setVal('pdfFooterText', p.footerText || '');
+        setChk('pdfShowSignature', !!p.showSignature);
 
         openModal('pdfSettingsModal');
     }
@@ -3790,17 +5320,33 @@
     function savePdfSettings(openReportAfter) {
         const site = getSite(currentSiteId);
         if (!site) return;
-        const rts = Array.from(document.querySelectorAll('.pdf-rt-cb:checked')).map(cb => cb.value);
-        const cols = Array.from(document.querySelectorAll('.pdf-col-cb:checked')).map(cb => cb.value);
+        const getVal = (id, fb) => { const el = document.getElementById(id); return el ? el.value : fb; };
+        const getChk = (id) => { const el = document.getElementById(id); return el ? el.checked : false; };
 
-        site.pdfSettings = {
-            reportTypes: rts.length > 0 ? rts : ['allEntries'],
-            columns: cols.length > 0 ? cols : ['date', 'remark', 'income', 'expense', 'balance'],
-            _customSaved: true
+        site.pdfSettings.page = {
+            size: getVal('pdfPageSize', 'a4'),
+            orientation: getVal('pdfOrientation', 'portrait'),
+            marginMm: parseInt(getVal('pdfMarginMm', '8'), 10) || 8,
+            fontSize: parseInt(getVal('pdfFontSize', '11'), 10) || 11,
+            headerAlign: getVal('pdfHeaderAlign', 'right'),
+            accentColor: getVal('pdfAccentColor', '#1e293b'),
+            customTitle: getVal('pdfCustomTitle', '').trim(),
+            showCompany: getChk('pdfShowCompany'),
+            showCompSub: getChk('pdfShowCompSub'),
+            showDuration: getChk('pdfShowDuration'),
+            showGenOn: getChk('pdfShowGenOn'),
+            rowDensity: getVal('pdfRowDensity', 'normal'),
+            tableBorder: getVal('pdfTableBorder', 'grid'),
+            showZebra: getChk('pdfShowZebra'),
+            fitColumns: getChk('pdfFitColumns'),
+            footerText: getVal('pdfFooterText', '').trim(),
+            showSignature: getChk('pdfShowSignature')
         };
+        applyDynamicPrintPageStyle(site.pdfSettings.page);
         saveData();
         closeModal('pdfSettingsModal');
         if (openReportAfter) openReportModal();
+        else if (document.getElementById('reportModal').classList.contains('active')) renderReportPreview();
     }
 
     function buildReportCheckboxes() {
@@ -3829,7 +5375,9 @@
         const comp = getCompany(site.companyId);
         const fromDate = document.getElementById('reportFromDate').value;
         const toDate = document.getElementById('reportToDate').value;
-        const { list, totalIn, totalOut, net } = getEnrichedSiteEntries(fromDate, toDate);
+        const chkOb = document.getElementById('chkShowOpeningBal');
+        const showOpeningBal = chkOb ? chkOb.checked : ((site.pdfSettings && typeof site.pdfSettings.showOpeningBalance !== 'undefined') ? site.pdfSettings.showOpeningBalance : true);
+        const { list, totalIn, totalOut, net, openingBalance } = getEnrichedSiteEntries(fromDate, toDate, showOpeningBal);
 
         let durationText = s.rptDurationAll;
         if (fromDate && toDate) {
@@ -3874,16 +5422,16 @@
                 tbody += '<tr>';
                 cols.forEach(c => {
                     if (c === 'date') tbody += `<td class="date-col">${formatDisplayDate(e.date)}</td>`;
-                    else if (c === 'remark') tbody += `<td class="remark-col">${escapeHtml(e.note || '-')}</td>`;
-                    else if (c === 'party') tbody += `<td class="nowrap-col">${escapeHtml(e.party || '-')}</td>`;
-                    else if (c === 'category') tbody += `<td class="nowrap-col">${escapeHtml(e.category || '-')}</td>`;
+                    else if (c === 'remark') tbody += `<td class="remark-col">${escapeHtml(e.note || '')}</td>`;
+                    else if (c === 'party') tbody += `<td class="nowrap-col">${escapeHtml(e.party || '')}</td>`;
+                    else if (c === 'category') tbody += `<td class="nowrap-col">${escapeHtml(e.category || '')}</td>`;
                     else if (c === 'mode') tbody += `<td class="nowrap-col">${escapeHtml(e.mode || 'Cash')}</td>`;
                     else if (c === 'income') tbody += `<td class="num txt-in">${e.isIn ? '₹ ' + e.amt.toLocaleString('en-IN') : ''}</td>`;
                     else if (c === 'expense') tbody += `<td class="num txt-out">${!e.isIn ? '₹ ' + e.amt.toLocaleString('en-IN') : ''}</td>`;
                     else if (c === 'balance') tbody += `<td class="num txt-bal">₹ ${e.running.toLocaleString('en-IN')}</td>`;
                     else if (c.startsWith('custom:')) {
                         const key = c.slice(7);
-                        const val = (e.custom && e.custom[key]) ? e.custom[key] : '-';
+                        const val = (e.custom && e.custom[key]) ? e.custom[key] : '';
                         tbody += `<td class="nowrap-col">${escapeHtml(val)}</td>`;
                     }
                 });
@@ -3897,7 +5445,7 @@
         function buildGroupSummaryTable(title, keyGetter) {
             const map = {};
             list.forEach(e => {
-                const k = keyGetter(e) || '-';
+                const k = keyGetter(e) || '';
                 if (!map[k]) map[k] = { count: 0, inAmt: 0, outAmt: 0 };
                 map[k].count++;
                 if (e.isIn) map[k].inAmt += e.amt;
@@ -3940,8 +5488,14 @@
         let sectionsHtml = '';
 
         if (rts.includes('cashInOutSummary')) {
+            const obBoxHtml = showOpeningBal ? `
+                    <div class="rpt-sum-box">
+                        <span>${s.rptOpeningBal}</span>
+                        <strong class="${openingBalance < 0 ? 'txt-out' : 'txt-bal'}">${openingBalance < 0 ? '- ' : ''}₹ ${Math.abs(openingBalance).toLocaleString('en-IN')}</strong>
+                    </div>` : '';
             sectionsHtml += `
-                <div class="rpt-summary">
+                <div class="rpt-summary ${showOpeningBal ? 'cols-4' : ''}">
+                    ${obBoxHtml}
                     <div class="rpt-sum-box">
                         <span>${s.rptTotalIn}</span>
                         <strong class="txt-in">₹ ${totalIn.toLocaleString('en-IN')}</strong>
@@ -3959,15 +5513,15 @@
         }
 
         if (rts.includes('catSummary')) {
-            sectionsHtml += buildGroupSummaryTable(s.rtCatSummary, e => e.category || '-');
+            sectionsHtml += buildGroupSummaryTable(s.rtCatSummary, e => e.category || '');
         }
         if (rts.includes('partySummary')) {
-            sectionsHtml += buildGroupSummaryTable(s.rtPartySummary, e => e.party || '-');
+            sectionsHtml += buildGroupSummaryTable(s.rtPartySummary, e => e.party || '');
         }
         rts.forEach(rt => {
             if (rt.startsWith('customSummary:')) {
                 const cKey = rt.slice(14);
-                sectionsHtml += buildGroupSummaryTable(s.rtCustomSummaryPrefix + cKey, e => (e.custom && e.custom[cKey]) ? e.custom[cKey] : '-');
+                sectionsHtml += buildGroupSummaryTable(s.rtCustomSummaryPrefix + cKey, e => (e.custom && e.custom[cKey]) ? e.custom[cKey] : '');
             }
         });
 
@@ -3984,22 +5538,39 @@
             `;
         }
 
+                const chkNotesEl = document.getElementById('chkShowNotesInReport');
+        const showNotes = chkNotesEl ? chkNotesEl.checked : ((site.pdfSettings && typeof site.pdfSettings.showNotes !== 'undefined') ? site.pdfSettings.showNotes : true);
+        const bookNotes = Array.isArray(site.notes) ? site.notes : [];
+        let notesSectionHtml = '';
+        if (showNotes && bookNotes.length > 0) {
+            const hiddenIds = (site.pdfSettings && Array.isArray(site.pdfSettings.hiddenNoteIds)) ? site.pdfSettings.hiddenNoteIds : [];
+            const visibleNotes = bookNotes.filter((n, idx) => !hiddenIds.includes(n.id || ('note_' + idx)));
+            if (visibleNotes.length > 0) {
+                const notesItemsHtml = visibleNotes.map(n => `<li>${escapeHtml(n.text)}${n.createdAt ? `<span class="rpt-note-meta">(${escapeHtml(n.createdAt)})</span>` : ''}</li>`).join('');
+                notesSectionHtml = `
+                    <div class="rpt-notes-section">
+                        <div class="rpt-notes-title">📌 ${escapeHtml(s.rptNotesTitle)}</div>
+                        <ol class="rpt-notes-list">${notesItemsHtml}</ol>
+                    </div>
+                `;
+            }
+        }
+
         const nowGen = new Date();
         const genDateTimeStr = `${nowGen.toLocaleDateString('en-IN')} ${nowGen.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
+        const pageCfg = getPdfPageConfig(site);
+        applyDynamicPrintPageStyle(pageCfg);
+        const wrapCls = buildPdfWrapperClass(pageCfg);
+        const headerHtml = buildPdfHeaderHtml(site, comp, s, pageCfg, 'Duration', durationText, genDateTimeStr);
+        const footerHtml = buildPdfFooterAndSignHtml(pageCfg);
+        const tableInline = `style="font-size:${pageCfg.fontSize || 11}px;${pageCfg.fitColumns ? 'min-width:0;width:100%;' : ''}"`;
 
-        const reportHtml = `
-            <div class="rpt-header">
-                <div class="rpt-top-meta">
-                    <span class="rpt-gen-on">${escapeHtml(s.rptGeneratedOn(genDateTimeStr))}</span>
-                    <span class="rpt-doc-label">${escapeHtml(s.rptTopRightTitle)}</span>
-                </div>
-                <h2 class="rpt-company">${escapeHtml(comp.name)}</h2>
-                ${comp.header ? `<p class="rpt-comp-sub">${escapeHtml(comp.header)}</p>` : ''}
-                <p class="rpt-site"><span class="rpt-site-lbl">${escapeHtml(s.rptSitePrefix)}:</span><span class="rpt-site-val">${escapeHtml(site.name)}</span></p>
-                <p class="rpt-sub">Duration: ${escapeHtml(durationText)}</p>
-            </div>
-            ${sectionsHtml}
-        `;
+        const reportHtml = `<div class="${wrapCls}">
+            ${headerHtml}
+            ${sectionsHtml.replace(/<table class="rpt-table">/g, `<table class="rpt-table" ${tableInline}>`).replace(/<th>/g, `<th style="background:${escapeHtml(pageCfg.accentColor || '#1e293b')};color:#fff;">`).replace(/<th class="/g, `<th style="background:${escapeHtml(pageCfg.accentColor || '#1e293b')};color:#fff;" class="`).replace(/class="rpt-sec-title"/g, `class="rpt-sec-title" style="color:#0f172a;"`)}
+            ${notesSectionHtml}
+            ${footerHtml}
+        </div>`;
 
         document.getElementById('reportPreviewContent').innerHTML = reportHtml;
         document.getElementById('printArea').innerHTML = reportHtml;
@@ -4011,7 +5582,13 @@
             ? site.pdfSettings.reportTypes : ['allEntries', 'cashInOutSummary'];
         if (rts.includes('allEntries') && getSelectedColumns().length === 0) return alert(t().alertSelectCol);
         renderReportPreview();
+        const oldTitle = document.title;
+        const safeSite = (site ? site.name : 'CashBook').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        const dNow = new Date();
+        const dStr = `${String(dNow.getDate()).padStart(2, '0')}-${String(dNow.getMonth() + 1).padStart(2, '0')}-${dNow.getFullYear()}`;
+        document.title = `${safeSite}_${dStr}`;
         window.print();
+        setTimeout(() => { document.title = oldTitle; }, 1000);
     }
 
     async function openReportPDFViewer() {
@@ -4034,32 +5611,40 @@
 
         try {
             const element = document.getElementById('reportPreviewContent');
-            const safeSite = (site ? site.name : 'CashBook').replace(/[^a-zA-Z0-9\u0D00-\u0D7F_-]/g, '_');
-            const fileName = `${safeSite}_report_${new Date().toISOString().slice(0, 10)}.pdf`;
+            const safeSite = (site ? site.name : 'CashBook').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+            const dNow = new Date();
+            const dStr = `${String(dNow.getDate()).padStart(2, '0')}-${String(dNow.getMonth() + 1).padStart(2, '0')}-${dNow.getFullYear()}`;
+            const fileName = `${safeSite}_${dStr}.pdf`;
 
+            const pageCfg = getPdfPageConfig(site);
+            const m = parseInt(pageCfg.marginMm, 10) || 8;
             const opt = {
-                margin: [8, 8, 8, 8],
+                margin: [m, m, m, m],
                 filename: fileName,
                 image: { type: 'jpeg', quality: 0.96 },
                 html2canvas: { scale: 2, useCORS: true, logging: false },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                jsPDF: { unit: 'mm', format: pageCfg.size || 'a4', orientation: pageCfg.orientation || 'portrait' },
                 pagebreak: { mode: ['css', 'legacy'] }
             };
 
             const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
-            const pdfUrl = URL.createObjectURL(pdfBlob);
+            const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
-            // Open PDF directly in a new tab/viewer so user can share/print from there
-            const opened = window.open(pdfUrl, '_blank');
-            if (!opened) {
-                // Fallback if popup is blocked: trigger direct download
-                const a = document.createElement('a');
-                a.href = pdfUrl;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                await navigator.share({
+                    files: [pdfFile],
+                    title: `${site ? site.name : 'CashBook'} (${dStr})`
+                });
+                return;
             }
+
+            const pdfUrl = URL.createObjectURL(pdfBlob);
+            const a = document.createElement('a');
+            a.href = pdfUrl;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
         } catch (err) {
             alert(s.pdfNoNet);
@@ -4193,7 +5778,7 @@
         const comp = getCompany(site.companyId);
         const { list } = getEnrichedSiteEntries();
         const customCols = site.customColumns || [];
-        let csv = ['Company','Site','Date','Remark','Party','Category','Mode',...customCols,'Cash In','Cash Out','Balance'].map(v => `"${v}"`).join(',') + '\n';
+        let csv = ['Company','Book','Date','Remark','Party','Category','Mode',...customCols,'Cash In','Cash Out','Balance'].map(v => `"${v}"`).join(',') + '\n';
         list.forEach(e => {
             const cVals = customCols.map(c => (e.custom && e.custom[c]) ? e.custom[c] : '');
             const row = [
@@ -4265,7 +5850,7 @@
         if (langBtn) langBtn.textContent = lang === 'ml' ? 'EN' : 'ML';
         const stats = document.getElementById('appDataStatsText');
         if (stats) {
-            stats.textContent = `കമ്പനികൾ (Companies): ${companies.length}  •  സൈറ്റുകൾ (Sites): ${sites.length}  •  എൻട്രികൾ (Entries): ${entries.length}`;
+            stats.textContent = (lang === 'ml') ? `കമ്പനികൾ: ${companies.length}  •  ബുക്കുകൾ: ${sites.length}  •  എൻട്രികൾ: ${entries.length}` : `Companies: ${companies.length}  •  Books: ${sites.length}  •  Entries: ${entries.length}`;
         }
     }
 
@@ -4295,7 +5880,7 @@
         const container = document.getElementById('cbSitesListContainer');
         if (!container) return;
         if (compSites.length === 0) {
-            container.innerHTML = `<p class="hint-text">ഈ കമ്പനിയിൽ സൈറ്റുകൾ ഒന്നുമില്ല.</p>`;
+            container.innerHTML = `<p class="hint-text">ഈ കമ്പനിയിൽ ബുക്കുകൾ ഒന്നുമില്ല.</p>`;
             return;
         }
         container.innerHTML = compSites.map(site => {
@@ -4303,7 +5888,7 @@
             return `
                 <div class="company-site-row">
                     <div class="company-site-row-info">
-                        <div class="company-site-row-name">🏗 ${escapeHtml(site.name)}</div>
+                        <div class="company-site-row-name">📘 ${escapeHtml(site.name)}</div>
                         <div class="company-site-row-meta">${count} entries</div>
                     </div>
                     <div class="company-site-row-actions">
@@ -4318,7 +5903,7 @@
     function renameSiteFromBookSettings(siteId) {
         const site = sites.find(s => s.id === siteId);
         if (!site) return;
-        const n = prompt('സൈറ്റിന്റെ പുതിയ പേര്:', site.name);
+        const n = prompt('ബുക്കിന്റെ പുതിയ പേര്:', site.name);
         if (!n || !n.trim()) return;
         site.name = n.trim();
         site.lastUpdated = Date.now();
@@ -4457,14 +6042,14 @@
         const opText = op === 'move' ? 'Move' : 'Copy';
 
         if (kind === 'site') {
-            title.textContent = `${opText} ${selectedSiteIds.size} Site(s)`;
+            title.textContent = `${opText} ${selectedSiteIds.size} Book(s)`;
             label.textContent = 'Select destination Company:';
             btn.textContent = opText;
             sel.innerHTML = companies.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
             sel.value = currentCompanyId;
         } else {
             title.textContent = `${opText} ${selectedEntryIds.size} Entry(s)`;
-            label.textContent = 'Select destination Site:';
+            label.textContent = 'Select destination Book:';
             btn.textContent = opText;
             sel.innerHTML = sites.map(s => {
                 const c = getCompany(s.companyId);
@@ -4540,7 +6125,7 @@
 
     function deleteSelectedSites() {
         if (selectedSiteIds.size === 0) return;
-        if (!confirm(`തിരഞ്ഞെടുത്ത ${selectedSiteIds.size} സൈറ്റുകളും അവയിലെ എൻട്രികളും നീക്കം ചെയ്യണോ?`)) return;
+        if (!confirm(`തിരഞ്ഞെടുത്ത ${selectedSiteIds.size} ബുക്കുകളും അവയിലെ എൻട്രികളും നീക്കം ചെയ്യണോ?`)) return;
         const ids = Array.from(selectedSiteIds);
         entries = entries.filter(e => !ids.includes(e.siteId));
         sites = sites.filter(s => !ids.includes(s.id));
@@ -4595,7 +6180,7 @@
                 <div class="company-site-row" style="${isActive ? 'border-color:var(--primary);' : ''}">
                     <div class="company-site-row-info" onclick="switchCompany('${c.id}'); closeModal('appSettingsModal');" style="cursor:pointer;">
                         <div class="company-site-row-name">${isActive ? '✓ ' : ''}${escapeHtml(c.name)}</div>
-                        <div class="company-site-row-meta">${cSites.length} Sites • ${cEntries.length} Entries</div>
+                        <div class="company-site-row-meta">${cSites.length} Books • ${cEntries.length} Entries</div>
                     </div>
                     <div class="company-site-row-actions">
                         <button type="button" class="btn-sm-outline" onclick="switchCompany('${c.id}'); closeModal('appSettingsModal'); openCompanyModal(true);">Edit</button>
