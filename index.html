@@ -1962,6 +1962,13 @@
             <div class="tag-list" id="modesTagList"></div>
         </div>
 
+        <!-- 4b. Rename Column Names (Standard & Custom Columns) -->
+        <div class="settings-section">
+            <h4 class="settings-sec-title" id="secRenameColsTitle">കോളം പേരുകൾ മാറ്റുക (Rename Columns)</h4>
+            <p class="hint-text" id="hintRenameCols">ഈ ബുക്കിലെ ഡിഫോൾട്ട് / അധിക കോളങ്ങളുടെ പേരുകൾ മാറ്റി വിളിക്കാം (റിപ്പോർട്ട്, ഫിൽറ്റർ, എൻട്രി ഫോം എന്നിവയിൽ അപ്ഡേറ്റ് ആകും).</p>
+            <div id="renameColsList"></div>
+        </div>
+
         <!-- 5. Add Column (Separate Custom Columns with Dropdown + Custom Input) -->
         <div class="settings-section">
             <h4 class="settings-sec-title" id="secCustomColsTitle"></h4>
@@ -2901,6 +2908,7 @@
         if (!Array.isArray(site.categories) || site.categories.length === 0) site.categories = [...DEFAULT_CATEGORIES];
         if (!Array.isArray(site.modes) || site.modes.length === 0) site.modes = [...DEFAULT_MODES];
         if (!Array.isArray(site.customColumns)) site.customColumns = [];
+        if (!site.columnRenames || typeof site.columnRenames !== 'object') site.columnRenames = {};
         if (!site.customColumnOptions || typeof site.customColumnOptions !== 'object') site.customColumnOptions = {};
         site.customColumns.forEach(col => {
             if (!Array.isArray(site.customColumnOptions[col])) site.customColumnOptions[col] = [];
@@ -3781,6 +3789,7 @@
         populateFilterModes();
         document.getElementById('homeView').classList.add('hidden');
         document.getElementById('siteView').classList.remove('hidden');
+        applyRenamedLabelsToUI(site);
         renderEntries();
     }
 
@@ -4864,12 +4873,110 @@
         openModal('siteSettingsModal');
     }
 
+    const STANDARD_COL_KEYS = ['date', 'remark', 'party', 'category', 'mode', 'income', 'expense', 'balance'];
+
+    function getDefaultColumnLabel(colKey) {
+        const s = t();
+        const map = {
+            date: s.colDate,
+            remark: s.colRemark,
+            party: s.colParty,
+            category: s.colCategory,
+            mode: s.colMode,
+            income: s.colIncome,
+            expense: s.colExpense,
+            balance: s.colBalance
+        };
+        if (colKey && colKey.startsWith('custom:')) return colKey.slice(7);
+        return map[colKey] || colKey;
+    }
+
+    function getColumnDisplayName(site, colKey) {
+        const defLabel = getDefaultColumnLabel(colKey);
+        if (!site || !site.columnRenames || typeof site.columnRenames !== 'object') return defLabel;
+        const customName = (site.columnRenames[colKey] || '').trim();
+        return customName || defLabel;
+    }
+
+    function renderColumnRenamesSettings(site) {
+        const container = document.getElementById('renameColsList');
+        if (!container || !site) return;
+        ensureSiteSchema(site);
+        const isMl = (lang === 'ml');
+
+        const items = STANDARD_COL_KEYS.map(k => ({ key: k, def: getDefaultColumnLabel(k), isCustom: false }));
+
+        container.innerHTML = items.map((item, idx) => {
+            const currentCustom = (site.columnRenames && site.columnRenames[item.key]) ? site.columnRenames[item.key] : '';
+            return `
+                <div class="add-inline-row" style="margin-bottom:6px; align-items:center;">
+                    <span style="min-width:96px; font-size:12px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(item.def)}">${escapeHtml(item.def)}</span>
+                    <input type="text" id="renameColInput_${idx}" value="${escapeHtml(currentCustom)}" placeholder="${escapeHtml(item.def)}" style="font-size:12.5px; padding:7px 9px;">
+                    <button type="button" class="btn-add-mini" onclick="saveColumnRename('${escapeHtml(item.key)}', ${idx})" style="padding:0 10px; height:33px; font-size:12px;">${isMl ? 'സേവ്' : 'Save'}</button>
+                    ${currentCustom ? `<button type="button" class="btn-del" onclick="resetColumnRename('${escapeHtml(item.key)}')" style="padding:0 8px; height:33px; font-size:12px;" title="${isMl ? 'റീസെറ്റ്' : 'Reset'}">↺</button>` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function saveColumnRename(colKey, idx) {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        ensureSiteSchema(site);
+        const inp = document.getElementById('renameColInput_' + idx);
+        if (!inp) return;
+        const val = inp.value.trim();
+        if (val) {
+            site.columnRenames[colKey] = val;
+        } else {
+            delete site.columnRenames[colKey];
+        }
+        site.lastUpdated = Date.now();
+        saveData();
+        renderColumnRenamesSettings(site);
+        applyRenamedLabelsToUI(site);
+    }
+
+    function resetColumnRename(colKey) {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        ensureSiteSchema(site);
+        delete site.columnRenames[colKey];
+        site.lastUpdated = Date.now();
+        saveData();
+        renderColumnRenamesSettings(site);
+        applyRenamedLabelsToUI(site);
+    }
+
+    function applyRenamedLabelsToUI(site) {
+        if (!site) return;
+        const setLbl = (id, colKey) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = getColumnDisplayName(site, colKey);
+        };
+        setLbl('lblEntryRemark', 'remark');
+        setLbl('lblEntryParty', 'party');
+        setLbl('lblEntryCategory', 'category');
+        setLbl('lblEntryMode', 'mode');
+        setLbl('lblEntryDate', 'date');
+        setLbl('lblFilterType', 'income');
+        setLbl('lblFilterMode', 'mode');
+        setLbl('lblFilterCategory', 'category');
+        setLbl('lblFilterParty', 'party');
+        populateFilterModes();
+        if (document.getElementById('reportModal') && document.getElementById('reportModal').classList.contains('active')) {
+            buildReportCheckboxes();
+            renderReportPreview();
+        }
+    }
+
     function renderSiteSettingsLists() {
         const site = getSite(currentSiteId);
         if (!site) return;
         renderTagList('partiesTagList', site.parties, 'parties');
         renderTagList('categoriesTagList', site.categories, 'categories');
         renderTagList('modesTagList', site.modes, 'modes');
+        renderColumnRenamesSettings(site);
         renderCustomColsSettings(site);
     }
 
@@ -4892,9 +4999,13 @@
                 `).join('');
             return `
                 <div style="width:100%; background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="font-size:13px; font-weight:700; color:var(--text);">📋 ${escapeHtml(col)} <span style="font-size:11px; color:var(--muted); font-weight:600;">(${lang === 'ml' ? 'സെപ്പറേറ്റ് കോളം' : 'Separate Column'})</span></span>
-                        <button type="button" class="btn-del" style="padding:3px 8px; font-size:11px;" onclick="removeSiteListItem('customColumns', ${idx})">&times; ${lang === 'ml' ? 'നീക്കം' : 'Remove'}</button>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                        <span style="display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:700; color:var(--text); min-width:0;">
+                            <span>📋 ${escapeHtml(col)}</span>
+                            <button type="button" onclick="renameCustomColumn(${idx})" title="${lang === 'ml' ? 'പേര് മാറ്റുക' : 'Rename column'}" style="background:#eff6ff; color:var(--primary); border:1px solid #bfdbfe; border-radius:6px; width:24px; height:24px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">✎</button>
+                            <span style="font-size:11px; color:var(--muted); font-weight:600; white-space:nowrap;">(${lang === 'ml' ? 'സെപ്പറേറ്റ് കോളം' : 'Separate Column'})</span>
+                        </span>
+                        <button type="button" class="btn-del" style="padding:3px 8px; font-size:11px; flex-shrink:0;" onclick="removeSiteListItem('customColumns', ${idx})">&times; ${lang === 'ml' ? 'നീക്കം' : 'Remove'}</button>
                     </div>
                     <div class="add-inline-row" style="margin-bottom:6px;">
                         <input type="text" id="newCustomColOpt_${idx}" placeholder="${lang === 'ml' ? col + ' - ഡ്രോപ്പ് ഡൗൺ ഓപ്ഷൻ ചേർക്കുക...' : 'Add dropdown option for ' + col + '...'}" style="font-size:12px; padding:7px 9px;">
@@ -4932,6 +5043,59 @@
         site.customColumnOptions[colName].splice(optIdx, 1);
         saveData();
         renderCustomColsSettings(site);
+    }
+
+    function renameCustomColumn(colIdx) {
+        const site = getSite(currentSiteId);
+        if (!site || !site.customColumns[colIdx]) return;
+        ensureSiteSchema(site);
+        const oldName = site.customColumns[colIdx];
+        const promptMsg = lang === 'ml'
+            ? `"${oldName}" എന്ന കോളത്തിന്റെ പുതിയ പേര് നൽകുക:`
+            : `Enter new name for column "${oldName}":`;
+        const nextRaw = prompt(promptMsg, oldName);
+        if (nextRaw === null) return;
+        const newName = nextRaw.trim();
+        if (!newName || newName === oldName) return;
+
+        if (site.customColumns.includes(newName)) {
+            alert(lang === 'ml' ? 'ഈ പേരിൽ മറ്റൊരു കോളം ഇതിനകം ഉണ്ട്.' : 'A column with this name already exists.');
+            return;
+        }
+
+        site.customColumns[colIdx] = newName;
+
+        const oldOpts = (site.customColumnOptions && Array.isArray(site.customColumnOptions[oldName]))
+            ? site.customColumnOptions[oldName] : [];
+        if (!site.customColumnOptions || typeof site.customColumnOptions !== 'object') site.customColumnOptions = {};
+        site.customColumnOptions[newName] = oldOpts;
+        delete site.customColumnOptions[oldName];
+
+        if (site.columnRenames && typeof site.columnRenames === 'object') {
+            delete site.columnRenames['custom:' + oldName];
+            delete site.columnRenames['custom:' + newName];
+        }
+
+        if (site.pdfSettings && Array.isArray(site.pdfSettings.columns)) {
+            site.pdfSettings.columns = site.pdfSettings.columns.map(c => c === 'custom:' + oldName ? 'custom:' + newName : c);
+        }
+        if (site.pdfSettings && Array.isArray(site.pdfSettings.reportTypes)) {
+            site.pdfSettings.reportTypes = site.pdfSettings.reportTypes.map(rt => rt === 'customSummary:' + oldName ? 'customSummary:' + newName : rt);
+        }
+
+        entries.forEach(e => {
+            if (e.siteId === site.id && e.custom && Object.prototype.hasOwnProperty.call(e.custom, oldName)) {
+                const val = e.custom[oldName];
+                delete e.custom[oldName];
+                if (val !== undefined && val !== '') e.custom[newName] = val;
+            }
+        });
+
+        site.lastUpdated = Date.now();
+        saveData();
+        renderCustomColsSettings(site);
+        applyRenamedLabelsToUI(site);
+        renderEntries();
     }
 
     function renderTagList(containerId, items, key) {
@@ -6021,21 +6185,20 @@
     }
 
     function getAllSiteColumnsOrdered(site) {
-        const s = t();
         const customCols = (site.customColumns || []).map(col => ({
             val: 'custom:' + col,
-            label: col
+            label: getColumnDisplayName(site, 'custom:' + col)
         }));
         return [
-            { val: 'date', label: s.colDate },
-            { val: 'remark', label: s.colRemark },
-            { val: 'party', label: s.colParty },
-            { val: 'category', label: s.colCategory },
+            { val: 'date', label: getColumnDisplayName(site, 'date') },
+            { val: 'remark', label: getColumnDisplayName(site, 'remark') },
+            { val: 'party', label: getColumnDisplayName(site, 'party') },
+            { val: 'category', label: getColumnDisplayName(site, 'category') },
             ...customCols,
-            { val: 'mode', label: s.colMode },
-            { val: 'income', label: s.colIncome },
-            { val: 'expense', label: s.colExpense },
-            { val: 'balance', label: s.colBalance }
+            { val: 'mode', label: getColumnDisplayName(site, 'mode') },
+            { val: 'income', label: getColumnDisplayName(site, 'income') },
+            { val: 'expense', label: getColumnDisplayName(site, 'expense') },
+            { val: 'balance', label: getColumnDisplayName(site, 'balance') }
         ];
     }
 
@@ -6267,14 +6430,14 @@
         }
 
         const colLabels = {
-            date: s.colDate,
-            remark: s.colRemark,
-            party: s.colParty,
-            category: s.colCategory,
-            mode: s.colMode,
-            income: s.colIncome,
-            expense: s.colExpense,
-            balance: s.colBalance
+            date: getColumnDisplayName(site, 'date'),
+            remark: getColumnDisplayName(site, 'remark'),
+            party: getColumnDisplayName(site, 'party'),
+            category: getColumnDisplayName(site, 'category'),
+            mode: getColumnDisplayName(site, 'mode'),
+            income: getColumnDisplayName(site, 'income'),
+            expense: getColumnDisplayName(site, 'expense'),
+            balance: getColumnDisplayName(site, 'balance')
         };
 
         let thead = '<tr>';
@@ -6283,7 +6446,7 @@
             const isDate = (c === 'date');
             const isRemark = (c === 'remark');
             const cls = isNum ? 'num' : (isDate ? 'date-col' : (isRemark ? 'remark-col' : 'nowrap-col'));
-            const label = c.startsWith('custom:') ? c.slice(7) : colLabels[c];
+            const label = c.startsWith('custom:') ? getColumnDisplayName(site, c) : colLabels[c];
             thead += `<th class="${cls}">${escapeHtml(label)}</th>`;
         });
         thead += '</tr>';
