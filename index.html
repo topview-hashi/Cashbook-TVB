@@ -3087,10 +3087,16 @@
     let hasPendingPush = false;
 
     function saveData(skipAutoSync = false) {
-        localStorage.setItem(COMPANIES_KEY, JSON.stringify(companies));
-        localStorage.setItem(SITES_KEY, JSON.stringify(sites));
-        localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
-        if (currentCompanyId) localStorage.setItem(LAST_COMPANY_KEY, currentCompanyId);
+        try {
+            localStorage.setItem(COMPANIES_KEY, JSON.stringify(companies));
+            localStorage.setItem(SITES_KEY, JSON.stringify(sites));
+            localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));
+            if (currentCompanyId) localStorage.setItem(LAST_COMPANY_KEY, currentCompanyId);
+        } catch (err) {
+            alert(lang === 'ml'
+                ? 'സ്റ്റോറേജ് പരിധി കഴിഞ്ഞു! വലിയ ബിൽ/ഫോട്ടോ അറ്റാച്ച്മെന്റുകൾ നീക്കം ചെയ്യുക അല്ലെങ്കിൽ Google Drive ലിങ്ക് ഉപയോഗിക്കുക.'
+                : 'Storage quota exceeded! Please remove large attachments or use Google Drive links.');
+        }
         if (!skipAutoSync && scriptUrl) {
             hasPendingPush = true;
             scheduleAutoPush();
@@ -3474,7 +3480,6 @@
     }
 
     function clearAllFilters() {
-        if (document.getElementById('filterType')) document.getElementById('filterType').value = '';
         if (document.getElementById('filterType')) document.getElementById('filterType').value = '';
         if (document.getElementById('filterMode')) document.getElementById('filterMode').value = '';
         if (document.getElementById('filterCategory')) document.getElementById('filterCategory').value = '';
@@ -5635,41 +5640,75 @@
             const pageCfg = getPdfPageConfig(site);
             const m = parseInt(pageCfg.marginMm, 10) || 8;
 
-            // Modal / scroll clipping ഒഴിവാക്കാൻ offscreen full-height clone ഉണ്ടാക്കുന്നു
+            // Modal / scroll clipping & left-crop ഒഴിവാക്കാൻ A4-അനുയോജ്യമായ offscreen clone
+            const isLand = (pageCfg.orientation === 'landscape');
+            const pxWidth = isLand ? 1060 : 720;
+            // Use an isolated, offscreen static-positioned wrapper with fixed pixel width
+            // so html2canvas never clips left or right on mobile OR desktop browsers.
             cloneWrap = document.createElement('div');
-            cloneWrap.style.cssText = 'position:fixed; left:-10000px; top:0; width:794px; background:#ffffff; z-index:-1; padding:12px;';
+            cloneWrap.style.cssText = `position:absolute; left:0; top:0; width:${pxWidth}px; max-width:${pxWidth}px; background:#ffffff; z-index:99999; pointer-events:none; padding:0; margin:0; box-sizing:border-box; overflow:visible;`;
             const clone = sourceEl.cloneNode(true);
-            clone.style.overflow = 'visible';
-            clone.style.maxHeight = 'none';
-            clone.style.width = '100%';
+            clone.removeAttribute('id');
+            clone.style.cssText = `width:${pxWidth}px; max-width:${pxWidth}px; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; border:none; border-radius:0; overflow:visible; max-height:none; box-sizing:border-box;`;
+            clone.querySelectorAll('.report-preview-wrap').forEach(w => {
+                w.style.overflow = 'visible';
+                w.style.padding = '0';
+                w.style.border = 'none';
+                w.style.width = '100%';
+                w.style.boxSizing = 'border-box';
+            });
             clone.querySelectorAll('.rpt-table').forEach(tbl => {
                 tbl.style.minWidth = '0';
                 tbl.style.width = '100%';
+                tbl.style.maxWidth = '100%';
+                tbl.style.tableLayout = 'fixed';
+                tbl.style.wordWrap = 'break-word';
+                tbl.style.overflowWrap = 'anywhere';
+                tbl.style.boxSizing = 'border-box';
+            });
+            clone.querySelectorAll('.rpt-table th, .rpt-table td').forEach(cell => {
+                cell.style.whiteSpace = 'normal';
+                cell.style.wordBreak = 'break-word';
+            });
+            clone.querySelectorAll('.rpt-top-meta, .rpt-meta-row').forEach(row => {
+                row.style.flexWrap = 'nowrap';
+                row.style.width = '100%';
+                row.style.boxSizing = 'border-box';
             });
             cloneWrap.appendChild(clone);
+            // Temporarily scroll to top so html2canvas captures at exact (0,0) with zero offset
+            const prevScrollX = window.scrollX;
+            const prevScrollY = window.scrollY;
+            window.scrollTo(0, 0);
             document.body.appendChild(cloneWrap);
 
-            // Fonts / images റെൻഡർ ആകാൻ ചെറിയ സമയം
-            await new Promise(r => setTimeout(r, 120));
+            // Wait for fonts/layout to settle
+            await new Promise(r => setTimeout(r, 150));
 
             const opt = {
                 margin: [m, m, m, m],
                 filename: fileName,
-                image: { type: 'jpeg', quality: 0.96 },
+                image: { type: 'jpeg', quality: 0.94 },
                 html2canvas: {
                     scale: 2,
                     useCORS: true,
                     logging: false,
+                    backgroundColor: '#ffffff',
+                    x: 0,
+                    y: 0,
+                    width: pxWidth,
+                    height: clone.scrollHeight,
                     scrollX: 0,
                     scrollY: 0,
-                    windowWidth: cloneWrap.scrollWidth,
-                    windowHeight: cloneWrap.scrollHeight
+                    windowWidth: pxWidth,
+                    windowHeight: clone.scrollHeight + 40
                 },
                 jsPDF: { unit: 'mm', format: pageCfg.size || 'a4', orientation: pageCfg.orientation || 'portrait' },
-                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                pagebreak: { mode: ['css', 'legacy'] }
             };
 
             const pdfBlob = await html2pdf().set(opt).from(clone).outputPdf('blob');
+            window.scrollTo(prevScrollX, prevScrollY);
             const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
             if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -5883,11 +5922,7 @@
         });
     }
 
-    function openAppSettings() {
-        updateAppSettingsInfo();
-        setThemeMode(currentThemeMode);
-        openModal('appSettingsModal');
-    }
+
 
     function updateAppSettingsInfo() {
         const langBtn = document.getElementById('appSettingsLangBtn');
@@ -5947,7 +5982,7 @@
     function renameSiteFromBookSettings(siteId) {
         const site = sites.find(s => s.id === siteId);
         if (!site) return;
-        const n = prompt('ബുക്കിന്റെ പുതിയ പേര്:', site.name);
+        const n = prompt(lang === 'ml' ? 'ബുക്കിന്റെ പുതിയ പേര്:' : 'Enter new book name:', site.name);
         if (!n || !n.trim()) return;
         site.name = n.trim();
         site.lastUpdated = Date.now();
@@ -6169,7 +6204,7 @@
 
     function deleteSelectedSites() {
         if (selectedSiteIds.size === 0) return;
-        if (!confirm(`തിരഞ്ഞെടുത്ത ${selectedSiteIds.size} ബുക്കുകളും അവയിലെ എൻട്രികളും നീക്കം ചെയ്യണോ?`)) return;
+        if (!confirm(lang === 'ml' ? `തിരഞ്ഞെടുത്ത ${selectedSiteIds.size} ബുക്കുകളും അവയിലെ എൻട്രികളും നീക്കം ചെയ്യണോ?` : `Delete ${selectedSiteIds.size} selected book(s) and their entries?`)) return;
         const ids = Array.from(selectedSiteIds);
         entries = entries.filter(e => !ids.includes(e.siteId));
         sites = sites.filter(s => !ids.includes(s.id));
@@ -6179,7 +6214,7 @@
 
     function deleteSelectedEntries() {
         if (selectedEntryIds.size === 0) return;
-        if (!confirm(`തിരഞ്ഞെടുത്ത ${selectedEntryIds.size} എൻട്രികൾ നീക്കം ചെയ്യണോ?`)) return;
+        if (!confirm(lang === 'ml' ? `തിരഞ്ഞെടുത്ത ${selectedEntryIds.size} എൻട്രികൾ നീക്കം ചെയ്യണോ?` : `Delete ${selectedEntryIds.size} selected entry(s)?`)) return;
         const ids = Array.from(selectedEntryIds);
         entries = entries.filter(e => !ids.includes(e.id));
         const site = getSite(currentSiteId);
@@ -6278,7 +6313,7 @@
     }
 
     function resetAllLocalData() {
-        if (!confirm('എല്ലാ ലോക്കൽ ഡാറ്റയും മായ്ച്ചു കളയണോ? ഇത് തിരികെ കൊണ്ടുവരാൻ കഴിയില്ല!')) return;
+        if (!confirm(lang === 'ml' ? 'എല്ലാ ലോക്കൽ ഡാറ്റയും മായ്ച്ചു കളയണോ? ഇത് തിരികെ കൊണ്ടുവരാൻ കഴിയില്ല!' : 'Erase all local data on this device? This cannot be undone!')) return;
         localStorage.removeItem(COMPANIES_KEY);
         localStorage.removeItem(SITES_KEY);
         localStorage.removeItem(ENTRIES_KEY);
