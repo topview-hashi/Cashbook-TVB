@@ -1477,6 +1477,53 @@
         .pdf-jpg-mini-btn.share { background: #16a34a; }
         .pdf-jpg-mini-btn.dl { background: #0284c7; }
 
+        
+        /* Excel Sheet-Wise Import Styles */
+        .excel-drop-zone {
+            border: 2px dashed #93c5fd;
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.15s ease;
+        }
+        .excel-drop-zone:hover, .excel-drop-zone.dragover {
+            background: #dbeafe;
+            border-color: var(--primary);
+        }
+        .excel-sheet-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+        .excel-sheet-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .excel-sheet-preview-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+        .excel-sheet-preview-tbl th, .excel-sheet-preview-tbl td {
+            border: 1px solid #cbd5e1;
+            padding: 4px 6px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .excel-sheet-preview-tbl th { background: #1e293b; color: #fff; }
+        html[data-theme="dark"] .excel-drop-zone { background: #1e3a8a; border-color: #3b82f6; color: #e0f2fe; }
+        html[data-theme="dark"] .excel-sheet-card { background: #0f172a; border-color: var(--border); }
+        html[data-theme="dark"] .excel-sheet-preview-tbl th, html[data-theme="dark"] .excel-sheet-preview-tbl td { border-color: #334155; }
+
         /* Print Layout */
         #printArea { display: none; }
         @media print {
@@ -1497,6 +1544,7 @@
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 </head>
 <body>
 
@@ -1882,6 +1930,8 @@
         <div class="btn-row" style="flex-wrap:wrap;">
             <button class="btn-save" style="background:#15803d; flex: 1 1 48%;" id="btnOpenPdfReport" onclick="openReportPDFViewer()"></button>
             <button class="btn-save" style="background:#0284c7; flex: 1 1 48%;" id="btnShareReportJpg" onclick="shareReportCurrentPageJpg()">🖼 Share JPG</button>
+            <button class="btn-save" style="background:#0f766e; flex: 1 1 48%;" id="btnDownloadExcelTemplate" onclick="downloadPdfTemplateExcel()">📊 Excel Template (PDF Format)</button>
+            <button class="btn-save" style="background:#4338ca; flex: 1 1 48%;" id="btnImportExcelFromReport" onclick="closeModal('reportModal'); openExcelImportModal();">📥 Import Excel (Page/Sheet)</button>
             <button class="btn-save" style="background:#334155;" id="btnCloseReport" onclick="closeModal('reportModal')"></button>
             <button class="btn-save" id="btnPrintReport" onclick="printReportPDF()"></button>
         </div>
@@ -2379,6 +2429,13 @@
             </div>
             <span class="app-setting-arrow">↓</span>
         </div>
+        <div class="app-setting-item" onclick="closeModal('siteMenuModal'); openExcelImportModal();">
+            <div class="app-setting-item-left">
+                <span class="app-setting-item-title" id="lblMenuExcelImport">📥 Excel Import (Sheet-wise)</span>
+                <span class="app-setting-item-sub" id="lblMenuExcelImportSub">PDF ഷീറ്റ് മാതൃകയിലുള്ള Excel ഫയലിന്റെ ഓരോ ഷീറ്റും/പേജും എൻട്രികളായി ചേർക്കുക</span>
+            </div>
+            <span class="app-setting-arrow">↑</span>
+        </div>
         <div class="app-setting-item" onclick="closeModal('siteMenuModal'); exportJSON();">
             <div class="app-setting-item-left">
                 <span class="app-setting-item-title" id="lblMenuBackup">☁ ബാക്കപ്പ് (JSON)</span>
@@ -2472,6 +2529,68 @@
             <button type="button" class="btn-save" style="background:#334155;" onclick="applyEditableDocSave()">സേവ്</button>
             <button type="button" class="btn-whatsapp" id="btnShareEditedJpg" onclick="shareEditedDocJpg()">🖼 JPG ഷെയർ</button>
             <button type="button" class="btn-save" style="background:#15803d;" id="btnPrintEditedPdf" onclick="printEditedDocPdf()">📄 PDF / പ്രിന്റ്</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Excel Sheet-Wise Import Modal (PDF Layout Template + Sheet/Page Mapping) -->
+<div class="modal-overlay" id="excelImportModal">
+    <div class="modal-sheet report-sheet">
+        <div class="modal-header">
+            <h3 class="modal-title" id="lblExcelImportTitle">📥 Excel Import (Sheet-wise / Page-wise)</h3>
+            <button class="close-btn" onclick="closeModal('excelImportModal')">&times;</button>
+        </div>
+
+        <div class="settings-section" style="margin-bottom:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+                <div style="font-size:12.5px; color:var(--text); font-weight:600;" id="lblExcelImportDesc">
+                    PDF റിപ്പോർട്ടിന്റെ മാതൃകയിൽ Excel (.xlsx / .xls / .csv) തയ്യാറാക്കി ഇംപോർട്ട് ചെയ്യാം. ഓരോ ഷീറ്റിനെയും (പേജിനെയും) ബുക്കിലെ എൻട്രികളായി ചേർക്കാം.
+                </div>
+                <button type="button" class="btn-sm-outline" onclick="downloadPdfTemplateExcel()" id="btnExcelModalTemplate">⬇ PDF മാതൃക Excel ഡൗൺലോഡ്</button>
+            </div>
+        </div>
+
+        <div class="excel-drop-zone" id="excelDropZone" onclick="document.getElementById('excelImportFileInput').click();"
+             ondragover="event.preventDefault(); this.classList.add('dragover');"
+             ondragleave="this.classList.remove('dragover');"
+             ondrop="handleExcelDrop(event)">
+            <div style="font-size:26px; margin-bottom:4px;">📑</div>
+            <div style="font-size:14px; font-weight:800; color:var(--primary);" id="lblExcelDropText">Excel ഫയൽ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ഇവിടെ ഡ്രോപ്പ് ചെയ്യുക</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">.xlsx, .xls, .csv (Multi-sheet / Page supported)</div>
+            <input type="file" id="excelImportFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelFileSelect(event)">
+        </div>
+
+        <div id="excelImportOptionsBar" class="hidden" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+            <div class="form-row" style="margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label id="lblExcelTargetBook">ലക്ഷ്യ ബുക്ക് (Target Book)</label>
+                    <select id="excelTargetSiteSelect"></select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label id="lblExcelDefaultType">ടൈപ്പ് വ്യക്തമല്ലെങ്കിൽ (Fallback Type)</label>
+                    <select id="excelFallbackType">
+                        <option value="auto">Auto (വരവ്/ചെലവ് കോളത്തിൽ നിന്ന്)</option>
+                        <option value="in">വരവ് (Cash In)</option>
+                        <option value="out">ചെലവ് (Cash Out)</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" class="btn-sm-outline" onclick="toggleAllExcelSheets(true)">☑ എല്ലാം സെലക്ട്</button>
+                <button type="button" class="btn-sm-outline" onclick="toggleAllExcelSheets(false)">☐ ഒഴിവാക്കുക</button>
+                <label class="col-check" style="margin:0;">
+                    <input type="checkbox" id="excelAutoCreateMeta" checked>
+                    <span>പുതിയ പാർട്ടി / കാറ്റഗറി / മോഡ് / കോളം ഓട്ടോ ചേർക്കുക</span>
+                </label>
+            </div>
+        </div>
+
+        <div id="excelSheetsListContainer" style="max-height:42vh; overflow-y:auto;"></div>
+
+        <div class="btn-row">
+            <button type="button" class="btn-save" style="background:#334155;" onclick="closeModal('excelImportModal')">അടയ്ക്കുക</button>
+            <button type="button" class="btn-save" style="background:#15803d;" id="btnConfirmExcelImport" disabled onclick="confirmExcelSheetWiseImport()">✓ തിരഞ്ഞെടുത്ത ഷീറ്റുകൾ എൻട്രികളായി ചേർക്കുക</button>
         </div>
     </div>
 </div>
@@ -7538,6 +7657,390 @@
             <div style="white-space:pre-wrap; font-size:13px;">${escapeHtml(body)}</div>
         </div>`;
         window.print();
+    }
+
+
+    /* ==================== EXCEL SHEET-WISE IMPORT (PDF TEMPLATE) ==================== */
+    let parsedExcelWorkbook = null;
+    let parsedExcelSheets = [];
+
+    function downloadPdfTemplateExcel() {
+        if (typeof XLSX === 'undefined') {
+            alert(lang === 'ml' ? 'Excel ലൈബ്രറി ലോഡ് ആയിട്ടില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.' : 'Excel library not loaded yet.');
+            return;
+        }
+        const site = currentSiteId ? getSite(currentSiteId) : null;
+        const comp = site ? getCompany(site.companyId) : getCompany(currentCompanyId);
+        const customCols = site && Array.isArray(site.customColumns) ? site.customColumns : [];
+        const headers = [
+            site ? getColumnDisplayName(site, 'date') : 'തീയതി',
+            site ? getColumnDisplayName(site, 'remark') : 'വിവരണം',
+            site ? getColumnDisplayName(site, 'party') : 'പാർട്ടി',
+            site ? getColumnDisplayName(site, 'category') : 'കാറ്റഗറി',
+            ...customCols,
+            site ? getColumnDisplayName(site, 'mode') : 'മോഡ്',
+            site ? getColumnDisplayName(site, 'income') : 'വരവ്',
+            site ? getColumnDisplayName(site, 'expense') : 'ചെലവ്'
+        ];
+
+        const wb = XLSX.utils.book_new();
+        const samplePages = [
+            {
+                name: 'Page_1',
+                rows: [
+                    [comp ? comp.name : 'Company', '', '', '', '', '', '', ''],
+                    ['Book / Sheet:', site ? site.name : 'Main Book', 'Page:', '1', '', '', '', ''],
+                    headers,
+                    ['2026-12-01', 'Client Advance', 'Client A', 'Advance/Payment', ...(customCols.map(() => '')), 'Cash', 50000, ''],
+                    ['2026-12-02', 'Cement 20 Bags', 'ABC Traders', 'Material', ...(customCols.map(() => '')), 'Online/UPI', '', 8500],
+                    ['Total', '', '', '', ...(customCols.map(() => '')), '', 50000, 8500]
+                ]
+            },
+            {
+                name: 'Page_2',
+                rows: [
+                    [comp ? comp.name : 'Company', '', '', '', '', '', '', ''],
+                    ['Book / Sheet:', site ? site.name : 'Main Book', 'Page:', '2', '', '', '', ''],
+                    headers,
+                    ['2026-12-05', 'Mason Wages', 'Ramesh', 'Labour', ...(customCols.map(() => '')), 'Cash', '', 4200],
+                    ['2026-12-06', 'Stage 1 Payment', 'Client A', 'Advance/Payment', ...(customCols.map(() => '')), 'Bank', 30000, '']
+                ]
+            }
+        ];
+
+        samplePages.forEach(pg => {
+            const ws = XLSX.utils.aoa_to_sheet(pg.rows);
+            XLSX.utils.book_append_sheet(wb, ws, pg.name);
+        });
+
+        const baseName = (site ? site.name : 'CashBook').replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        XLSX.writeFile(wb, `${baseName}_PDF_Template.xlsx`);
+    }
+
+    function openExcelImportModal() {
+        parsedExcelWorkbook = null;
+        parsedExcelSheets = [];
+        document.getElementById('excelImportFileInput').value = '';
+        document.getElementById('excelSheetsListContainer').innerHTML = '';
+        document.getElementById('excelImportOptionsBar').classList.add('hidden');
+        document.getElementById('btnConfirmExcelImport').disabled = true;
+
+        const targetSel = document.getElementById('excelTargetSiteSelect');
+        targetSel.innerHTML = sites.map(s => {
+            const c = getCompany(s.companyId);
+            return `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(c.name)})</option>`;
+        }).join('');
+        if (currentSiteId) {
+            targetSel.value = currentSiteId;
+        } else {
+            const compSites = sites.filter(s => s.companyId === currentCompanyId);
+            if (compSites.length > 0) targetSel.value = compSites[0].id;
+        }
+        openModal('excelImportModal');
+    }
+
+    function handleExcelDrop(ev) {
+        ev.preventDefault();
+        document.getElementById('excelDropZone').classList.remove('dragover');
+        const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (file) processExcelImportFile(file);
+    }
+
+    function handleExcelFileSelect(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (file) processExcelImportFile(file);
+    }
+
+    function normalizeExcelDate(val) {
+        if (!val && val !== 0) return new Date().toISOString().slice(0, 10);
+        if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
+            const dt = XLSX.SSF.parse_date_code(val);
+            if (dt && dt.y && dt.m && dt.d) {
+                return `${String(dt.y).padStart(4, '0')}-${String(dt.m).padStart(2, '0')}-${String(dt.d).padStart(2, '0')}`;
+            }
+        }
+        const str = String(val).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+        const dmy = str.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+        if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+        const parsed = new Date(str);
+        if (!isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    function parseAmountVal(val) {
+        if (typeof val === 'number') return isFinite(val) ? Math.abs(val) : 0;
+        if (!val) return 0;
+        const cleaned = String(val).replace(/[₹,\s]/g, '').replace(/[^\d.-]/g, '');
+        const num = parseFloat(cleaned);
+        return isNaN(num) ? 0 : Math.abs(num);
+    }
+
+    function detectHeaderRowIndex(rows) {
+        const keywords = ['date', 'തീയതി', 'remark', 'വിവരണം', 'party', 'പാർട്ടി', 'category', 'കാറ്റഗറി', 'income', 'വരവ്', 'cash in', 'expense', 'ചെലവ്', 'cash out', 'amount', 'തുക', 'balance', 'ബാലൻസ്'];
+        let bestIdx = 0;
+        let bestScore = -1;
+        const limit = Math.min(rows.length, 15);
+        for (let i = 0; i < limit; i++) {
+            const row = rows[i] || [];
+            let score = 0;
+            row.forEach(cell => {
+                const low = String(cell || '').toLowerCase().trim();
+                if (!low) return;
+                if (keywords.some(k => low.includes(k))) score += 2;
+            });
+            if (score > bestScore) {
+                bestScore = score;
+                bestIdx = i;
+            }
+        }
+        return bestIdx;
+    }
+
+    function mapExcelRowToEntry(headers, row, fallbackType) {
+        const getByKeys = (keys) => {
+            for (let i = 0; i < headers.length; i++) {
+                const h = String(headers[i] || '').toLowerCase().trim();
+                if (!h) continue;
+                if (keys.some(k => h === k || h.includes(k))) {
+                    const v = row[i];
+                    if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+                }
+            }
+            return '';
+        };
+
+        const rawDate = getByKeys(['date', 'തീയതി']);
+        const remark = String(getByKeys(['remark', 'വിവരണം', 'description', 'details', 'note', 'particulars']) || '').trim();
+        const party = String(getByKeys(['party', 'പാർട്ടി', 'person', 'name', 'vendor', 'client']) || '').trim();
+        const category = String(getByKeys(['category', 'കാറ്റഗറി', 'head']) || '').trim();
+        const mode = String(getByKeys(['mode', 'മോഡ്', 'payment', 'method']) || 'Cash').trim() || 'Cash';
+
+        const inVal = parseAmountVal(getByKeys(['cash in', 'income', 'വരവ്', 'credit', 'cr', 'receipt']));
+        const outVal = parseAmountVal(getByKeys(['cash out', 'expense', 'ചെലവ്', 'debit', 'dr', 'payment amt']));
+        const genericAmt = parseAmountVal(getByKeys(['amount', 'തുക', 'total']));
+
+        let type = 'out';
+        let amount = 0;
+        if (inVal > 0 && outVal === 0) {
+            type = 'in';
+            amount = inVal;
+        } else if (outVal > 0) {
+            type = 'out';
+            amount = outVal;
+        } else if (genericAmt > 0) {
+            amount = genericAmt;
+            type = (fallbackType === 'in') ? 'in' : 'out';
+        }
+
+        // Skip summary/total/opening rows
+        const lowRemark = remark.toLowerCase();
+        const firstCellLow = String(row[0] || '').toLowerCase().trim();
+        if (
+            lowRemark.startsWith('total') || lowRemark.startsWith('opening') || lowRemark.startsWith('closing') ||
+            firstCellLow === 'total' || firstCellLow === 'ആകെ' || firstCellLow === 'opening' || firstCellLow === 'balance'
+        ) {
+            return null;
+        }
+        if (!amount || amount <= 0) return null;
+
+        // Collect extra/custom columns
+        const knownKeys = ['date', 'തീയതി', 'remark', 'വിവരണം', 'description', 'details', 'note', 'particulars', 'party', 'പാർട്ടി', 'category', 'കാറ്റഗറി', 'mode', 'മോഡ്', 'payment', 'cash in', 'income', 'വരവ്', 'cash out', 'expense', 'ചെലവ്', 'balance', 'ബാലൻസ്', 'sl', 'no', '#'];
+        const custom = {};
+        headers.forEach((h, idx) => {
+            const hStr = String(h || '').trim();
+            if (!hStr) return;
+            const low = hStr.toLowerCase();
+            if (knownKeys.some(k => low === k || low.includes(k))) return;
+            const v = row[idx];
+            if (v !== undefined && v !== null && String(v).trim() !== '') {
+                custom[hStr] = String(v).trim();
+            }
+        });
+
+        return {
+            date: normalizeExcelDate(rawDate),
+            note: remark || category || party || 'Imported Entry',
+            party,
+            category: category || (type === 'in' ? 'Advance/Payment' : 'Other'),
+            mode,
+            type,
+            amount,
+            custom
+        };
+    }
+
+    function processExcelImportFile(file) {
+        if (typeof XLSX === 'undefined') {
+            alert(lang === 'ml' ? 'Excel ലൈബ്രറി ലോഡ് ആയിട്ടില്ല.' : 'XLSX library not loaded.');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const wb = XLSX.read(data, { type: 'array' });
+                parsedExcelWorkbook = wb;
+                const fallbackType = document.getElementById('excelFallbackType').value || 'auto';
+
+                parsedExcelSheets = wb.SheetNames.map((sheetName, idx) => {
+                    const ws = wb.Sheets[sheetName];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    const headerIdx = detectHeaderRowIndex(rows);
+                    const headers = (rows[headerIdx] || []).map(h => String(h || '').trim());
+                    const dataRows = rows.slice(headerIdx + 1);
+                    const entriesMapped = [];
+                    dataRows.forEach(r => {
+                        const mapped = mapExcelRowToEntry(headers, r, fallbackType);
+                        if (mapped) entriesMapped.push(mapped);
+                    });
+                    return {
+                        index: idx,
+                        sheetName,
+                        headers,
+                        rows,
+                        entries: entriesMapped,
+                        selected: entriesMapped.length > 0
+                    };
+                });
+
+                renderExcelSheetsPreview();
+                document.getElementById('excelImportOptionsBar').classList.remove('hidden');
+                const anyValid = parsedExcelSheets.some(s => s.entries.length > 0);
+                document.getElementById('btnConfirmExcelImport').disabled = !anyValid;
+            } catch (err) {
+                alert(lang === 'ml' ? 'Excel ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല. ശരിയായ ഫയൽ തിരഞ്ഞെടുക്കുക.' : 'Could not read Excel file.');
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function renderExcelSheetsPreview() {
+        const container = document.getElementById('excelSheetsListContainer');
+        if (!container) return;
+        if (!parsedExcelSheets.length) {
+            container.innerHTML = '';
+            return;
+        }
+        container.innerHTML = parsedExcelSheets.map((sh, i) => {
+            const totalIn = sh.entries.filter(x => x.type === 'in').reduce((a, b) => a + b.amount, 0);
+            const totalOut = sh.entries.filter(x => x.type === 'out').reduce((a, b) => a + b.amount, 0);
+            const sampleRows = sh.entries.slice(0, 3);
+            const previewHtml = sampleRows.length === 0
+                ? `<div class="hint-text" style="margin:6px 0 0;">ഈ ഷീറ്റിൽ എൻട്രികൾ കണ്ടെത്തിയില്ല.</div>`
+                : `<table class="excel-sheet-preview-tbl">
+                    <thead><tr><th>Date</th><th>Remark</th><th>Party</th><th>Type</th><th style="text-align:right;">Amount</th></tr></thead>
+                    <tbody>
+                        ${sampleRows.map(r => `<tr>
+                            <td>${escapeHtml(r.date)}</td>
+                            <td>${escapeHtml(r.note)}</td>
+                            <td>${escapeHtml(r.party || '-')}</td>
+                            <td>${r.type === 'in' ? 'IN' : 'OUT'}</td>
+                            <td style="text-align:right;">₹ ${r.amount.toLocaleString('en-IN')}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                   </table>`;
+            return `
+                <div class="excel-sheet-card">
+                    <div class="excel-sheet-head">
+                        <label class="col-check" style="margin:0; font-size:13px; font-weight:800;">
+                            <input type="checkbox" ${sh.selected ? 'checked' : ''} onchange="toggleExcelSheet(${i}, this.checked)">
+                            <span>📄 Page / Sheet: ${escapeHtml(sh.sheetName)}</span>
+                        </label>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:11.5px; font-weight:700;">
+                            <span class="badge">${sh.entries.length} Entries</span>
+                            <span class="badge" style="color:var(--in-color);">IN ₹${totalIn.toLocaleString('en-IN')}</span>
+                            <span class="badge" style="color:var(--out-color);">OUT ₹${totalOut.toLocaleString('en-IN')}</span>
+                        </div>
+                    </div>
+                    ${previewHtml}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function toggleExcelSheet(idx, checked) {
+        if (!parsedExcelSheets[idx]) return;
+        parsedExcelSheets[idx].selected = !!checked;
+        const anySel = parsedExcelSheets.some(s => s.selected && s.entries.length > 0);
+        document.getElementById('btnConfirmExcelImport').disabled = !anySel;
+    }
+
+    function toggleAllExcelSheets(checked) {
+        parsedExcelSheets.forEach(s => { s.selected = !!checked; });
+        renderExcelSheetsPreview();
+        const anySel = parsedExcelSheets.some(s => s.selected && s.entries.length > 0);
+        document.getElementById('btnConfirmExcelImport').disabled = !anySel;
+    }
+
+    function confirmExcelSheetWiseImport() {
+        const targetSiteId = document.getElementById('excelTargetSiteSelect').value;
+        const site = sites.find(s => s.id === targetSiteId);
+        if (!site) return;
+        ensureSiteSchema(site);
+
+        const autoCreateMeta = document.getElementById('excelAutoCreateMeta').checked;
+        const selectedSheets = parsedExcelSheets.filter(s => s.selected && s.entries.length > 0);
+        if (selectedSheets.length === 0) return;
+
+        let addedCount = 0;
+        const baseTs = Date.now();
+
+        selectedSheets.forEach((sh, sIdx) => {
+            sh.entries.forEach((item, eIdx) => {
+                if (autoCreateMeta) {
+                    if (item.party && !site.parties.includes(item.party)) site.parties.push(item.party);
+                    if (item.category && !site.categories.includes(item.category)) site.categories.push(item.category);
+                    if (item.mode && !site.modes.includes(item.mode)) site.modes.push(item.mode);
+                    Object.keys(item.custom || {}).forEach(col => {
+                        if (!site.customColumns.includes(col)) site.customColumns.push(col);
+                        if (!site.customColumnOptions[col]) site.customColumnOptions[col] = [];
+                        const val = item.custom[col];
+                        if (val && !site.customColumnOptions[col].includes(val)) site.customColumnOptions[col].push(val);
+                    });
+                }
+
+                const customWithSheet = Object.assign({ 'Sheet/Page': sh.sheetName }, item.custom || {});
+                if (autoCreateMeta && !site.customColumns.includes('Sheet/Page')) {
+                    site.customColumns.push('Sheet/Page');
+                    site.customColumnOptions['Sheet/Page'] = [];
+                }
+
+                entries.push({
+                    id: String(baseTs + sIdx * 10000 + eIdx),
+                    updatedAt: Date.now(),
+                    date: item.date,
+                    time: '',
+                    attachment: null,
+                    companyId: site.companyId,
+                    siteId: site.id,
+                    siteName: site.name,
+                    category: item.category,
+                    party: item.party,
+                    type: item.type,
+                    amount: item.amount,
+                    mode: item.mode,
+                    note: item.note,
+                    custom: customWithSheet
+                });
+                addedCount++;
+            });
+        });
+
+        site.lastUpdated = Date.now();
+        saveData();
+        closeModal('excelImportModal');
+
+        if (currentSiteId === site.id) {
+            populateFilterModes();
+            renderEntries();
+        } else {
+            renderHome();
+        }
+
+        alert(lang === 'ml'
+            ? `${selectedSheets.length} ഷീറ്റുകളിൽ നിന്നായി ${addedCount} എൻട്രികൾ "${site.name}" ബുക്കിലേക്ക് ചേർത്തു!`
+            : `Imported ${addedCount} entries from ${selectedSheets.length} sheet(s) into "${site.name}"!`);
     }
 
     init();
