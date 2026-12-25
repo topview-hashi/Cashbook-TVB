@@ -3157,20 +3157,34 @@
             if (isPushing || hasPendingPush) return;
             if (json.status === 'ok') {
                 let changed = false;
+                const mergeByUpdatedAt = (localArr, remoteArr, keyFn) => {
+                    const map = new Map();
+                    localArr.forEach(item => map.set(keyFn(item), item));
+                    remoteArr.forEach(rem => {
+                        const k = keyFn(rem);
+                        const loc = map.get(k);
+                        if (!loc) {
+                            map.set(k, rem);
+                        } else {
+                            const rTs = Number(rem.updatedAt || rem.lastUpdated || 0);
+                            const lTs = Number(loc.updatedAt || loc.lastUpdated || 0);
+                            if (rTs >= lTs) map.set(k, rem);
+                        }
+                    });
+                    return Array.from(map.values());
+                };
                 if (Array.isArray(json.companies) && json.companies.length > 0) {
-                    companies = json.companies;
+                    companies = mergeByUpdatedAt(companies, json.companies, x => x.id);
                     changed = true;
                 }
                 if (Array.isArray(json.sites) && json.sites.length > 0) {
-                    sites = json.sites;
+                    sites = mergeByUpdatedAt(sites, json.sites, x => x.id);
                     sites.forEach(ensureSiteSchema);
                     changed = true;
                 }
-                if (Array.isArray(json.entries)) {
-                    entries = json.entries;
-                    changed = true;
-                } else if (Array.isArray(json.data)) {
-                    entries = json.data;
+                const remoteEntries = Array.isArray(json.entries) ? json.entries : (Array.isArray(json.data) ? json.data : null);
+                if (remoteEntries) {
+                    entries = mergeByUpdatedAt(entries, remoteEntries, x => x.id);
                     changed = true;
                 }
                 if (changed) {
@@ -3315,10 +3329,10 @@
 
         if (editId) {
             const c = companies.find(x => x.id === editId);
-            if (c) { c.name = name; c.header = header; }
+            if (c) { c.name = name; c.header = header; c.updatedAt = Date.now(); }
         } else {
             const newId = 'c_' + Date.now();
-            companies.push({ id: newId, name, header });
+            companies.push({ id: newId, name, header, updatedAt: Date.now() });
             currentCompanyId = newId;
         }
         saveData();
@@ -4897,6 +4911,7 @@
 
         const entryObj = {
             id: editId || Date.now().toString(),
+            updatedAt: Date.now(),
             date: document.getElementById('entryDate').value,
             time: document.getElementById('entryTime').value || '',
             attachment: pendingAttachment || null,
@@ -5599,7 +5614,7 @@
         if (rts.includes('allEntries') && getSelectedColumns().length === 0) return alert(s.alertSelectCol);
 
         if (typeof html2pdf === 'undefined') {
-            alert(s.pdfNoNet);
+            printReportPDF();
             return;
         }
 
@@ -6245,6 +6260,11 @@
     // Apply saved theme on startup
     setThemeMode(currentThemeMode);
 
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
     init();
 </script>
 </body>
