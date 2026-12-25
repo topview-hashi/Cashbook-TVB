@@ -1,6 +1,6 @@
 {
   "name": "Site CashBook",
-  "short_name": "CashBook",
+  "short_name": "CashBook TVB",
   "description": "Multi-Company Construction Site CashBook",
   "start_url": "./",
   "display": "standalone",
