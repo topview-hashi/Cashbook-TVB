@@ -993,24 +993,30 @@
             border-collapse: collapse;
             font-size: 12.5px;
             min-width: 560px;
+            table-layout: fixed;
         }
         table.rpt-table th, table.rpt-table td {
             border: 1px solid #cbd5e1;
             padding: 7px 8px;
             text-align: left;
             vertical-align: top;
+            overflow: hidden;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
         }
         table.rpt-table th {
             background: #1e293b;
             color: white;
             font-weight: 700;
-            white-space: nowrap;
+            white-space: normal;
+            word-break: break-word;
         }
         table.rpt-table tr:nth-child(even) td { background: #f8fafc; }
         table.rpt-table td.num, table.rpt-table th.num { text-align: right; white-space: nowrap; }
         table.rpt-table td.date-col, table.rpt-table th.date-col { white-space: nowrap; }
-        table.rpt-table td.nowrap-col, table.rpt-table th.nowrap-col { white-space: nowrap; }
-        table.rpt-table td.remark-col { word-break: break-word; overflow-wrap: anywhere; }
+        table.rpt-table td.nowrap-col, table.rpt-table th.nowrap-col { white-space: normal; word-break: break-word; overflow-wrap: break-word; }
+        table.rpt-table td.remark-col, table.rpt-table th.remark-col { white-space: normal; word-break: break-word; overflow-wrap: anywhere; }
         .rpt-sec-title { font-size: 13.5px; font-weight: 800; color: #0f172a; margin: 18px 0 6px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; text-transform: uppercase; }
         .rpt-notes-section {
             margin-top: 18px;
@@ -5454,8 +5460,9 @@
         const modeSel = document.getElementById('entryMode');
         const modeList = [...site.modes];
         if (selectedMode && !modeList.includes(selectedMode)) modeList.push(selectedMode);
-        modeSel.innerHTML = modeList.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-        if (selectedMode) modeSel.value = selectedMode;
+        modeSel.innerHTML = `<option value="">${escapeHtml(t().selectPartyNone)}</option>` +
+            modeList.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+        modeSel.value = selectedMode || '';
 
         const cfContainer = document.getElementById('customFieldsInputs');
         if (site.customColumns && site.customColumns.length > 0) {
@@ -5713,7 +5720,7 @@
         document.getElementById('saveEntryBtn').style.background = type === 'in' ? 'var(--in-color)' : 'var(--out-color)';
         document.getElementById('entryAmount').value = '';
         document.getElementById('entryRemark').value = '';
-        populateEntryDropdowns('', '', site.modes[0] || 'Cash', {});
+        populateEntryDropdowns('', '', site.modes[0] || '', {});
         document.getElementById('entryDate').valueAsDate = new Date();
         document.getElementById('entryTime').value = getCurrentTimeHM();
         pendingAttachment = null;
@@ -6378,7 +6385,7 @@
         const m = parseInt(pageCfg.marginMm, 10) || 8;
         const fs = parseInt(pageCfg.fontSize, 10) || 11;
         const accent = pageCfg.accentColor || '#1e293b';
-        const fitRule = pageCfg.fitColumns ? 'width:100% !important; min-width:0 !important; table-layout:auto;' : '';
+        const fitRule = pageCfg.fitColumns ? 'width:100% !important; min-width:0 !important; table-layout:fixed !important;' : '';
         styleEl.textContent = `
             @media print {
                 @page { size: ${sz} ${ori}; margin: ${m}mm; }
