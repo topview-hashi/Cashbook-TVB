@@ -2147,7 +2147,7 @@
                 </div>
                 <div class="form-group">
                     <label id="lblPdfCustomTitle">കസ്റ്റം റിപ്പോർട്ട് ടൈറ്റിൽ (ഒഴിച്ചിട്ടാൽ ഡിഫോൾട്ട് വരും)</label>
-                    <input type="text" id="pdfCustomTitle" placeholder="ഉദാ: Cash Book Statement">
+                    <input type="text" id="pdfCustomTitle" placeholder="">
                 </div>
                 <div class="col-checkboxes" style="gap:6px;">
                     <label class="col-check"><input type="checkbox" id="pdfShowCompany" checked><span id="lblPdfShowComp">കമ്പനി പേര്</span></label>
@@ -2198,7 +2198,7 @@
             <div class="rpt-collapse-body">
                 <div class="form-group">
                     <label id="lblPdfFooterText">ഫൂട്ടർ കുറിപ്പ് (Footer Note)</label>
-                    <input type="text" id="pdfFooterText" placeholder="ഉദാ: Computer generated report">
+                    <input type="text" id="pdfFooterText" placeholder="">
                 </div>
                 <div class="col-checkboxes" style="gap:6px;">
                     <label class="col-check"><input type="checkbox" id="pdfShowSignature"><span id="lblPdfShowSign">ഒപ്പ് ഭാഗം കാണിക്കുക (Signature Line)</span></label>
@@ -2384,22 +2384,22 @@
         </div>
 
         <div class="settings-section">
-            <h4 class="settings-sec-title">1. കമ്പനി & ഹെഡർ വിവരങ്ങൾ</h4>
+            <h4 class="settings-sec-title" id="secCbCompHeader">1. കമ്പനി & ഹെഡർ വിവരങ്ങൾ</h4>
             <div class="form-group">
-                <label>കമ്പനിയുടെ പേര്</label>
+                <label id="lblCbCompName">കമ്പനിയുടെ പേര്</label>
                 <input type="text" id="cbCompNameInput">
             </div>
             <div class="form-group">
-                <label>ഹെഡർ / സബ്-ഹെഡർ (PDF മുകളിൽ കാണിക്കാൻ)</label>
+                <label id="lblCbCompHeader">ഹെഡർ / സബ്-ഹെഡർ (PDF മുകളിൽ കാണിക്കാൻ)</label>
                 <input type="text" id="cbCompHeaderInput">
             </div>
-            <button type="button" class="btn-save" style="width:100%;" onclick="saveCompanyFromBookSettings()">ഹെഡർ സേവ് ചെയ്യുക</button>
+            <button type="button" class="btn-save" id="btnCbSaveHeader" style="width:100%;" onclick="saveCompanyFromBookSettings()">ഹെഡർ സേവ് ചെയ്യുക</button>
         </div>
 
         <div class="settings-section">
             <h4 class="settings-sec-title" id="cbSitesListTitle">2. ഈ കമ്പനിയിലെ ബുക്കുകൾ</h4>
             <div id="cbSitesListContainer"></div>
-            <button type="button" class="btn-sm-outline" style="width:100%; margin-top:6px;" onclick="closeModal('companyBookSettingsModal'); addNewSite();">+ പുതിയ ബുക്ക് ചേർക്കുക</button>
+            <button type="button" class="btn-sm-outline" id="btnCbAddBook" style="width:100%; margin-top:6px;" onclick="closeModal('companyBookSettingsModal'); addNewSite();">+ പുതിയ ബുക്ക് ചേർക്കുക</button>
         </div>
 
         <div class="btn-row">
@@ -2623,8 +2623,8 @@
     const LANG_KEY = 'cb_lang_v5';
     const LAST_COMPANY_KEY = 'cb_last_company_v1';
 
-    const DEFAULT_CATEGORIES = ['Advance/Payment', 'Labour', 'Material', 'Transport', 'Other'];
-    const DEFAULT_MODES = ['Cash', 'Online/UPI', 'Bank'];
+    const DEFAULT_CATEGORIES = [];
+    const DEFAULT_MODES = [];
 
     const I18N = {
         ml: {
@@ -2681,9 +2681,9 @@
             compModalAdd: 'പുതിയ കമ്പനി ചേർക്കുക',
             compModalEdit: 'കമ്പനി & ഹെഡർ എഡിറ്റ് ചെയ്യുക',
             compNameLbl: 'കമ്പനിയുടെ പേര്',
-            compNamePh: 'ഉദാ: ABC Constructions',
+            compNamePh: 'കമ്പനി നെയിം',
             compHeaderLbl: 'ഹെഡർ / സബ്-ഹെഡർ (PDF മുകളിൽ കാണിക്കാൻ)',
-            compHeaderPh: 'ഉദാ: Engineers & Contractors • Kottayam',
+            compHeaderPh: 'സ്ഥലത്തിന്റെ പേര് / സബ്-ഹെഡർ',
             btnSave: 'സേവ് ചെയ്യുക',
             btnDelete: 'നീക്കം',
             entryAddIn: 'വരവ് ചേർക്കുക',
@@ -2698,7 +2698,7 @@
             shareBillHeader: '🧾 *എൻട്രി ബിൽ / നോട്ട്*',
             lblAmount: 'തുക (₹)',
             lblRemark: 'വിവരണം',
-            phRemark: 'ഉദാ: സിമന്റ് 10 ചാക്ക് / മേസ്തിരി കൂലി',
+            phRemark: 'വിവരണം',
             lblParty: 'പാർട്ടി / വ്യക്തി',
             selectPartyNone: '-- തിരഞ്ഞെടുക്കുക --',
             lblCategory: 'കാറ്റഗറി',
@@ -2715,7 +2715,7 @@
             notesEmptyTicker: 'പ്രധാന നോട്ടുകൾ ചേർക്കാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക...',
             siteNotesTitle: 'ബുക്ക് പ്രധാന നോട്ടുകൾ',
             hintSiteNotes: 'ഈ ബുക്കിലെ പ്രധാന നോട്ടുകൾ ഇവിടെ സേവ് ചെയ്യാം. ഇവ മുകളിൽ റൺ ചെയ്ത് കാണും.',
-            phNewSiteNote: 'ഉദാ: സിമന്റ് ബാക്കി 15 ചാക്ക് / നാളെ 9 മണിക്ക് എഞ്ചിനീയർ വരും',
+            phNewSiteNote: 'പ്രധാന നോട്ട് ഇവിടെ എഴുതുക',
             btnAddNote: 'ചേർക്കുക',
             noSiteNotesYet: 'ഈ ബുക്കിൽ നോട്ടുകൾ ഒന്നുമില്ല.',
             reportModalTitle: 'PDF / റിപ്പോർട്ട് പ്രിവ്യൂ',
@@ -2794,14 +2794,14 @@
             btnRenameSite: 'മാറ്റുക',
             secParties: '2. പാർട്ടികൾ / വ്യക്തികൾ',
             hintParties: 'ഇവിടെ ചേർക്കുന്ന പേരുകൾ എൻട്രി ചെയ്യുമ്പോൾ ഡ്രോപ്പ്-ഡൗണിൽ വരും.',
-            phNewParty: 'ഉദാ: രാജേഷ് / ഹാർഡ്‌വെയർ',
+            phNewParty: 'പാർട്ടി നെയിം',
             secCategories: '3. കാറ്റഗറികൾ',
-            phNewCategory: 'ഉദാ: Painting / Plumbing',
+            phNewCategory: 'കാറ്റഗറി നെയിം',
             secModes: '4. പേയ്മെന്റ് മോഡുകൾ',
-            phNewMode: 'ഉദാ: Cheque / GPay',
+            phNewMode: 'പേയ്മെന്റ് മോഡ്',
             secCustomCols: '5. ആഡ് കോളം (Add Column)',
             hintCustomCols: 'ബിൽ നമ്പർ, വാഹന നമ്പർ തുടങ്ങിയ കോളങ്ങൾ ഇവിടെ ചേർക്കാം. ഇവ എൻട്രി ഫോമിലും PDF റിപ്പോർട്ടിലും കാണും.',
-            phNewCustomCol: 'ഉദാ: Bill No / Vehicle No',
+            phNewCustomCol: 'കോളം നെയിം',
             btnDeleteSite: 'ഈ ബുക്ക് നീക്കം ചെയ്യുക',
             emptyTags: 'ഇതുവരെ ചേർത്തിട്ടില്ല.',
             cloudConnected: 'സ്റ്റാറ്റസ്: ക്ലൗഡ് URL കണക്ട് ചെയ്തിട്ടുണ്ട്.',
@@ -2881,9 +2881,9 @@
             compModalAdd: 'Add New Company',
             compModalEdit: 'Edit Company & Header',
             compNameLbl: 'Company Name',
-            compNamePh: 'e.g. ABC Constructions',
+            compNamePh: 'Company Name',
             compHeaderLbl: 'Header / Subtitle (Shown on PDF top)',
-            compHeaderPh: 'e.g. Engineers & Contractors • Kottayam',
+            compHeaderPh: 'Location / Subtitle',
             btnSave: 'Save',
             btnDelete: 'Delete',
             entryAddIn: 'Add Cash In',
@@ -2898,7 +2898,7 @@
             shareBillHeader: '🧾 *ENTRY BILL / NOTE*',
             lblAmount: 'Amount (₹)',
             lblRemark: 'Remark',
-            phRemark: 'e.g. Cement 10 bags / Labour wages',
+            phRemark: 'Remark',
             lblParty: 'Party / Person',
             selectPartyNone: '-- Select --',
             lblCategory: 'Category',
@@ -2915,7 +2915,7 @@
             notesEmptyTicker: 'Tap here to add important book notes...',
             siteNotesTitle: 'Book Important Notes',
             hintSiteNotes: 'Save important notes for this book. They scroll across the top bar.',
-            phNewSiteNote: 'e.g. 15 bags cement pending / Engineer visit at 9 AM',
+            phNewSiteNote: 'Enter important note',
             btnAddNote: 'Add',
             noSiteNotesYet: 'No notes added for this book yet.',
             reportModalTitle: 'PDF / Report Preview',
@@ -2994,14 +2994,14 @@
             btnRenameSite: 'Save',
             secParties: '2. Parties / Persons',
             hintParties: 'Names added here appear in the Entry dropdown.',
-            phNewParty: 'e.g. Rajesh / Hardware Store',
+            phNewParty: 'Party Name',
             secCategories: '3. Categories',
-            phNewCategory: 'e.g. Painting / Plumbing',
+            phNewCategory: 'Category Name',
             secModes: '4. Payment Modes',
-            phNewMode: 'e.g. Cheque / GPay',
+            phNewMode: 'Payment Mode',
             secCustomCols: '5. Add Column',
             hintCustomCols: 'Add fields like Bill No, Vehicle No. They appear in the Entry form and PDF report.',
-            phNewCustomCol: 'e.g. Bill No / Vehicle No',
+            phNewCustomCol: 'Column Name',
             btnDeleteSite: 'Delete This Book',
             emptyTags: 'None added yet.',
             cloudConnected: 'Status: Cloud URL connected.',
@@ -3031,7 +3031,7 @@
 
     let lang = localStorage.getItem(LANG_KEY) || 'ml';
     let companies = JSON.parse(localStorage.getItem(COMPANIES_KEY)) || [
-        { id: 'c1', name: 'My Company', header: 'Engineers & Contractors' }
+        { id: 'c1', name: 'My Company', header: '' }
     ];
     let sites = JSON.parse(localStorage.getItem(SITES_KEY)) || [
         { id: 's1', companyId: 'c1', name: 'Main Book', parties: [], categories: [...DEFAULT_CATEGORIES], modes: [...DEFAULT_MODES], customColumns: [] }
@@ -3042,8 +3042,8 @@
     function ensureSiteSchema(site) {
         if (!site) return site;
         if (!Array.isArray(site.parties)) site.parties = [];
-        if (!Array.isArray(site.categories) || site.categories.length === 0) site.categories = [...DEFAULT_CATEGORIES];
-        if (!Array.isArray(site.modes) || site.modes.length === 0) site.modes = [...DEFAULT_MODES];
+        if (!Array.isArray(site.categories)) site.categories = [];
+        if (!Array.isArray(site.modes)) site.modes = [];
         if (!Array.isArray(site.customColumns)) site.customColumns = [];
         if (!site.columnRenames || typeof site.columnRenames !== 'object') site.columnRenames = {};
         if (!site.customColumnOptions || typeof site.customColumnOptions !== 'object') site.customColumnOptions = {};
@@ -3285,6 +3285,28 @@
         setTxt('lblSetResetTitle', '⚠ ഡാറ്റ റീസെറ്റ്', '⚠ Reset Local Data');
         setTxt('lblSetResetSub', 'ഇത് ഈ ഡിവൈസിലെ ലോക്കൽ ഡാറ്റ മുഴുവൻ മായ്ച്ചു കളയും. മുമ്പ് ബാക്കപ്പ് എടുക്കാൻ മറക്കരുത്.', 'This will erase all local data on this device. Please take a backup first.');
         setTxt('btnSetResetAll', 'എല്ലാ ലോക്കൽ ഡാറ്റയും റീസെറ്റ് ചെയ്യുക', 'Reset All Local Data');
+
+        setTxt('lblCompanyBookSettingsTitle', 'ബുക്ക് / കമ്പനി സെറ്റിംഗ്സ്', 'Book / Company Settings');
+        setTxt('secCbCompHeader', '1. കമ്പനി & ഹെഡർ വിവരങ്ങൾ', '1. Company & Header Info');
+        setTxt('lblCbCompName', 'കമ്പനിയുടെ പേര്', 'Company Name');
+        setTxt('lblCbCompHeader', 'ഹെഡർ / സബ്-ഹെഡർ (PDF മുകളിൽ കാണിക്കാൻ)', 'Header / Subtitle (Shown on PDF top)');
+        setTxt('btnCbSaveHeader', 'ഹെഡർ സേവ് ചെയ്യുക', 'Save Header');
+        setTxt('cbSitesListTitle', '2. ഈ കമ്പനിയിലെ ബുക്കുകൾ', '2. Books in this Company');
+        setTxt('btnCbAddBook', '+ പുതിയ ബുക്ക് ചേർക്കുക', '+ Add New Book');
+        setTxt('cbDeleteCompBtn', 'ഈ കമ്പനി നീക്കം ചെയ്യുക', 'Delete This Company');
+        setTxt('secRenameColsTitle', 'കോളം പേരുകൾ മാറ്റുക', 'Rename Columns');
+        setTxt('hintRenameCols', 'ഈ ബുക്കിലെ ഡിഫോൾട്ട് / അധിക കോളങ്ങളുടെ പേരുകൾ മാറ്റി വിളിക്കാം.', 'Rename default or custom columns for this book.');
+        setTxt('lblMenuExcelImport', '📥 Excel Import (Sheet-wise)', '📥 Excel Import (Sheet-wise)');
+        setTxt('lblMenuExcelImportSub', 'PDF ഷീറ്റ് മാതൃകയിലുള്ള Excel ഫയലിന്റെ ഓരോ ഷീറ്റും എൻട്രികളായി ചേർക്കുക', 'Import each sheet/page of an Excel file as entries');
+        setTxt('btnDownloadExcelTemplate', '📊 Excel Template (PDF Format)', '📊 Excel Template (PDF Format)');
+        setTxt('btnImportExcelFromReport', '📥 Import Excel (Page/Sheet)', '📥 Import Excel (Page/Sheet)');
+        setTxt('lblExcelImportTitle', '📥 Excel Import (Sheet-wise / Page-wise)', '📥 Excel Import (Sheet-wise / Page-wise)');
+        setTxt('btnExcelModalTemplate', '⬇ PDF മാതൃക Excel ഡൗൺലോഡ്', '⬇ Download PDF Format Excel Template');
+        setTxt('lblExcelDropText', 'Excel ഫയൽ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ഇവിടെ ഡ്രോപ്പ് ചെയ്യുക', 'Select Excel file or drop it here');
+        setTxt('lblExcelTargetBook', 'ലക്ഷ്യ ബുക്ക് (Target Book)', 'Target Book');
+        setTxt('lblExcelDefaultType', 'ടൈപ്പ് വ്യക്തമല്ലെങ്കിൽ (Fallback Type)', 'Fallback Type');
+        setTxt('btnConfirmExcelImport', '✓ തിരഞ്ഞെടുത്ത ഷീറ്റുകൾ എൻട്രികളായി ചേർക്കുക', '✓ Import Selected Sheets as Entries');
+
 
         // Report modal dropdown labels
         setTxt('lblRptExtraTitle', 'കൂടുതൽ ഓപ്ഷനുകൾ (Opening Balance & Notes)', 'Additional Options (Opening Balance & Notes)');
@@ -7114,7 +7136,7 @@
         const container = document.getElementById('cbSitesListContainer');
         if (!container) return;
         if (compSites.length === 0) {
-            container.innerHTML = `<p class="hint-text">ഈ കമ്പനിയിൽ ബുക്കുകൾ ഒന്നുമില്ല.</p>`;
+            container.innerHTML = `<p class="hint-text">${lang === "ml" ? "ഈ കമ്പനിയിൽ ബുക്കുകൾ ഒന്നുമില്ല." : "No books in this company."}</p>`;
             return;
         }
         container.innerHTML = compSites.map(site => {
@@ -7447,7 +7469,7 @@
         if (tog) tog.checked = !!saved.enabled;
         if (tm) tm.value = saved.time || '20:00';
         if (st) {
-            st.textContent = saved.enabled ? `റിമൈൻഡർ ഓണാണ് (ദിവസവും ${saved.time || '20:00'})` : 'റിമൈൻഡർ ഓഫാണ്.';
+            st.textContent = (lang === 'ml') ? (saved.enabled ? `റിമൈൻഡർ ഓണാണ് (ദിവസവും ${saved.time || '20:00'})` : 'റിമൈൻഡർ ഓഫാണ്.') : (saved.enabled ? `Reminder is ON (Daily at ${saved.time || '20:00'})` : 'Reminder is OFF.');
         }
     }
 
@@ -7459,12 +7481,12 @@
         localStorage.setItem(REMINDER_KEY, JSON.stringify({ enabled, time }));
         const st = document.getElementById('reminderStatusText');
         if (st) {
-            st.textContent = enabled ? `റിമൈൻഡർ ഓണാണ് (ദിവസവും ${time})` : 'റിമൈൻഡർ ഓഫാണ്.';
+            st.textContent = (lang === 'ml') ? (enabled ? `റിമൈൻഡർ ഓണാണ് (ദിവസവും ${time})` : 'റിമൈൻഡർ ഓഫാണ്.') : (enabled ? `Reminder is ON (Daily at ${time})` : 'Reminder is OFF.');
         }
         if (enabled && 'Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission();
         }
-        if (showAlert) alert(enabled ? `ഡെയ്‌ലി റിമൈൻഡർ ${time}-ന് സെറ്റ് ചെയ്തു.` : 'ഡെയ്‌ലി റിമൈൻഡർ ഓഫ് ചെയ്തു.');
+        if (showAlert) alert((lang === 'ml') ? (enabled ? `ഡെയ്‌ലി റിമൈൻഡർ ${time}-ന് സെറ്റ് ചെയ്തു.` : 'ഡെയ്‌ലി റിമൈൻഡർ ഓഫ് ചെയ്തു.') : (enabled ? `Daily reminder set for ${time}.` : 'Daily reminder turned OFF.'));
     }
 
     function resetAllLocalData() {
@@ -7709,8 +7731,8 @@
                     [comp ? comp.name : 'Company', '', '', '', '', '', '', ''],
                     ['Book / Sheet:', site ? site.name : 'Main Book', 'Page:', '1', '', '', '', ''],
                     headers,
-                    ['2026-12-01', 'Client Advance', 'Client A', 'Advance/Payment', ...(customCols.map(() => '')), 'Cash', 50000, ''],
-                    ['2026-12-02', 'Cement 20 Bags', 'ABC Traders', 'Material', ...(customCols.map(() => '')), 'Online/UPI', '', 8500],
+                    ['2026-12-01', 'Party Namedvance', 'Party Name', 'Advance/Payment', ...(customCols.map(() => '')), 'Cash', 50000, ''],
+                    ['2026-12-02', 'Cement 20 Bags', 'Party Name', 'Material', ...(customCols.map(() => '')), 'Online/UPI', '', 8500],
                     ['Total', '', '', '', ...(customCols.map(() => '')), '', 50000, 8500]
                 ]
             },
@@ -7720,8 +7742,8 @@
                     [comp ? comp.name : 'Company', '', '', '', '', '', '', ''],
                     ['Book / Sheet:', site ? site.name : 'Main Book', 'Page:', '2', '', '', '', ''],
                     headers,
-                    ['2026-12-05', 'Mason Wages', 'Ramesh', 'Labour', ...(customCols.map(() => '')), 'Cash', '', 4200],
-                    ['2026-12-06', 'Stage 1 Payment', 'Client A', 'Advance/Payment', ...(customCols.map(() => '')), 'Bank', 30000, '']
+                    ['2026-12-05', 'Mason Wages', 'Party Name', 'Labour', ...(customCols.map(() => '')), 'Cash', '', 4200],
+                    ['2026-12-06', 'Stage 1 Payment', 'Party Name', 'Advance/Payment', ...(customCols.map(() => '')), 'Bank', 30000, '']
                 ]
             }
         ];
