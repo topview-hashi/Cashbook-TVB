@@ -367,6 +367,74 @@
             border-color: var(--border);
             color: var(--text);
         }
+
+        .track-progress-wrap {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .track-progress-bar {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+        .track-compare-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .track-compare-col {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+        .track-compare-title { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+        .track-compare-val { font-size: 13px; font-weight: 800; }
+        .track-top-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 9px 12px;
+            margin-bottom: 10px;
+        }
+        .track-top-title { font-size: 11.5px; font-weight: 800; color: var(--primary); margin: 0 0 6px 0; }
+        .track-top-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .track-top-pill {
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            padding: 3px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        html[data-theme="dark"] .track-compare-card,
+        html[data-theme="dark"] .track-compare-col {
+            background: #0f172a;
+            border-color: var(--border);
+        }
+        html[data-theme="dark"] .track-top-box {
+            background: #1e3a8a;
+            border-color: #2563eb;
+        }
+        html[data-theme="dark"] .track-top-title { color: #dbeafe; }
+        html[data-theme="dark"] .track-top-pill {
+            background: #0f172a;
+            border-color: #3b82f6;
+            color: #e0f2fe;
+        }
+        html[data-theme="dark"] .track-progress-wrap { background: #334155; }
+
         @media (max-width: 520px) {
             .filter-panel-grid {
                 grid-template-columns: 1fr;
@@ -1341,6 +1409,74 @@
             color: var(--text);
         }
 
+
+        .pdf-jpg-pages-panel {
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            background: #f8fafc;
+        }
+        .pdf-jpg-pages-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .pdf-jpg-pages-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .pdf-jpg-pages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 10px;
+        }
+        .pdf-jpg-page-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .pdf-jpg-page-card canvas {
+            width: 100%;
+            height: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            background: #ffffff;
+        }
+        .pdf-jpg-page-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pdf-jpg-page-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+        .pdf-jpg-mini-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 6px 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffffff;
+            cursor: pointer;
+            text-align: center;
+        }
+        .pdf-jpg-mini-btn.share { background: #16a34a; }
+        .pdf-jpg-mini-btn.dl { background: #0284c7; }
+
         /* Print Layout */
         #printArea { display: none; }
         @media print {
@@ -1360,6 +1496,7 @@
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 </head>
 <body>
 
@@ -1518,6 +1655,7 @@
 
         <div class="action-chips">
             <button class="chip primary" id="chipReport" onclick="openReportModal()"></button>
+            <button class="chip" id="chipShareBookJpg" onclick="shareBookSummaryJpg()" style="background:#dcfce7; color:#15803d; border-color:#86efac;">🖼 Share (JPG)</button>
             <button class="chip" id="chipNotes" onclick="openSiteNotesModal()"></button>
         </div>
 
@@ -1742,7 +1880,8 @@
         <div class="report-preview-wrap" id="reportPreviewContent"></div>
 
         <div class="btn-row" style="flex-wrap:wrap;">
-            <button class="btn-save" style="background:#15803d; flex: 1 1 100%;" id="btnOpenPdfReport" onclick="openReportPDFViewer()"></button>
+            <button class="btn-save" style="background:#15803d; flex: 1 1 48%;" id="btnOpenPdfReport" onclick="openReportPDFViewer()"></button>
+            <button class="btn-save" style="background:#0284c7; flex: 1 1 48%;" id="btnShareReportJpg" onclick="shareReportCurrentPageJpg()">🖼 Share JPG</button>
             <button class="btn-save" style="background:#334155;" id="btnCloseReport" onclick="closeModal('reportModal')"></button>
             <button class="btn-save" id="btnPrintReport" onclick="printReportPDF()"></button>
         </div>
@@ -1823,15 +1962,15 @@
             <div class="tag-list" id="modesTagList"></div>
         </div>
 
-        <!-- 5. Manage Additional Columns -->
+        <!-- 5. Add Column (Separate Custom Columns with Dropdown + Custom Input) -->
         <div class="settings-section">
             <h4 class="settings-sec-title" id="secCustomColsTitle"></h4>
             <p class="hint-text" id="hintCustomCols"></p>
             <div class="add-inline-row">
                 <input type="text" id="newCustomColInput">
-                <button type="button" class="btn-add-mini" onclick="addSiteListItem('customColumns', 'newCustomColInput')">+</button>
+                <button type="button" class="btn-add-mini" id="btnAddCustomCol" onclick="addSiteListItem('customColumns', 'newCustomColInput')">+</button>
             </div>
-            <div class="tag-list" id="customColsTagList"></div>
+            <div id="customColsTagList"></div>
         </div>
 
         <div class="btn-row">
@@ -1893,6 +2032,17 @@
                             <option value="11" selected>11 px (Normal)</option>
                             <option value="12">12 px (Medium)</option>
                             <option value="13">13 px (Large)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="grid-column: 1 / -1; margin-bottom:0;">
+                        <label id="lblPdfFitMode">പേജ് ഫിറ്റ് (Page Fit Option)</label>
+                        <select id="pdfFitMode">
+                            <option value="none">Normal (സാധാരണ - 100%)</option>
+                            <option value="fitWidth" selected>Fit to Width (പേജ് വീതിയിൽ ഫിറ്റ്)</option>
+                            <option value="fitOnePage">Fit on One Page (ഒറ്റ പേജിൽ ഫിറ്റ്)</option>
+                            <option value="fitAuto">Auto Scale (ഓട്ടോ ഫിറ്റ്)</option>
                         </select>
                     </div>
                 </div>
@@ -1981,6 +2131,26 @@
             </div>
         </div>
 
+        <!-- 5. Track Book PDF & Editable Report / JPG / View Options -->
+        <div class="rpt-collapse-box open" id="pdfSecEditToolsBox">
+            <button type="button" class="rpt-collapse-header" onclick="togglePdfSecCollapse('pdfSecEditToolsBox')">
+                <span id="secPdfEditTools">5. റിപ്പോർട്ട്, JPG &amp; വ്യൂ എഡിറ്റ്</span>
+                <span class="rpt-collapse-arrow" id="arrowPdfSecEditToolsBox">▴</span>
+            </button>
+            <div class="rpt-collapse-body">
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label id="lblPdfEditModeNote">എഡിറ്റ് ചെയ്യാവുന്ന റിപ്പോർട്ട് / JPG / വ്യൂ ടെക്സ്റ്റ്</label>
+                    <input type="text" id="pdfEditableOverrideNote" placeholder="റിപ്പോർട്ടിലോ JPG-ലോ ചേർക്കേണ്ട അധിക കുറിപ്പ്..." oninput="syncPdfEditablePreview()">
+                </div>
+                <div class="btn-row" style="flex-wrap:wrap; margin-top:6px;">
+                    <button type="button" class="btn-sm-outline" style="flex:1 1 48%;" id="btnPdfOpenTrackPdf" onclick="openTrackPdfFromSettings()">📊 Track Book PDF</button>
+                    <button type="button" class="btn-sm-outline" style="flex:1 1 48%;" id="btnPdfEditReportModal" onclick="openEditableReportEditor()">✎ PDF എഡിറ്റ്</button>
+                    <button type="button" class="btn-sm-outline" style="flex:1 1 48%;" id="btnPdfEditJpgModal" onclick="openEditableJpgEditor()">🖼 JPG എഡിറ്റ് &amp; ഷെയർ</button>
+                    <button type="button" class="btn-sm-outline" style="flex:1 1 48%;" id="btnPdfEditViewModal" onclick="openEditableViewEditor()">👁 വ്യൂ എഡിറ്റ്</button>
+                </div>
+            </div>
+        </div>
+
         <div class="btn-row">
             <button type="button" class="btn-save" style="background:#334155;" onclick="savePdfSettings(false)" id="btnSavePdfSettings">സേവ് ചെയ്യുക</button>
             <button type="button" class="btn-save" onclick="savePdfSettings(true)" id="btnSaveAndPreviewPdf">സേവ് ചെയ്ത് റിപ്പോർട്ട് കാണുക</button>
@@ -2015,8 +2185,10 @@
             <button class="close-btn" onclick="closeModal('attachmentViewerModal')">&times;</button>
         </div>
         <div class="attach-viewer-body" id="attachViewerBody"></div>
-        <div class="btn-row">
+        <div class="btn-row" style="flex-wrap:wrap;">
             <button type="button" class="btn-save" style="background:#334155;" id="btnCloseAttachViewer" onclick="closeModal('attachmentViewerModal')"></button>
+            <button type="button" class="btn-whatsapp" id="btnShareAttachDirect" onclick="shareCurrentAttachmentDirect()">📤 Share</button>
+            <button type="button" class="btn-save" style="background:#0284c7;" id="btnEditAttachDirect" onclick="editCurrentAttachmentDirect()">✎ Edit</button>
             <a id="btnDownloadAttach" class="btn-save" style="text-align:center; text-decoration:none; display:inline-block;" download></a>
         </div>
     </div>
@@ -2222,6 +2394,7 @@
             <button type="button" class="track-tab-btn active" data-tab="log" onclick="switchTrackBookTab('log')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">എല്ലാം</button>
             <button type="button" class="track-tab-btn" data-tab="category" onclick="switchTrackBookTab('category')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">കാറ്റഗറി</button>
             <button type="button" class="track-tab-btn" data-tab="party" onclick="switchTrackBookTab('party')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">പാർട്ടി</button>
+            <button type="button" class="track-tab-btn" data-tab="partyLedger" onclick="switchTrackBookTab('partyLedger')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">പാർട്ടി ബാലൻസ്</button>
             <button type="button" class="track-tab-btn" data-tab="mode" onclick="switchTrackBookTab('mode')" style="white-space:nowrap; flex-shrink:0; padding:8px 12px;">മോഡ്</button>
             <select id="trackEntryTypeSelect" class="track-tab-btn" onchange="onTrackEntryTypeChange(this.value)" style="white-space:nowrap; flex-shrink:0; padding:8px 10px; outline:none;">
                 <option value="" disabled selected>എൻട്രി ടൈപ്പ്</option>
@@ -2236,24 +2409,66 @@
                 <option value="year">വർഷം (Yearly)</option>
                 <option value="dateRange">ഡേറ്റ് വൈസ് (Date Wise)</option>
             </select>
-            <button type="button" class="track-tab-btn" data-tab="custom" onclick="switchTrackBookTab('custom')" id="trackTabCustomBtn" style="white-space:nowrap; flex-shrink:0; padding:8px 12px; display:none;">അധിക കോളം</button>
+            <select id="trackCustomColSelect" class="track-tab-btn" onchange="onTrackCustomColChange(this.value)" style="white-space:nowrap; flex-shrink:0; padding:8px 10px; outline:none; display:none;">
+                <option value="">അധിക കോളം</option>
+            </select>
         </div>
         <div class="form-row" style="grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
             <input type="date" id="trackFromDate" onchange="renderTrackBookContent()" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12.5px;">
             <input type="date" id="trackToDate" onchange="renderTrackBookContent()" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12.5px;">
         </div>
-        <div class="form-group" style="margin-bottom:10px;">
-            <input type="text" id="trackSearchInput" oninput="renderTrackBookContent()" placeholder="തിരയുക...">
+        <div class="form-row" style="grid-template-columns: 1.5fr 1fr; gap:8px; margin-bottom:10px;">
+            <input type="text" id="trackSearchInput" oninput="renderTrackBookContent()" placeholder="തിരയുക..." style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
+            <select id="trackSortSelect" onchange="renderTrackBookContent()" style="padding:8px 8px; border:1px solid var(--border); border-radius:8px; font-size:12px; background:white;">
+                <option value="default">Sort: Default</option>
+                <option value="amountDesc">തുക: കൂടുതൽ → കുറവ്</option>
+                <option value="amountAsc">തുക: കുറവ് → കൂടുതൽ</option>
+                <option value="countDesc">എൻട്രികൾ: കൂടുതൽ</option>
+            </select>
         </div>
+        <div id="trackInsightsContainer"></div>
         <div id="trackBookContent" style="max-height:48vh; overflow-y:auto;"></div>
         <div class="btn-row" style="flex-wrap:wrap;">
-            <button type="button" class="btn-save" style="background:#15803d;" id="btnTrackReport" onclick="openTrackBookReportPDF()">📄 റിപ്പോർട്ട് (PDF / പ്രിന്റ്)</button>
+            <button type="button" class="btn-save" style="background:#15803d; flex:1 1 31%;" id="btnTrackReport" onclick="openTrackBookReportPDF()">📄 PDF / പ്രിന്റ്</button>
+            <button type="button" class="btn-save" style="background:#0284c7; flex:1 1 31%;" id="btnTrackCsv" onclick="exportTrackBookCSV()">📊 Excel (CSV)</button>
+            <button type="button" class="btn-save" style="background:#7c3aed; flex:1 1 31%;" id="btnTrackShareJpg" onclick="shareTrackBookJpg()">🖼 JPG ഷെയർ</button>
             <button type="button" class="btn-save" style="background:#334155;" id="btnCloseTrackBook" onclick="closeModal('trackBookModal')">അടയ്ക്കുക</button>
         </div>
     </div>
 </div>
 
 <!-- Hidden Print Area -->
+
+<!-- Editable Report / JPG / View Modal -->
+<div class="modal-overlay" id="editableDocModal">
+    <div class="modal-sheet report-sheet">
+        <div class="modal-header">
+            <h3 class="modal-title" id="editableDocTitle">Edit</h3>
+            <button class="close-btn" onclick="closeModal('editableDocModal')">&times;</button>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label id="lblEditDocHeader">ഹെഡർ / ടൈറ്റിൽ</label>
+                <input type="text" id="editDocHeaderInput">
+            </div>
+            <div class="form-group">
+                <label id="lblEditDocSub">സബ്-ഹെഡർ / തീയതി</label>
+                <input type="text" id="editDocSubInput">
+            </div>
+        </div>
+        <div class="form-group">
+            <label id="lblEditDocBody">ഉള്ളടക്കം / കുറിപ്പ്</label>
+            <textarea id="editDocBodyInput" rows="5" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px;"></textarea>
+        </div>
+        <div id="editableJpgLivePreview" style="margin-bottom:10px; text-align:center;"></div>
+        <div class="btn-row" style="flex-wrap:wrap;">
+            <button type="button" class="btn-save" style="background:#334155;" onclick="applyEditableDocSave()">സേവ്</button>
+            <button type="button" class="btn-whatsapp" id="btnShareEditedJpg" onclick="shareEditedDocJpg()">🖼 JPG ഷെയർ</button>
+            <button type="button" class="btn-save" style="background:#15803d;" id="btnPrintEditedPdf" onclick="printEditedDocPdf()">📄 PDF / പ്രിന്റ്</button>
+        </div>
+    </div>
+</div>
+
 <div id="printArea"></div>
 
 <script>
@@ -2309,6 +2524,8 @@
             filterBtn: 'ഫിൽറ്റർ',
             clearFilters: 'റീസെറ്റ്',
             chipReport: '🖨 PDF റിപ്പോർട്ട്',
+            chipShareJpg: '🖼 ഷെയർ (JPG)',
+            btnShareReportJpg: '🖼 JPG ഷെയർ',
             chipNotes: '📌 നോട്ടുകൾ',
             chipCsv: '📊 Excel (CSV)',
             chipBackup: '☁ ബാക്കപ്പ്',
@@ -2412,7 +2629,7 @@
             rtAllEntries: 'ഓൾ എൻട്രീസ് (All Entries - മുഴുവൻ ലിസ്റ്റ്)',
             rtCatSummary: 'കാറ്റഗറി സമ്മറി (Category Wise Total)',
             rtPartySummary: 'പാർട്ടി സമ്മറി (Party Wise Total)',
-            rtCustomSummaryPrefix: 'കോളം സമ്മറി: ',
+            rtCustomSummaryPrefix: '',
             rtCashInOutSummary: 'വരവ് / ചെലവ് സമ്മറി (Cash In / Out Total)',
             sumColItem: 'വിവരം / പേര്',
             sumColCount: 'എൻട്രികൾ',
@@ -2438,7 +2655,7 @@
             phNewCategory: 'ഉദാ: Painting / Plumbing',
             secModes: '4. പേയ്മെന്റ് മോഡുകൾ',
             phNewMode: 'ഉദാ: Cheque / GPay',
-            secCustomCols: '5. അധിക കോളങ്ങൾ (Additional Columns)',
+            secCustomCols: '5. ആഡ് കോളം (Add Column)',
             hintCustomCols: 'ബിൽ നമ്പർ, വാഹന നമ്പർ തുടങ്ങിയ കോളങ്ങൾ ഇവിടെ ചേർക്കാം. ഇവ എൻട്രി ഫോമിലും PDF റിപ്പോർട്ടിലും കാണും.',
             phNewCustomCol: 'ഉദാ: Bill No / Vehicle No',
             btnDeleteSite: 'ഈ ബുക്ക് നീക്കം ചെയ്യുക',
@@ -2507,6 +2724,8 @@
             filterBtn: 'Filter',
             clearFilters: 'Reset',
             chipReport: '🖨 PDF Report',
+            chipShareJpg: '🖼 Share (JPG)',
+            btnShareReportJpg: '🖼 Share JPG',
             chipNotes: '📌 Notes',
             chipCsv: '📊 Excel (CSV)',
             chipBackup: '☁ Backup',
@@ -2610,7 +2829,7 @@
             rtAllEntries: 'All Entries (Full Detailed List)',
             rtCatSummary: 'Category Summary (Total by Category)',
             rtPartySummary: 'Party Summary (Total by Party)',
-            rtCustomSummaryPrefix: 'Column Summary: ',
+            rtCustomSummaryPrefix: '',
             rtCashInOutSummary: 'Cash In / Out Summary (Totals)',
             sumColItem: 'Item / Name',
             sumColCount: 'Entries',
@@ -2636,7 +2855,7 @@
             phNewCategory: 'e.g. Painting / Plumbing',
             secModes: '4. Payment Modes',
             phNewMode: 'e.g. Cheque / GPay',
-            secCustomCols: '5. Additional Columns',
+            secCustomCols: '5. Add Column',
             hintCustomCols: 'Add fields like Bill No, Vehicle No. They appear in the Entry form and PDF report.',
             phNewCustomCol: 'e.g. Bill No / Vehicle No',
             btnDeleteSite: 'Delete This Book',
@@ -2712,6 +2931,7 @@
                 tableBorder: 'grid',
                 showZebra: true,
                 fitColumns: true,
+                fitMode: 'fitWidth',
                 footerText: '',
                 showSignature: false
             };
@@ -2754,6 +2974,12 @@
         if (document.getElementById('siteSettingsModal').classList.contains('active')) {
             renderSiteSettingsLists();
         }
+        if (document.getElementById('pdfSettingsModal').classList.contains('active')) {
+            openPdfSettingsModal();
+        }
+        if (document.getElementById('editableDocModal').classList.contains('active')) {
+            renderEditableJpgPreview();
+        }
     }
 
     function applyTranslations() {
@@ -2792,6 +3018,8 @@
         if (document.getElementById('lblFilterParty')) document.getElementById('lblFilterParty').textContent = s.lblParty;
         if (document.getElementById('btnClearFilters')) document.getElementById('btnClearFilters').textContent = s.clearFilters;
         document.getElementById('chipReport').textContent = s.chipReport;
+        if (document.getElementById('chipShareBookJpg')) document.getElementById('chipShareBookJpg').textContent = s.chipShareJpg;
+        if (document.getElementById('btnShareReportJpg')) document.getElementById('btnShareReportJpg').textContent = s.btnShareReportJpg;
         document.getElementById('chipNotes').textContent = s.chipNotes;
         if (document.getElementById('lblMenuCsv')) document.getElementById('lblMenuCsv').textContent = s.chipCsv;
         if (document.getElementById('lblMenuBackup')) document.getElementById('lblMenuBackup').textContent = s.chipBackup;
@@ -2953,35 +3181,85 @@
         }
         setTxt('lblPdfShowSign', 'ഒപ്പ് ഭാഗം കാണിക്കുക (Signature Line)', 'Show Signature Line');
 
+        setTxt('secPdfPageSetup', '1. പേജ് സൈസ് & മാർജിൻ', '1. Page Size & Margin');
+        setTxt('hintPdfPageSetup', 'PDF റിപ്പോർട്ടിനും ട്രാക്ക് ബുക്ക് റിപ്പോർട്ടിനും ബാധകമായ പേജ് സെറ്റിംഗ്സ്.', 'Page settings applied to PDF Report and Track Book Report.');
+        setTxt('lblPdfPageSize', 'പേജ് സൈസ്', 'Page Size');
+        setTxt('lblPdfOrientation', 'ദിശ', 'Orientation');
+        setTxt('lblPdfMargin', 'മാർജിൻ (mm)', 'Margin (mm)');
+        setTxt('lblPdfFontSize', 'ഫോണ്ട് സൈസ് (px)', 'Font Size (px)');
+        setTxt('lblPdfFitMode', 'പേജ് ഫിറ്റ്', 'Page Fit');
+        setTxt('secPdfHeaderSetup', '2. ഹെഡർ സെറ്റിംഗ്സ്', '2. Header Settings');
+        setTxt('lblPdfHeaderAlign', 'ഹെഡർ അലൈൻമെന്റ്', 'Header Alignment');
+        setTxt('lblPdfHeaderColor', 'ഹെഡർ നിറം', 'Header Color');
+        setTxt('lblPdfCustomTitle', 'കസ്റ്റം ടൈറ്റിൽ', 'Custom Title');
+        setTxt('lblPdfShowComp', 'കമ്പനി പേര്', 'Company Name');
+        setTxt('lblPdfShowCompSub', 'സബ്-ഹെഡർ', 'Subtitle');
+        setTxt('lblPdfShowDur', 'കാലയളവ്', 'Duration');
+        setTxt('lblPdfShowGenOn', 'തീയതി & സമയം', 'Generated On');
+        setTxt('secPdfTableSetup', '3. ടേബിൾ & കോളം', '3. Table & Columns');
+        setTxt('lblPdfRowPadding', 'വരികളുടെ അകലം', 'Row Density');
+        setTxt('lblPdfHeaderRepeat', 'ടേബിൾ ബോർഡർ', 'Table Border');
+        setTxt('lblPdfShowZebra', 'ആൾട്ടർനേറ്റ് നിറം', 'Zebra Striping');
+        setTxt('lblPdfFitCols', 'കോളങ്ങൾ പേജിൽ ഫിറ്റ് ചെയ്യുക', 'Fit Columns to Page Width');
+        setTxt('secPdfFooterSetup', '4. ഫൂട്ടർ & ഒപ്പ്', '4. Footer & Signature');
+        setTxt('lblPdfFooterText', 'ഫൂട്ടർ കുറിപ്പ്', 'Footer Note');
+        setTxt('lblPdfShowSign', 'ഒപ്പ് ഭാഗം കാണിക്കുക', 'Show Signature Line');
+        setTxt('secPdfEditTools', '5. റിപ്പോർട്ട്, JPG & വ്യൂ എഡിറ്റ്', '5. Report, JPG & View Edit');
+        setTxt('lblPdfEditModeNote', 'എഡിറ്റ് ചെയ്യാവുന്ന റിപ്പോർട്ട് / JPG / വ്യൂ ടെക്സ്റ്റ്', 'Editable Report / JPG / View Text');
+        if (document.getElementById('pdfEditableOverrideNote')) {
+            document.getElementById('pdfEditableOverrideNote').placeholder = isMl ? 'റിപ്പോർട്ടിലോ JPG-ലോ ചേർക്കേണ്ട അധിക കുറിപ്പ്...' : 'Extra note for Report or JPG...';
+        }
+        setTxt('btnPdfOpenTrackPdf', '📊 ട്രാക്ക് ബുക്ക് PDF', '📊 Track Book PDF');
+        setTxt('btnPdfEditReportModal', '✎ PDF എഡിറ്റ്', '✎ Edit PDF');
+        setTxt('btnPdfEditJpgModal', '🖼 JPG എഡിറ്റ് & ഷെയർ', '🖼 Edit & Share JPG');
+        setTxt('btnPdfEditViewModal', '👁 വ്യൂ എഡിറ്റ്', '👁 Edit View');
+        setTxt('lblEditDocHeader', 'ഹെഡർ / ടൈറ്റിൽ', 'Header / Title');
+        setTxt('lblEditDocSub', 'സബ്-ഹെഡർ / തീയതി', 'Subtitle / Date');
+        setTxt('lblEditDocBody', 'ഉള്ളടക്കം / കുറിപ്പ്', 'Content / Note');
+        setTxt('btnShareEditedJpg', '🖼 JPG ഷെയർ', '🖼 Share JPG');
+        setTxt('btnPrintEditedPdf', '📄 PDF / പ്രിന്റ്', '📄 PDF / Print');
+
         const pdfSelMap = {
-            pdfOrientation: [isMl ? 'Portrait (നീളത്തിൽ)' : 'Portrait', isMl ? 'Landscape (വീതിയിൽ)' : 'Landscape'],
+            pdfPageSize: [
+                isMl ? 'A4 (210×297 mm)' : 'A4 (210×297 mm)',
+                isMl ? 'A5 (148×210 mm)' : 'A5 (148×210 mm)',
+                isMl ? 'ലെറ്റർ' : 'Letter',
+                isMl ? 'ലീഗൽ' : 'Legal'
+            ],
+            pdfOrientation: [isMl ? 'നീളത്തിൽ' : 'Portrait', isMl ? 'വീതിയിൽ' : 'Landscape'],
             pdfMarginMm: [
-                isMl ? '4 mm (Ultra Compact)' : '4 mm (Ultra Compact)',
-                isMl ? '6 mm (Narrow)' : '6 mm (Narrow)',
-                isMl ? '8 mm (Normal)' : '8 mm (Normal)',
-                isMl ? '12 mm (Wide)' : '12 mm (Wide)',
-                isMl ? '15 mm (Extra Wide)' : '15 mm (Extra Wide)'
+                isMl ? '4 mm (വളരെ ചെറുത്)' : '4 mm (Ultra Compact)',
+                isMl ? '6 mm (ചെറുത്)' : '6 mm (Narrow)',
+                isMl ? '8 mm (സാധാരണ)' : '8 mm (Normal)',
+                isMl ? '12 mm (കൂടുതൽ)' : '12 mm (Wide)',
+                isMl ? '15 mm (വളരെ കൂടുതൽ)' : '15 mm (Extra Wide)'
             ],
             pdfFontSize: [
-                isMl ? '9 px (Very Small / Fit More)' : '9 px (Very Small / Fit More)',
-                isMl ? '10 px (Small)' : '10 px (Small)',
-                isMl ? '11 px (Normal)' : '11 px (Normal)',
-                isMl ? '12 px (Medium)' : '12 px (Medium)',
-                isMl ? '13 px (Large)' : '13 px (Large)'
+                isMl ? '9 px (ചെറുത്)' : '9 px (Small)',
+                isMl ? '10 px' : '10 px',
+                isMl ? '11 px (സാധാരണ)' : '11 px (Normal)',
+                isMl ? '12 px' : '12 px',
+                isMl ? '13 px (വലുത്)' : '13 px (Large)'
+            ],
+            pdfFitMode: [
+                isMl ? 'സാധാരണ' : 'Normal',
+                isMl ? 'വീതിയിൽ ഫിറ്റ്' : 'Fit to Width',
+                isMl ? 'ഒറ്റ പേജിൽ ഫിറ്റ്' : 'Fit on One Page',
+                isMl ? 'ഓട്ടോ ഫിറ്റ്' : 'Auto Scale'
             ],
             pdfHeaderAlign: [
-                isMl ? 'കമ്പനി വലതുവശത്ത് (Default)' : 'Company Right (Default)',
-                isMl ? 'കമ്പനി ഇടതുവശത്ത്' : 'Company Left',
-                isMl ? 'മധ്യഭാഗത്ത് (Centered)' : 'Centered'
+                isMl ? 'വലതുവശത്ത്' : 'Right',
+                isMl ? 'ഇടതുവശത്ത്' : 'Left',
+                isMl ? 'മധ്യഭാഗത്ത്' : 'Center'
             ],
             pdfRowDensity: [
-                isMl ? 'Compact (ചെറുത് - കൂടുതൽ വരികൾ)' : 'Compact (More Rows)',
-                isMl ? 'Normal' : 'Normal',
-                isMl ? 'Spacious (വിശാലം)' : 'Spacious'
+                isMl ? 'ചെറുത്' : 'Compact',
+                isMl ? 'സാധാരണ' : 'Normal',
+                isMl ? 'വിശാലം' : 'Spacious'
             ],
             pdfTableBorder: [
-                isMl ? 'Full Gridlines' : 'Full Gridlines',
-                isMl ? 'Horizontal Lines Only' : 'Horizontal Lines Only'
+                isMl ? 'മുഴുവൻ ഗ്രിഡ്' : 'Full Gridlines',
+                isMl ? 'വരികൾ മാത്രം' : 'Horizontal Only'
             ]
         };
         Object.entries(pdfSelMap).forEach(([id, labels]) => {
@@ -3598,6 +3876,472 @@
         /* ==================== 3-DOT MENU & TRACK BOOK ==================== */
     let currentTrackTab = 'log';
 
+
+    /* ==================== BOOK SUMMARY JPG SHARE ==================== */
+    function generateBookSummaryJpgBlob(site, comp, list, totalIn, totalOut, net, dateLabel) {
+        return new Promise((resolve) => {
+            const W = 680;
+            const padX = 28;
+            const fontFamily = "'Segoe UI', Roboto, 'Noto Sans Malayalam', Arial, sans-serif";
+            const recent = [...list].reverse().slice(0, 12);
+            const rowH = 34;
+            const H = 260 + Math.max(1, recent.length) * rowH + 60;
+
+            const canvas = document.createElement('canvas');
+            const scale = 2;
+            canvas.width = W * scale;
+            canvas.height = H * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fillRect(0, 0, W, 10);
+
+            // Header
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `800 20px ${fontFamily}`;
+            ctx.fillText(site ? site.name : 'CashBook', padX, 46);
+            ctx.fillStyle = '#64748b';
+            ctx.font = `600 13px ${fontFamily}`;
+            ctx.fillText(dateLabel || '', padX, 68);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#1e293b';
+            ctx.font = `700 15px ${fontFamily}`;
+            ctx.fillText(comp ? comp.name : '', W - padX, 46);
+            if (comp && comp.header) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = `500 11.5px ${fontFamily}`;
+                ctx.fillText(comp.header, W - padX, 66);
+            }
+
+            // Summary Boxes
+            const boxY = 90;
+            const boxW = (W - padX * 2 - 20) / 3;
+            const drawBox = (x, lbl, val, bg, fg) => {
+                ctx.fillStyle = bg;
+                ctx.fillRect(x, boxY, boxW, 66);
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x, boxY, boxW, 66);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#475569';
+                ctx.font = `600 12px ${fontFamily}`;
+                ctx.fillText(lbl, x + boxW / 2, boxY + 24);
+                ctx.fillStyle = fg;
+                ctx.font = `800 18px ${fontFamily}`;
+                ctx.fillText(val, x + boxW / 2, boxY + 50);
+            };
+            drawBox(padX, lang === 'ml' ? 'ആകെ വരവ്' : 'TOTAL IN', `₹ ${totalIn.toLocaleString('en-IN')}`, '#f0fdf4', '#15803d');
+            drawBox(padX + boxW + 10, lang === 'ml' ? 'ആകെ ചെലവ്' : 'TOTAL OUT', `₹ ${totalOut.toLocaleString('en-IN')}`, '#fef2f2', '#b91c1c');
+            drawBox(padX + (boxW + 10) * 2, lang === 'ml' ? 'ബാലൻസ്' : 'BALANCE', `₹ ${net.toLocaleString('en-IN')}`, '#eff6ff', '#1e40af');
+
+            // Table Header
+            let y = 186;
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(padX, y, W - padX * 2, 30);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `700 12px ${fontFamily}`;
+            ctx.textAlign = 'left';
+            ctx.fillText(lang === 'ml' ? 'തീയതി' : 'DATE', padX + 8, y + 19);
+            ctx.fillText(lang === 'ml' ? 'വിവരണം / പാർട്ടി' : 'REMARK / PARTY', padX + 105, y + 19);
+            ctx.textAlign = 'right';
+            ctx.fillText(lang === 'ml' ? 'വരവ് / ചെലവ്' : 'IN / OUT', W - padX - 8, y + 19);
+
+            y += 30;
+            recent.forEach((e, i) => {
+                ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+                ctx.fillRect(padX, y, W - padX * 2, rowH);
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.strokeRect(padX, y, W - padX * 2, rowH);
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#334155';
+                ctx.font = `600 12px ${fontFamily}`;
+                ctx.fillText(formatDisplayDate(e.date), padX + 8, y + 21);
+
+                const txt = ((e.note || e.category || '') + (e.party ? ' • ' + e.party : '')).slice(0, 44);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(txt, padX + 105, y + 21);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = e.isIn ? '#15803d' : '#b91c1c';
+                ctx.font = `700 12.5px ${fontFamily}`;
+                ctx.fillText(`${e.isIn ? '+' : '-'} ₹${e.amt.toLocaleString('en-IN')}`, W - padX - 8, y + 21);
+                y += rowH;
+            });
+
+            if (list.length > 12) {
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#64748b';
+                ctx.font = `600 11.5px ${fontFamily}`;
+                ctx.fillText(`+ ${list.length - 12} more entries (Total: ${list.length})`, W / 2, y + 22);
+            } else {
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#64748b';
+                ctx.font = `600 11px ${fontFamily}`;
+                ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN')}`, W / 2, y + 24);
+            }
+
+            canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.92);
+        });
+    }
+
+    async function shareBookSummaryJpg() {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        const comp = getCompany(site.companyId);
+        const { list, totalIn, totalOut, net } = getEnrichedSiteEntries();
+        const dateLabel = `Entries: ${list.length}  •  ${new Date().toLocaleDateString('en-IN')}`;
+        const shareText = (lang === 'ml')
+            ? `📘 *${site.name}* (${comp.name})\nവരവ്: ₹ ${totalIn.toLocaleString('en-IN')}\nചെലവ്: ₹ ${totalOut.toLocaleString('en-IN')}\nബാലൻസ്: *₹ ${net.toLocaleString('en-IN')}*`
+            : `📘 *${site.name}* (${comp.name})\nCash In: ₹ ${totalIn.toLocaleString('en-IN')}\nCash Out: ₹ ${totalOut.toLocaleString('en-IN')}\nBalance: *₹ ${net.toLocaleString('en-IN')}*`;
+        try {
+            const blob = await generateBookSummaryJpgBlob(site, comp, list, totalIn, totalOut, net, dateLabel);
+            if (blob) {
+                const fileName = `${site.name.replace(/[^a-zA-Z0-9_-]/g, '_')}_summary.jpg`;
+                const file = new File([blob], fileName, { type: 'image/jpeg' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: site.name, text: shareText });
+                    return;
+                }
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        } catch (err) {
+            if (err && err.name === 'AbortError') return;
+        }
+    }
+
+    function canvasToJpegBlob(canvas, quality = 0.92) {
+        return new Promise((resolve) => {
+            if (!canvas) return resolve(null);
+            try {
+                canvas.toBlob((blob) => {
+                    if (blob) return resolve(blob);
+                    try {
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const parts = dataUrl.split(',');
+                        const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+                        const bstr = atob(parts[1]);
+                        let n = bstr.length;
+                        const u8arr = new Uint8Array(n);
+                        while (n--) u8arr[n] = bstr.charCodeAt(n);
+                        resolve(new Blob([u8arr], { type: mime }));
+                    } catch (_) {
+                        resolve(null);
+                    }
+                }, 'image/jpeg', quality);
+            } catch (_) {
+                resolve(null);
+            }
+        });
+    }
+
+    let renderedPdfPageBlobs = [];
+
+    async function buildReportPdfBlob(site) {
+        if (typeof html2pdf === 'undefined') return null;
+        renderReportPreview();
+        const sourceEl = document.getElementById('reportPreviewContent');
+        const pageCfg = getPdfPageConfig(site);
+        const m = parseInt(pageCfg.marginMm, 10) || 8;
+        const isLand = (pageCfg.orientation === 'landscape');
+        const pxWidth = isLand ? 1060 : 720;
+        const safeSite = (site ? site.name : 'CashBook').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        const dNow = new Date();
+        const dStr = `${String(dNow.getDate()).padStart(2, '0')}-${String(dNow.getMonth() + 1).padStart(2, '0')}-${dNow.getFullYear()}`;
+        const fileName = `${safeSite}_${dStr}.pdf`;
+
+        const cloneWrap = document.createElement('div');
+        cloneWrap.style.cssText = `position:absolute; left:0; top:0; width:${pxWidth}px; max-width:${pxWidth}px; background:#ffffff; z-index:99999; pointer-events:none; padding:0; margin:0; box-sizing:border-box; overflow:visible;`;
+        const clone = sourceEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.cssText = `width:${pxWidth}px; max-width:${pxWidth}px; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; border:none; border-radius:0; overflow:visible; max-height:none; box-sizing:border-box;`;
+        clone.querySelectorAll('.report-preview-wrap').forEach(w => {
+            w.style.overflow = 'visible';
+            w.style.padding = '0';
+            w.style.border = 'none';
+            w.style.width = '100%';
+            w.style.boxSizing = 'border-box';
+        });
+        clone.querySelectorAll('.rpt-table').forEach(tbl => {
+            tbl.style.minWidth = '0';
+            tbl.style.width = '100%';
+            tbl.style.maxWidth = '100%';
+            tbl.style.tableLayout = 'fixed';
+            tbl.style.wordWrap = 'break-word';
+            tbl.style.overflowWrap = 'anywhere';
+            tbl.style.boxSizing = 'border-box';
+        });
+        clone.querySelectorAll('.rpt-table th, .rpt-table td').forEach(cell => {
+            cell.style.whiteSpace = 'normal';
+            cell.style.wordBreak = 'break-word';
+        });
+        clone.querySelectorAll('.rpt-top-meta, .rpt-meta-row').forEach(row => {
+            row.style.flexWrap = 'nowrap';
+            row.style.width = '100%';
+            row.style.boxSizing = 'border-box';
+        });
+        cloneWrap.appendChild(clone);
+
+        const prevScrollX = window.scrollX;
+        const prevScrollY = window.scrollY;
+        window.scrollTo(0, 0);
+        document.body.appendChild(cloneWrap);
+        await new Promise(r => setTimeout(r, 140));
+
+        try {
+            const opt = {
+                margin: [m, m, m, m],
+                filename: fileName,
+                image: { type: 'jpeg', quality: 0.94 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff',
+                    x: 0,
+                    y: 0,
+                    width: pxWidth,
+                    height: clone.scrollHeight,
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: pxWidth,
+                    windowHeight: clone.scrollHeight + 40
+                },
+                jsPDF: { unit: 'mm', format: pageCfg.size || 'a4', orientation: pageCfg.orientation || 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+            const pdfBlob = await html2pdf().set(opt).from(clone).outputPdf('blob');
+            return { pdfBlob, fileName };
+        } finally {
+            window.scrollTo(prevScrollX, prevScrollY);
+            if (cloneWrap && cloneWrap.parentNode) cloneWrap.parentNode.removeChild(cloneWrap);
+        }
+    }
+
+    async function renderPdfPagesToJpgCards(pdfBlob, siteName) {
+        const panel = document.getElementById('pdfPagesJpgPanel');
+        const grid = document.getElementById('pdfPagesJpgGrid');
+        if (panel) panel.classList.add('hidden');
+        if (grid) grid.innerHTML = '';
+
+        renderedPdfPageBlobs = [];
+        if (typeof pdfjsLib === 'undefined' || !pdfBlob) {
+            return [];
+        }
+
+        try {
+            if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            }
+            const arrayBuf = await pdfBlob.arrayBuffer();
+            const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
+            const numPages = pdfDoc.numPages || 1;
+            const safeSite = (siteName || 'Report').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+
+            for (let p = 1; p <= numPages; p++) {
+                const page = await pdfDoc.getPage(p);
+                const viewport = page.getViewport({ scale: 1.5 });
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(viewport.width);
+                canvas.height = Math.round(viewport.height);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                await page.render({ canvasContext: ctx, viewport }).promise;
+
+                const jpgBlob = await canvasToJpegBlob(canvas, 0.92);
+                if (!jpgBlob) continue;
+                const fileName = `${safeSite}_page_${p}_of_${numPages}.jpg`;
+                renderedPdfPageBlobs.push({ page: p, total: numPages, blob: jpgBlob, fileName });
+            }
+        } catch (err) {
+            return [];
+        }
+        return renderedPdfPageBlobs;
+    }
+
+    async function shareSinglePdfPageJpg(index) {
+        const item = renderedPdfPageBlobs[index];
+        if (!item || !item.blob) return;
+        const file = new File([item.blob], item.fileName, { type: 'image/jpeg' });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+            try {
+                await navigator.share({ files: [file], title: item.fileName });
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+        }
+        downloadSinglePdfPageJpg(index);
+    }
+
+    function downloadSinglePdfPageJpg(index) {
+        const item = renderedPdfPageBlobs[index];
+        if (!item || !item.blob) return;
+        const url = URL.createObjectURL(item.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = item.fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function shareAllRenderedPdfPagesJpg() {
+        if (!renderedPdfPageBlobs.length) return;
+        const files = renderedPdfPageBlobs.map(item => new File([item.blob], item.fileName, { type: 'image/jpeg' }));
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
+            try {
+                await navigator.share({ files, title: 'PDF Pages (JPG)' });
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+        }
+        downloadAllRenderedPdfPagesJpg();
+    }
+
+    function downloadAllRenderedPdfPagesJpg() {
+        renderedPdfPageBlobs.forEach((_, idx) => {
+            setTimeout(() => downloadSinglePdfPageJpg(idx), idx * 250);
+        });
+    }
+
+    async function shareReportCurrentPageJpg() {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        const comp = getCompany(site.companyId);
+        const s = t();
+        const rts = (site.pdfSettings && Array.isArray(site.pdfSettings.reportTypes) && site.pdfSettings.reportTypes.length > 0)
+            ? site.pdfSettings.reportTypes : ['allEntries', 'cashInOutSummary'];
+        if (rts.includes('allEntries') && getSelectedColumns().length === 0) return alert(s.alertSelectCol);
+
+        const btn = document.getElementById('btnShareReportJpg');
+        const oldText = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = lang === 'ml' ? 'PDF → JPG തയ്യാറാക്കുന്നു...' : 'Rendering PDF Pages...'; }
+
+        try {
+            const built = await buildReportPdfBlob(site);
+            if (built && built.pdfBlob) {
+                const pages = await renderPdfPagesToJpgCards(built.pdfBlob, site.name);
+                if (pages.length > 0) {
+                    const files = pages.map(pg => new File([pg.blob], pg.fileName, { type: 'image/jpeg' }));
+                    if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
+                        try {
+                            await navigator.share({ files, title: site.name || 'Report JPG' });
+                        } catch (shareErr) {
+                            if (shareErr && shareErr.name === 'AbortError') return;
+                        }
+                    } else {
+                        downloadAllRenderedPdfPagesJpg();
+                    }
+                    return;
+                }
+            }
+
+            const { list, totalIn, totalOut, net } = getEnrichedSiteEntries(
+                document.getElementById('reportFromDate').value,
+                document.getElementById('reportToDate').value,
+                true
+            );
+            const fallbackBlob = await generateBookSummaryJpgBlob(site, comp, list, totalIn, totalOut, net, new Date().toLocaleDateString('en-IN'));
+            if (fallbackBlob) {
+                const fileName = `${(site.name || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_')}_report.jpg`;
+                const file = new File([fallbackBlob], fileName, { type: 'image/jpeg' });
+                if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+                    await navigator.share({ files: [file], title: fileName });
+                } else {
+                    const url = URL.createObjectURL(fallbackBlob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+                }
+            }
+        } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            alert(lang === 'ml' ? 'ഷെയർ ചെയ്യുന്നതിൽ പിശക് സംഭവിച്ചു.' : 'Error while sharing JPG.');
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = oldText; }
+        }
+    }
+
+    /* ==================== TRACK BOOK CUSTOM COL & CSV ==================== */
+    function onTrackCustomColChange(colName) {
+        if (!colName) return;
+        const tSel = document.getElementById('trackEntryTypeSelect');
+        if (tSel) tSel.value = '';
+        const dSel = document.getElementById('trackDateWiseSelect');
+        if (dSel) dSel.value = '';
+        switchTrackBookTab('custom:' + colName);
+    }
+
+    async function shareTrackBookJpg() {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        const comp = getCompany(site.companyId);
+        const { list, totalIn, totalOut, net } = getTrackFilteredEntries();
+        const dateLabel = `Track (${currentTrackTab}) • ${list.length} entries`;
+        const blob = await generateBookSummaryJpgBlob(site, comp, list, totalIn, totalOut, net, dateLabel);
+        if (!blob) return;
+        const fileName = `${site.name.replace(/[^a-zA-Z0-9_-]/g, '_')}_track.jpg`;
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+            try {
+                await navigator.share({ files: [file], title: fileName });
+                return;
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function exportTrackBookCSV() {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        const { list } = getTrackFilteredEntries();
+        let csv = ['Date','Remark','Party','Category','Mode','Type','Amount','Balance'].join(',') + '\n';
+        list.forEach(e => {
+            csv += [
+                e.date,
+                `"${(e.note || '').replace(/"/g, '""')}"`,
+                `"${(e.party || '').replace(/"/g, '""')}"`,
+                `"${(e.category || '').replace(/"/g, '""')}"`,
+                `"${(e.mode || 'Cash').replace(/"/g, '""')}"`,
+                e.isIn ? 'IN' : 'OUT',
+                e.amt,
+                e.running
+            ].join(',') + '\n';
+        });
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${site.name}_track_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+    }
+
     function openSiteMenu() {
         if (!currentSiteId) return;
         openModal('siteMenuModal');
@@ -3613,9 +4357,15 @@
         if (tDate) tDate.value = '';
 
         const site = getSite(currentSiteId);
-        const customBtn = document.getElementById('trackTabCustomBtn');
-        if (customBtn) {
-            customBtn.style.display = (site && site.customColumns && site.customColumns.length > 0) ? 'inline-block' : 'none';
+        const customSel = document.getElementById('trackCustomColSelect');
+        if (customSel) {
+            if (site && site.customColumns && site.customColumns.length > 0) {
+                customSel.style.display = 'inline-block';
+                customSel.innerHTML = `<option value="">${lang === 'ml' ? 'അധിക കോളം' : 'Custom Col'}</option>` +
+                    site.customColumns.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            } else {
+                customSel.style.display = 'none';
+            }
         }
         // Update tab labels for active language
         const isMl = (lang === 'ml');
@@ -3623,6 +4373,7 @@
             log: isMl ? 'എല്ലാം' : 'All',
             category: isMl ? 'കാറ്റഗറി' : 'Category',
             party: isMl ? 'പാർട്ടി' : 'Party',
+            partyLedger: isMl ? 'പാർട്ടി ബാലൻസ്' : 'Party Ledger',
             mode: isMl ? 'മോഡ്' : 'Mode',
             custom: isMl ? 'അധിക കോളം' : 'Custom Cols'
         };
@@ -3649,6 +4400,10 @@
         }
         const rptBtn = document.getElementById('btnTrackReport');
         if (rptBtn) rptBtn.textContent = isMl ? '📄 റിപ്പോർട്ട് (PDF / പ്രിന്റ്)' : '📄 Report (PDF / Print)';
+        const tJpgBtn = document.getElementById('btnTrackShareJpg');
+        if (tJpgBtn) tJpgBtn.textContent = isMl ? '🖼 JPG ഷെയർ' : '🖼 Share JPG';
+        const csvBtn = document.getElementById('btnTrackCsv');
+        if (csvBtn) csvBtn.textContent = isMl ? '📊 Excel (CSV)' : '📊 Excel (CSV)';
 
         currentTrackTab = 'log';
         switchTrackBookTab('log');
@@ -3698,7 +4453,7 @@
     function getTrackGroupKeyFn(tab) {
         const isMl = (lang === 'ml');
         if (tab === 'category') return (e => e.category || (isMl ? 'മറ്റുള്ളവ' : 'Uncategorized'));
-        if (tab === 'party') return (e => e.party || (isMl ? 'പാർട്ടി ഇല്ല' : 'No Party'));
+        if (tab === 'party' || tab === 'partyLedger') return (e => e.party || (isMl ? 'പാർട്ടി ഇല്ല' : 'No Party'));
         if (tab === 'mode') return (e => e.mode || 'Cash');
         if (tab === 'type') return (e => e.isIn ? (isMl ? 'വരവ് (Cash In)' : 'Cash In') : (isMl ? 'ചെലവ് (Cash Out)' : 'Cash Out'));
         if (tab === 'date' || tab === 'dateRange') return (e => e.date ? formatDisplayDate(e.date) : (isMl ? 'തീയതി ഇല്ല' : 'No Date'));
@@ -3716,6 +4471,10 @@
         });
         if (tab === 'month') return (e => e.date ? e.date.slice(0, 7) : (isMl ? 'മാസം ഇല്ല' : 'No Month'));
         if (tab === 'year') return (e => e.date ? e.date.slice(0, 4) : (isMl ? 'വർഷം ഇല്ല' : 'No Year'));
+        if (tab && tab.startsWith('custom:')) {
+            const colKey = tab.slice(7);
+            return (e => (e.custom && e.custom[colKey]) ? e.custom[colKey] : (isMl ? 'വിവരങ്ങൾ ഇല്ല' : 'None'));
+        }
         if (tab === 'custom') {
             return (e => {
                 if (!e.custom || Object.keys(e.custom).length === 0) return isMl ? 'വിവരങ്ങൾ ഇല്ല' : 'None';
@@ -3749,6 +4508,60 @@
                     <span class="t-val">₹ ${net.toLocaleString('en-IN')}</span>
                 </div>
             `;
+        }
+
+        const insightsEl = document.getElementById('trackInsightsContainer');
+        if (insightsEl) {
+            // Period Comparison: This Month vs Last Month (based on all site entries)
+            const allSite = getEnrichedSiteEntries('', '', false).list;
+            const nowD = new Date();
+            const curYM = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}`;
+            const prevD = new Date(nowD.getFullYear(), nowD.getMonth() - 1, 1);
+            const prevYM = `${prevD.getFullYear()}-${String(prevD.getMonth() + 1).padStart(2, '0')}`;
+            let curIn = 0, curOut = 0, prevIn = 0, prevOut = 0;
+            allSite.forEach(e => {
+                if (!e.date) return;
+                if (e.date.startsWith(curYM)) {
+                    if (e.isIn) curIn += e.amt; else curOut += e.amt;
+                } else if (e.date.startsWith(prevYM)) {
+                    if (e.isIn) prevIn += e.amt; else prevOut += e.amt;
+                }
+            });
+            const compareHtml = `
+                <div class="track-compare-card">
+                    <div class="track-compare-col">
+                        <div class="track-compare-title">${isMl ? 'ഈ മാസം' : 'This Month'} (${curYM})</div>
+                        <div class="track-compare-val" style="color:var(--in-color);">+${curIn.toLocaleString('en-IN')}</div>
+                        <div class="track-compare-val" style="color:var(--out-color);">−${curOut.toLocaleString('en-IN')}</div>
+                    </div>
+                    <div class="track-compare-col">
+                        <div class="track-compare-title">${isMl ? 'കഴിഞ്ഞ മാസം' : 'Last Month'} (${prevYM})</div>
+                        <div class="track-compare-val" style="color:var(--in-color);">+${prevIn.toLocaleString('en-IN')}</div>
+                        <div class="track-compare-val" style="color:var(--out-color);">−${prevOut.toLocaleString('en-IN')}</div>
+                    </div>
+                </div>
+            `;
+
+            // Top 3 Expenses / Parties Highlight
+            const catSpend = {};
+            list.forEach(e => {
+                if (!e.isIn) {
+                    const k = (currentTrackTab === 'party' || currentTrackTab === 'partyLedger')
+                        ? (e.party || (isMl ? 'പാർട്ടി ഇല്ല' : 'No Party'))
+                        : (e.category || (isMl ? 'മറ്റുള്ളവ' : 'Other'));
+                    catSpend[k] = (catSpend[k] || 0) + e.amt;
+                }
+            });
+            const top3 = Object.entries(catSpend).sort((a, b) => b[1] - a[1]).slice(0, 3);
+            const topHtml = top3.length > 0 ? `
+                <div class="track-top-box">
+                    <div class="track-top-title">🔥 ${isMl ? 'ടോപ്പ് ചെലവുകൾ' : 'Top Spending'}</div>
+                    <div class="track-top-list">
+                        ${top3.map(([k, v], i) => `<span class="track-top-pill">${i + 1}. ${escapeHtml(k)}: ₹${v.toLocaleString('en-IN')}</span>`).join('')}
+                    </div>
+                </div>
+            ` : '';
+            insightsEl.innerHTML = compareHtml + topHtml;
         }
 
         const container = document.getElementById('trackBookContent');
@@ -3815,28 +4628,53 @@
                 if (e.isIn) map[k].inAmt += e.amt;
                 else map[k].outAmt += e.amt;
             });
-            const keys = Object.keys(map).filter(k => !q || k.toLowerCase().includes(q));
+            const sortSel = document.getElementById('trackSortSelect');
+            if (sortSel && sortSel.options.length >= 4) {
+                sortSel.options[0].textContent = isMl ? 'Sort: Default' : 'Sort: Default';
+                sortSel.options[1].textContent = isMl ? 'തുക: കൂടുതൽ → കുറവ്' : 'Amount: High → Low';
+                sortSel.options[2].textContent = isMl ? 'തുക: കുറവ് → കൂടുതൽ' : 'Amount: Low → High';
+                sortSel.options[3].textContent = isMl ? 'എൻട്രികൾ: കൂടുതൽ' : 'Entries: Most';
+            }
+            const sortVal = sortSel ? sortSel.value : 'default';
+            let keys = Object.keys(map).filter(k => !q || k.toLowerCase().includes(q));
+            if (currentTrackTab === 'partyLedger') {
+                keys = keys.filter(k => (map[k].inAmt - map[k].outAmt) !== 0);
+            }
+            if (sortVal === 'amountDesc') keys.sort((a, b) => (map[b].inAmt + map[b].outAmt) - (map[a].inAmt + map[a].outAmt));
+            else if (sortVal === 'amountAsc') keys.sort((a, b) => (map[a].inAmt + map[a].outAmt) - (map[b].inAmt + map[b].outAmt));
+            else if (sortVal === 'countDesc') keys.sort((a, b) => map[b].count - map[a].count);
+
             if (keys.length === 0) {
                 container.innerHTML = `<div class="empty-state" style="padding:20px;">${escapeHtml(s.trackEmpty)}</div>`;
                 return;
             }
+            const grandFlow = Math.max(1, totalIn + totalOut);
             window._trackGroupMap = map;
-            container.innerHTML = keys.map((k, idx) => {
+            container.innerHTML = keys.map((k) => {
                 const m = map[k];
                 const bal = m.inAmt - m.outAmt;
-                const safeK = escapeHtml(k).replace(/'/g, '&#39;');
+                const pct = Math.min(100, Math.round(((m.inAmt + m.outAmt) / grandFlow) * 100));
+                const barColor = bal >= 0 ? '#15803d' : '#b91c1c';
+                const statusBadge = currentTrackTab === 'partyLedger'
+                    ? `<span class="badge" style="background:${bal > 0 ? '#dcfce7' : '#fee2e2'}; color:${bal > 0 ? '#15803d' : '#b91c1c'};">${bal > 0 ? (isMl ? 'കിട്ടാനുള്ളത്' : 'Receivable') : (isMl ? 'കൊടുക്കാനുള്ളത്' : 'Payable')}</span>`
+                    : '';
                 return `
                     <div class="track-item-card ${bal >= 0 ? 'in' : 'out'}">
-                        <div class="entry-left">
+                        <div class="entry-left" style="width:100%;">
                             <div class="entry-remark" style="font-size:14px;">${escapeHtml(k)}</div>
                             <div class="entry-meta">
                                 <span class="badge">${s.entriesLabel(m.count)}</span>
                                 <span class="badge" style="color:var(--in-color);">${s.totalIn}: ₹${m.inAmt.toLocaleString('en-IN')}</span>
                                 <span class="badge" style="color:var(--out-color);">${s.totalOut}: ₹${m.outAmt.toLocaleString('en-IN')}</span>
+                                <span class="badge">${pct}%</span>
+                                ${statusBadge}
+                            </div>
+                            <div class="track-progress-wrap">
+                                <div class="track-progress-bar" style="width:${pct}%; background:${barColor};"></div>
                             </div>
                         </div>
                         <div class="entry-right" style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
-                            <div class="entry-amt ${bal >= 0 ? 'in' : 'out'}" style="font-size:15px;">₹ ${bal.toLocaleString('en-IN')}</div>
+                            <div class="entry-amt ${bal >= 0 ? 'in' : 'out'}" style="font-size:15px;">₹ ${Math.abs(bal).toLocaleString('en-IN')}</div>
                             <button type="button" class="btn-sm-outline" style="padding:4px 8px; font-size:11px;" onclick="exportSingleTrackGroupReport(${JSON.stringify(k).replace(/"/g, '&quot;')})">${isMl ? '📄 റിപ്പോർട്ട്' : '📄 Report'}</button>
                         </div>
                     </div>
@@ -4045,7 +4883,7 @@
         el.innerHTML = site.customColumns.map((col, idx) => {
             const opts = (site.customColumnOptions && Array.isArray(site.customColumnOptions[col])) ? site.customColumnOptions[col] : [];
             const optsHtml = opts.length === 0
-                ? `<span class="hint-text" style="margin:0; font-size:11px;">${lang === 'ml' ? 'ഡ്രോപ്പ് ഡൗൺ ഓപ്ഷനുകൾ ഒന്നുമില്ല.' : 'No dropdown options yet.'}</span>`
+                ? `<span class="hint-text" style="margin:0; font-size:11px;">${lang === 'ml' ? 'ഡ്രോപ്പ് ഡൗൺ ഓപ്ഷനുകൾ ഒന്നുമില്ല (എൻട്രിയിൽ കസ്റ്റം ആയി എഴുതാം).' : 'No dropdown options yet (custom text supported in entry).'}</span>`
                 : opts.map((opt, oIdx) => `
                     <span class="tag-pill" style="font-size:11px; padding:3px 8px;">
                         ${escapeHtml(opt)}
@@ -4055,11 +4893,11 @@
             return `
                 <div style="width:100%; background:#ffffff; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="font-size:13px; font-weight:700; color:var(--text);">📋 ${escapeHtml(col)}</span>
+                        <span style="font-size:13px; font-weight:700; color:var(--text);">📋 ${escapeHtml(col)} <span style="font-size:11px; color:var(--muted); font-weight:600;">(${lang === 'ml' ? 'സെപ്പറേറ്റ് കോളം' : 'Separate Column'})</span></span>
                         <button type="button" class="btn-del" style="padding:3px 8px; font-size:11px;" onclick="removeSiteListItem('customColumns', ${idx})">&times; ${lang === 'ml' ? 'നീക്കം' : 'Remove'}</button>
                     </div>
                     <div class="add-inline-row" style="margin-bottom:6px;">
-                        <input type="text" id="newCustomColOpt_${idx}" placeholder="${lang === 'ml' ? col + ' - പുതിയ ഓപ്ഷൻ ചേർക്കുക...' : 'Add option for ' + col + '...'}" style="font-size:12px; padding:7px 9px;">
+                        <input type="text" id="newCustomColOpt_${idx}" placeholder="${lang === 'ml' ? col + ' - ഡ്രോപ്പ് ഡൗൺ ഓപ്ഷൻ ചേർക്കുക...' : 'Add dropdown option for ' + col + '...'}" style="font-size:12px; padding:7px 9px;">
                         <button type="button" class="btn-add-mini" onclick="addCustomColOption(${idx})" style="padding:0 12px; font-size:14px;">+</button>
                     </div>
                     <div class="tag-list">${optsHtml}</div>
@@ -4305,15 +5143,17 @@
                 if (currentVal && !savedOpts.includes(currentVal)) savedOpts.push(currentVal);
                 const optsHtml = `<option value="">${escapeHtml(t().selectPartyNone)}</option>` +
                     savedOpts.map(opt => `<option value="${escapeHtml(opt)}" ${opt === currentVal ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('');
+                const isCustomOnly = currentVal && !savedOpts.includes(currentVal);
                 return `
                 <div class="form-group">
                     <label>${escapeHtml(col)}</label>
                     <div style="display:flex; gap:6px; align-items:center;">
-                        <select class="custom-field-input" data-col="${escapeHtml(col)}" id="customFieldSel_${cIdx}" style="flex:1;">
+                        <select id="customFieldSel_${cIdx}" onchange="onCustomFieldDropdownChange(${cIdx})" style="flex:1;">
                             ${optsHtml}
                         </select>
                         <button type="button" class="btn-add-mini" onclick="promptAddCustomColValue(${cIdx})" title="${lang === 'ml' ? 'പുതിയ ഓപ്ഷൻ ചേർക്കുക' : 'Add new option'}" style="height:44px; padding:0 14px; font-size:18px; font-weight:800; flex-shrink:0;">+</button>
                     </div>
+                    <input type="text" class="custom-field-input" data-col="${escapeHtml(col)}" id="customFieldTxt_${cIdx}" value="${escapeHtml(currentVal)}" placeholder="${lang === 'ml' ? col + ' - ഡ്രോപ്പ് ഡൗൺ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ഇവിടെ എഴുതുക' : 'Select ' + col + ' above or type custom value'}" style="margin-top:6px; font-size:13.5px; padding:9px 11px;">
                 </div>`;
             }).join('');
         } else {
@@ -4321,6 +5161,14 @@
         }
     }
 
+
+    function onCustomFieldDropdownChange(colIdx) {
+        const sel = document.getElementById('customFieldSel_' + colIdx);
+        const txt = document.getElementById('customFieldTxt_' + colIdx);
+        if (sel && txt) {
+            txt.value = sel.value || '';
+        }
+    }
 
     function promptAddCustomColValue(colIdx) {
         const site = getSite(currentSiteId);
@@ -4338,6 +5186,8 @@
             site.customColumnOptions[colName].push(cleanVal);
             saveData();
         }
+        const txt = document.getElementById('customFieldTxt_' + colIdx);
+        if (txt) txt.value = cleanVal;
         const sel = document.getElementById('customFieldSel_' + colIdx);
         if (sel) {
             let exists = false;
@@ -4510,6 +5360,7 @@
 
     function openAttachmentViewerObj(att) {
         if (!att) return;
+        currentViewerAttachment = att;
         const targetUrl = att.viewUrl || att.dataUrl;
         if (!targetUrl) return;
         if (att.type === 'link') {
@@ -4698,12 +5549,12 @@
             ctx.fillStyle = '#475569';
             ctx.font = `700 14px ${fontFamily}`;
             ctx.textAlign = 'left';
-            ctx.fillText(`Date: ${dateTimeDisplay || '-'}`, padX, y);
+            ctx.fillText(`${lang === 'ml' ? 'തീയതി' : 'Date'}: ${dateTimeDisplay || '-'}`, padX, y);
 
             ctx.textAlign = 'right';
             ctx.fillStyle = isIn ? '#15803d' : '#b91c1c';
             ctx.font = `800 12px ${fontFamily}`;
-            ctx.fillText(isIn ? 'CASH IN' : 'CASH OUT', W - padX, y);
+            ctx.fillText(isIn ? (lang === 'ml' ? 'വരവ്' : 'CASH IN') : (lang === 'ml' ? 'ചെലവ്' : 'CASH OUT'), W - padX, y);
 
             // Dashed divider
             y += 14;
@@ -4722,7 +5573,7 @@
             ctx.textAlign = 'left';
             ctx.fillStyle = '#64748b';
             ctx.font = `600 14px ${fontFamily}`;
-            ctx.fillText('Party :', padX, y);
+            ctx.fillText(`${lang === 'ml' ? 'പാർട്ടി' : 'Party'} :`, padX, y);
 
             ctx.fillStyle = '#0f172a';
             ctx.font = `700 17px ${fontFamily}`;
@@ -4734,7 +5585,7 @@
             // Site Name
             ctx.fillStyle = '#64748b';
             ctx.font = `600 14px ${fontFamily}`;
-            ctx.fillText('Book :', padX, y);
+            ctx.fillText(`${lang === 'ml' ? 'ബുക്ക്' : 'Book'} :`, padX, y);
 
             ctx.fillStyle = '#1e40af';
             ctx.font = `700 16px ${fontFamily}`;
@@ -4755,7 +5606,7 @@
             ctx.fillStyle = '#64748b';
             ctx.font = `700 12px ${fontFamily}`;
             ctx.textAlign = 'left';
-            ctx.fillText('DETAILS', boxX + 14, boxY + 22);
+            ctx.fillText(lang === 'ml' ? 'വിവരണം' : 'DETAILS', boxX + 14, boxY + 22);
 
             ctx.fillStyle = '#0f172a';
             ctx.font = `600 18px ${fontFamily}`;
@@ -4776,7 +5627,7 @@
             ctx.textAlign = 'left';
             ctx.fillStyle = '#475569';
             ctx.font = `600 12px ${fontFamily}`;
-            ctx.fillText('MODE', padX + 16, y + 28);
+            ctx.fillText(lang === 'ml' ? 'മോഡ്' : 'MODE', padX + 16, y + 28);
 
             ctx.fillStyle = '#0f172a';
             ctx.font = `800 20px ${fontFamily}`;
@@ -4786,7 +5637,7 @@
             ctx.textAlign = 'right';
             ctx.fillStyle = '#475569';
             ctx.font = `600 12px ${fontFamily}`;
-            ctx.fillText('AMOUNT', W - padX - 16, y + 28);
+            ctx.fillText(lang === 'ml' ? 'തുക' : 'AMOUNT', W - padX - 16, y + 28);
 
             ctx.fillStyle = isIn ? '#15803d' : '#b91c1c';
             ctx.font = `800 28px ${fontFamily}`;
@@ -4840,7 +5691,7 @@
             e.party ? `👤 ${e.party}` : '',
             site && site.name ? `📘 ${site.name}` : '',
             e.note ? `📝 ${e.note}` : '',
-            `💳 ${modeText}: *₹ ${amt.toLocaleString('en-IN')}* (${isIn ? 'CASH IN' : 'CASH OUT'})`,
+            `💳 ${modeText}: *₹ ${amt.toLocaleString('en-IN')}* (${isIn ? s.shareTypeIn : s.shareTypeOut})`,
             comp && comp.name ? `_${comp.name}_` : ''
         ].filter(Boolean);
         const shareText = shareTextLines.join('\n');
@@ -5281,14 +6132,15 @@
         if (lbl) lbl.textContent = s.secPdfReportTypes || '1. Report Types';
         if (!site || !container) return;
         const ps = site.pdfSettings;
+        const isMl = (lang === 'ml');
         const reportTypesList = [
             { val: 'allEntries', label: s.rtAllEntries },
-            { val: 'cashInOutSummary', label: s.rtCashInOutSummary },
-            { val: 'catSummary', label: s.rtCatSummary },
             { val: 'partySummary', label: s.rtPartySummary },
+            { val: 'catSummary', label: s.rtCatSummary },
+            { val: 'cashInOutSummary', label: s.rtCashInOutSummary },
             ...(site.customColumns || []).map(col => ({
                 val: 'customSummary:' + col,
-                label: s.rtCustomSummaryPrefix + col
+                label: isMl ? `${col} സമ്മറി` : `${col} Summary`
             }))
         ];
         container.innerHTML = reportTypesList.map(rt => `
@@ -5331,6 +6183,7 @@
         setVal('pdfTableBorder', p.tableBorder || 'grid');
         setChk('pdfShowZebra', p.showZebra !== false);
         setChk('pdfFitColumns', p.fitColumns !== false);
+        setVal('pdfFitMode', p.fitMode || 'fitWidth');
         setVal('pdfFooterText', p.footerText || '');
         setChk('pdfShowSignature', !!p.showSignature);
 
@@ -5359,6 +6212,7 @@
             tableBorder: getVal('pdfTableBorder', 'grid'),
             showZebra: getChk('pdfShowZebra'),
             fitColumns: getChk('pdfFitColumns'),
+            fitMode: getVal('pdfFitMode', 'fitWidth'),
             footerText: getVal('pdfFooterText', '').trim(),
             showSignature: getChk('pdfShowSignature')
         };
@@ -5541,7 +6395,8 @@
         rts.forEach(rt => {
             if (rt.startsWith('customSummary:')) {
                 const cKey = rt.slice(14);
-                sectionsHtml += buildGroupSummaryTable(s.rtCustomSummaryPrefix + cKey, e => (e.custom && e.custom[cKey]) ? e.custom[cKey] : '');
+                const cTitle = (lang === 'ml') ? `${cKey} സമ്മറി` : `${cKey} Summary`;
+                sectionsHtml += buildGroupSummaryTable(cTitle, e => (e.custom && e.custom[cKey]) ? e.custom[cKey] : '');
             }
         });
 
@@ -6329,6 +7184,199 @@
             navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
     }
+
+    let currentViewerAttachment = null;
+    let editableDocMode = 'report';
+
+    function shareCurrentAttachmentDirect() {
+        const att = currentViewerAttachment;
+        if (!att) return;
+        const src = att.dataUrl || att.viewUrl;
+        if (!src) return;
+        if (att.type === 'link') {
+            if (navigator.share) {
+                navigator.share({ title: att.name || 'Link', url: src }).catch(() => {});
+            } else {
+                window.open(src, '_blank');
+            }
+            return;
+        }
+        fetch(src)
+            .then(r => r.blob())
+            .then(async (blob) => {
+                const isJpg = (att.type || '').includes('jpeg') || (att.type || '').includes('jpg') || (att.name || '').toLowerCase().endsWith('.jpg');
+                const mime = isJpg ? 'image/jpeg' : (blob.type || att.type || 'application/octet-stream');
+                const fname = att.name || (isJpg ? 'receipt.jpg' : 'attachment');
+                const file = new File([blob], fname, { type: mime });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: fname });
+                    return;
+                }
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = fname;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            })
+            .catch(() => {});
+    }
+
+    function editCurrentAttachmentDirect() {
+        const att = currentViewerAttachment;
+        if (!att) return;
+        closeModal('attachmentViewerModal');
+        editableDocMode = 'jpg';
+        const isMl = (lang === 'ml');
+        document.getElementById('editableDocTitle').textContent = isMl ? 'JPG / അറ്റാച്ച്മെന്റ് എഡിറ്റ്' : 'Edit JPG / Attachment';
+        document.getElementById('editDocHeaderInput').value = att.name || 'Receipt';
+        document.getElementById('editDocSubInput').value = new Date().toLocaleDateString('en-IN');
+        document.getElementById('editDocBodyInput').value = att.editNote || '';
+        renderEditableJpgPreview();
+        openModal('editableDocModal');
+    }
+
+    function openTrackPdfFromSettings() {
+        closeModal('pdfSettingsModal');
+        savePdfSettings(false);
+        openTrackBookModal();
+        setTimeout(() => openTrackBookReportPDF(), 150);
+    }
+
+    function openEditableReportEditor() {
+        const site = getSite(currentSiteId);
+        const comp = site ? getCompany(site.companyId) : getCompany(currentCompanyId);
+        const p = site ? getPdfPageConfig(site) : {};
+        closeModal('pdfSettingsModal');
+        editableDocMode = 'report';
+        const isMl = (lang === 'ml');
+        document.getElementById('editableDocTitle').textContent = isMl ? 'PDF റിപ്പോർട്ട് എഡിറ്റ്' : 'Edit PDF Report';
+        document.getElementById('editDocHeaderInput').value = p.customTitle || (comp ? comp.name : '');
+        document.getElementById('editDocSubInput').value = site ? site.name : '';
+        document.getElementById('editDocBodyInput').value = p.footerText || '';
+        document.getElementById('editableJpgLivePreview').innerHTML = '';
+        openModal('editableDocModal');
+    }
+
+    function openEditableJpgEditor() {
+        const site = getSite(currentSiteId);
+        const comp = site ? getCompany(site.companyId) : getCompany(currentCompanyId);
+        closeModal('pdfSettingsModal');
+        editableDocMode = 'jpg';
+        const isMl = (lang === 'ml');
+        document.getElementById('editableDocTitle').textContent = isMl ? 'JPG ഫയൽ എഡിറ്റ്' : 'Edit JPG File';
+        document.getElementById('editDocHeaderInput').value = site ? site.name : 'CashBook';
+        document.getElementById('editDocSubInput').value = comp ? comp.name : '';
+        document.getElementById('editDocBodyInput').value = document.getElementById('pdfEditableOverrideNote') ? document.getElementById('pdfEditableOverrideNote').value : '';
+        renderEditableJpgPreview();
+        openModal('editableDocModal');
+    }
+
+    function openEditableViewEditor() {
+        const site = getSite(currentSiteId);
+        const comp = site ? getCompany(site.companyId) : getCompany(currentCompanyId);
+        closeModal('pdfSettingsModal');
+        editableDocMode = 'view';
+        const isMl = (lang === 'ml');
+        document.getElementById('editableDocTitle').textContent = isMl ? 'വ്യൂ ഫയൽ എഡിറ്റ്' : 'Edit View File';
+        document.getElementById('editDocHeaderInput').value = comp ? comp.name : '';
+        document.getElementById('editDocSubInput').value = comp && comp.header ? comp.header : '';
+        document.getElementById('editDocBodyInput').value = site && Array.isArray(site.notes) ? site.notes.map(n => n.text).join('\n') : '';
+        renderEditableJpgPreview();
+        openModal('editableDocModal');
+    }
+
+    function syncPdfEditablePreview() {
+        if (document.getElementById('editableDocModal').classList.contains('active')) {
+            renderEditableJpgPreview();
+        }
+    }
+
+    function renderEditableJpgPreview() {
+        const box = document.getElementById('editableJpgLivePreview');
+        if (!box) return;
+        const h = document.getElementById('editDocHeaderInput').value || '';
+        const sub = document.getElementById('editDocSubInput').value || '';
+        const body = document.getElementById('editDocBodyInput').value || '';
+        box.innerHTML = `<div style="border:1px solid #cbd5e1; border-radius:10px; padding:12px; background:#f8fafc; color:#0f172a; text-align:left;">
+            <div style="font-weight:800; font-size:15px;">${escapeHtml(h)}</div>
+            <div style="font-size:12px; color:#475569; margin-bottom:6px;">${escapeHtml(sub)}</div>
+            <div style="font-size:13px; white-space:pre-wrap;">${escapeHtml(body)}</div>
+        </div>`;
+    }
+
+    function applyEditableDocSave() {
+        const site = getSite(currentSiteId);
+        if (!site) return;
+        const h = document.getElementById('editDocHeaderInput').value.trim();
+        const sub = document.getElementById('editDocSubInput').value.trim();
+        const body = document.getElementById('editDocBodyInput').value.trim();
+        const p = getPdfPageConfig(site);
+        if (editableDocMode === 'report') {
+            p.customTitle = h;
+            p.footerText = body;
+        } else if (editableDocMode === 'view') {
+            const comp = getCompany(site.companyId);
+            if (comp) { comp.name = h || comp.name; comp.header = sub; }
+        }
+        if (currentViewerAttachment && editableDocMode === 'jpg') {
+            currentViewerAttachment.name = h || currentViewerAttachment.name;
+            currentViewerAttachment.editNote = body;
+        }
+        saveData();
+        renderEditableJpgPreview();
+        if (document.getElementById('reportModal').classList.contains('active')) renderReportPreview();
+    }
+
+    async function shareEditedDocJpg() {
+        const h = document.getElementById('editDocHeaderInput').value || 'CashBook';
+        const sub = document.getElementById('editDocSubInput').value || '';
+        const body = document.getElementById('editDocBodyInput').value || '';
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 720;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect(0, 0, canvas.width, 16);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 36px sans-serif';
+        ctx.fillText(h, 48, 84);
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 24px sans-serif';
+        ctx.fillText(sub, 48, 128);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '500 24px sans-serif';
+        const lines = body.split('\n');
+        lines.forEach((ln, i) => ctx.fillText(ln, 48, 200 + i * 38));
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+        if (!blob) return;
+        const file = new File([blob], 'edited_report.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: h });
+            return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'edited_report.jpg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+
+    function printEditedDocPdf() {
+        const h = document.getElementById('editDocHeaderInput').value || 'Report';
+        const sub = document.getElementById('editDocSubInput').value || '';
+        const body = document.getElementById('editDocBodyInput').value || '';
+        document.getElementById('printArea').innerHTML = `<div style="padding:16px;">
+            <h2 style="margin:0 0 6px;">${escapeHtml(h)}</h2>
+            <p style="margin:0 0 12px; color:#475569;">${escapeHtml(sub)}</p>
+            <div style="white-space:pre-wrap; font-size:13px;">${escapeHtml(body)}</div>
+        </div>`;
+        window.print();
+    }
+
     init();
 </script>
 </body>
