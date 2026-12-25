@@ -5624,8 +5624,9 @@
         btn.disabled = true;
         btn.textContent = s.pdfGenerating;
 
+        let cloneWrap = null;
         try {
-            const element = document.getElementById('reportPreviewContent');
+            const sourceEl = document.getElementById('reportPreviewContent');
             const safeSite = (site ? site.name : 'CashBook').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
             const dNow = new Date();
             const dStr = `${String(dNow.getDate()).padStart(2, '0')}-${String(dNow.getMonth() + 1).padStart(2, '0')}-${dNow.getFullYear()}`;
@@ -5633,16 +5634,42 @@
 
             const pageCfg = getPdfPageConfig(site);
             const m = parseInt(pageCfg.marginMm, 10) || 8;
+
+            // Modal / scroll clipping ഒഴിവാക്കാൻ offscreen full-height clone ഉണ്ടാക്കുന്നു
+            cloneWrap = document.createElement('div');
+            cloneWrap.style.cssText = 'position:fixed; left:-10000px; top:0; width:794px; background:#ffffff; z-index:-1; padding:12px;';
+            const clone = sourceEl.cloneNode(true);
+            clone.style.overflow = 'visible';
+            clone.style.maxHeight = 'none';
+            clone.style.width = '100%';
+            clone.querySelectorAll('.rpt-table').forEach(tbl => {
+                tbl.style.minWidth = '0';
+                tbl.style.width = '100%';
+            });
+            cloneWrap.appendChild(clone);
+            document.body.appendChild(cloneWrap);
+
+            // Fonts / images റെൻഡർ ആകാൻ ചെറിയ സമയം
+            await new Promise(r => setTimeout(r, 120));
+
             const opt = {
                 margin: [m, m, m, m],
                 filename: fileName,
                 image: { type: 'jpeg', quality: 0.96 },
-                html2canvas: { scale: 2, useCORS: true, logging: false },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: cloneWrap.scrollWidth,
+                    windowHeight: cloneWrap.scrollHeight
+                },
                 jsPDF: { unit: 'mm', format: pageCfg.size || 'a4', orientation: pageCfg.orientation || 'portrait' },
-                pagebreak: { mode: ['css', 'legacy'] }
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
 
-            const pdfBlob = await html2pdf().set(opt).from(element).outputPdf('blob');
+            const pdfBlob = await html2pdf().set(opt).from(clone).outputPdf('blob');
             const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
             if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -5662,8 +5689,10 @@
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
         } catch (err) {
+            if (err && err.name === 'AbortError') return;
             alert(s.pdfNoNet);
         } finally {
+            if (cloneWrap && cloneWrap.parentNode) cloneWrap.parentNode.removeChild(cloneWrap);
             btn.disabled = false;
             btn.textContent = oldText;
         }
