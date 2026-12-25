@@ -1014,7 +1014,7 @@
         }
         table.rpt-table tr:nth-child(even) td { background: #f8fafc; }
         table.rpt-table td.num, table.rpt-table th.num { text-align: right; white-space: nowrap; }
-        table.rpt-table td.date-col, table.rpt-table th.date-col { white-space: nowrap; }
+        table.rpt-table td.date-col, table.rpt-table th.date-col { white-space: nowrap !important; width: 78px !important; min-width: 78px !important; }
         table.rpt-table td.nowrap-col, table.rpt-table th.nowrap-col { white-space: normal; word-break: break-word; overflow-wrap: break-word; }
         table.rpt-table td.remark-col, table.rpt-table th.remark-col { white-space: normal; word-break: break-word; overflow-wrap: anywhere; }
         .rpt-sec-title { font-size: 13.5px; font-weight: 800; color: #0f172a; margin: 18px 0 6px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; text-transform: uppercase; }
@@ -4256,8 +4256,15 @@
             tbl.style.boxSizing = 'border-box';
         });
         clone.querySelectorAll('.rpt-table th, .rpt-table td').forEach(cell => {
-            cell.style.whiteSpace = 'normal';
-            cell.style.wordBreak = 'break-word';
+            if (cell.classList.contains('date-col')) {
+                cell.style.whiteSpace = 'nowrap';
+                cell.style.wordBreak = 'normal';
+                cell.style.width = '78px';
+                cell.style.minWidth = '78px';
+            } else {
+                cell.style.whiteSpace = 'normal';
+                cell.style.wordBreak = 'break-word';
+            }
         });
         clone.querySelectorAll('.rpt-top-meta, .rpt-meta-row').forEach(row => {
             row.style.flexWrap = 'nowrap';
@@ -6851,8 +6858,15 @@
                 tbl.style.boxSizing = 'border-box';
             });
             clone.querySelectorAll('.rpt-table th, .rpt-table td').forEach(cell => {
-                cell.style.whiteSpace = 'normal';
-                cell.style.wordBreak = 'break-word';
+                if (cell.classList.contains('date-col')) {
+                    cell.style.whiteSpace = 'nowrap';
+                    cell.style.wordBreak = 'normal';
+                    cell.style.width = '78px';
+                    cell.style.minWidth = '78px';
+                } else {
+                    cell.style.whiteSpace = 'normal';
+                    cell.style.wordBreak = 'break-word';
+                }
             });
             clone.querySelectorAll('.rpt-top-meta, .rpt-meta-row').forEach(row => {
                 row.style.flexWrap = 'nowrap';
