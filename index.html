@@ -185,8 +185,8 @@
         .site-info { min-width: 0; }
         .site-title { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .site-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-        .site-card-right { text-align: right; white-space: nowrap; }
-        .site-bal { font-size: 16px; font-weight: 800; }
+        .site-card-right { text-align: right; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+        .site-bal { font-size: 16px; font-weight: 800; white-space: nowrap; }
         .site-bal.pos { color: var(--in-color); }
         .site-bal.neg { color: var(--out-color); }
         .site-bal.zero { color: var(--muted); }
@@ -224,28 +224,46 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
         }
-        .net-label { font-size: 14px; color: var(--muted); font-weight: 600; }
-        .net-amount { font-size: 26px; font-weight: 800; color: var(--text); }
+        .net-label { font-size: 14px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+        .net-amount { font-size: 24px; font-weight: 800; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
         .in-out-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 8px;
             padding-top: 12px;
         }
         .stat-box {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 10px;
+            gap: 6px;
+            padding: 9px 10px;
             border-radius: 8px;
             background: #f8fafc;
+            min-width: 0;
         }
-        .stat-box .lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
-        .stat-box .val-in { font-size: 16px; font-weight: 700; color: var(--in-color); }
-        .stat-box .val-out { font-size: 16px; font-weight: 700; color: var(--out-color); }
+        .stat-box .lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.25; min-width: 0; }
+        .stat-box .val-in, .stat-box .val-out {
+            font-size: 15px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-box .val-in { color: var(--in-color); }
+        .stat-box .val-out { color: var(--out-color); }
+        @media (max-width: 480px) {
+            .summary-card { padding: 13px; }
+            .net-amount { font-size: 21px; }
+            .in-out-row { grid-template-columns: 1fr; gap: 7px; }
+            .stat-box { padding: 9px 12px; }
+            .stat-box .lbl { font-size: 13px; white-space: nowrap; }
+            .stat-box .val-in, .stat-box .val-out { font-size: 15.5px; }
+        }
 
         /* Search & Filters */
         .toolbar { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
@@ -343,7 +361,7 @@
             text-align: center;
         }
         .track-sum-box .t-lbl { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
-        .track-sum-box .t-val { font-size: 14px; font-weight: 800; color: var(--text); }
+        .track-sum-box .t-val { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; display: block; }
         .track-sum-box .t-val.in { color: var(--in-color); }
         .track-sum-box .t-val.out { color: var(--out-color); }
         .track-item-card {
@@ -635,8 +653,8 @@
             border: 1px solid #cbd5e1;
             border-radius: 8px;
         }
-        .entry-right { text-align: right; white-space: nowrap; }
-        .entry-amt { font-size: 16px; font-weight: 800; }
+        .entry-right { text-align: right; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+        .entry-amt { font-size: 16px; font-weight: 800; white-space: nowrap; }
         .entry-amt.in { color: var(--in-color); }
         .entry-amt.out { color: var(--out-color); }
         .entry-bal { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 600; }
