@@ -881,8 +881,18 @@
             background: white;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
-            padding: 18px;
+            padding: 12px;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
+            max-width: 100%;
+        }
+        .report-preview-wrap .pdf-preview-pages-stack {
+            align-items: flex-start;
+            min-width: max-content;
+        }
+        .report-preview-wrap .pdf-sim-page {
+            flex-shrink: 0;
         }
         .rpt-header {
             border-bottom: 2px solid #0f172a;
@@ -993,17 +1003,20 @@
             border-collapse: collapse;
             font-size: 12.5px;
             min-width: 560px;
-            table-layout: fixed;
+            table-layout: auto;
         }
         table.rpt-table th, table.rpt-table td {
             border: 1px solid #cbd5e1;
             padding: 7px 8px;
             text-align: left;
             vertical-align: top;
-            overflow: hidden;
             word-wrap: break-word;
             overflow-wrap: break-word;
             box-sizing: border-box;
+        }
+        table.rpt-table td {
+            color: #0f172a;
+            opacity: 1;
         }
         table.rpt-table th {
             background: #1e293b;
@@ -1013,10 +1026,10 @@
             word-break: break-word;
         }
         table.rpt-table tr:nth-child(even) td { background: #f8fafc; }
-        table.rpt-table td.num, table.rpt-table th.num { text-align: right; white-space: nowrap; }
-        table.rpt-table td.date-col, table.rpt-table th.date-col { white-space: nowrap !important; width: 78px !important; min-width: 78px !important; }
-        table.rpt-table td.nowrap-col, table.rpt-table th.nowrap-col { white-space: normal; word-break: break-word; overflow-wrap: break-word; }
-        table.rpt-table td.remark-col, table.rpt-table th.remark-col { white-space: normal; word-break: break-word; overflow-wrap: anywhere; }
+        table.rpt-table td.num, table.rpt-table th.num { text-align: right; white-space: nowrap; width: 1%; font-variant-numeric: tabular-nums; }
+        table.rpt-table td.date-col, table.rpt-table th.date-col { white-space: nowrap; width: 1%; }
+        table.rpt-table td.nowrap-col, table.rpt-table th.nowrap-col { white-space: normal; word-break: break-word; overflow-wrap: break-word; width: 12%; }
+        table.rpt-table td.remark-col, table.rpt-table th.remark-col { white-space: normal; word-break: break-word; overflow-wrap: break-word; width: auto; min-width: 110px; }
         .rpt-sec-title { font-size: 13.5px; font-weight: 800; color: #0f172a; margin: 18px 0 6px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 3px; text-transform: uppercase; }
         .rpt-notes-section {
             margin-top: 18px;
@@ -1052,9 +1065,11 @@
             color: #64748b;
             margin-left: 6px;
         }
-        .txt-in { color: var(--in-color); font-weight: 700; }
-        .txt-out { color: var(--out-color); font-weight: 700; }
-        .txt-bal { color: #0f172a; font-weight: 700; }
+        .txt-in, table.rpt-table td.txt-in, .report-preview-wrap .txt-in { color: #15803d !important; font-weight: 700; }
+        .txt-out, table.rpt-table td.txt-out, .report-preview-wrap .txt-out { color: #b91c1c !important; font-weight: 700; }
+        .txt-bal, table.rpt-table td.txt-bal, .report-preview-wrap .txt-bal { color: #0f172a !important; font-weight: 700; }
+        table.rpt-table tr { break-inside: avoid !important; page-break-inside: avoid !important; }
+        table.rpt-table thead { display: table-header-group; }
 
         .hidden { display: none !important; }
 
@@ -1552,18 +1567,153 @@
         #printArea { display: none; }
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
-            body * { visibility: hidden; }
-            #printArea, #printArea * { visibility: visible; }
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                height: auto !important;
+                min-height: 0 !important;
+            }
+            body > *:not(#printArea) {
+                display: none !important;
+            }
             #printArea {
                 display: block !important;
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: white;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                height: auto !important;
+                overflow: visible !important;
             }
-            table.rpt-table { min-width: 100%; font-size: 11px; }
-            table.rpt-table th { background: #1e293b !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            #printArea table.rpt-table {
+                width: 100% !important;
+                min-width: 0 !important;
+                table-layout: auto !important;
+                font-size: 11px;
+                page-break-inside: auto;
+            }
+            #printArea table.rpt-table td.date-col,
+            #printArea table.rpt-table th.date-col {
+                white-space: nowrap !important;
+                width: 1% !important;
+                overflow: visible !important;
+            }
+            #printArea table.rpt-table td.num,
+            #printArea table.rpt-table th.num {
+                white-space: nowrap !important;
+                width: 1% !important;
+                overflow: visible !important;
+            }
+            #printArea table.rpt-table td.remark-col,
+            #printArea table.rpt-table th.remark-col {
+                white-space: normal !important;
+                word-break: break-word !important;
+                overflow-wrap: break-word !important;
+                width: auto !important;
+            }
+            #printArea table.rpt-table tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            #printArea .pdf-sim-page:not(:first-child) table.rpt-table thead {
+                display: none !important;
+            }
+            #printArea table.rpt-table th {
+                background: #1e293b !important;
+                color: #ffffff !important;
+                opacity: 1 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            #printArea table.rpt-table td {
+                color: #0f172a !important;
+                opacity: 1 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            #printArea table.rpt-table td.txt-in {
+                color: #15803d !important;
+            }
+            #printArea table.rpt-table td.txt-out {
+                color: #b91c1c !important;
+            }
+            #printArea table.rpt-table td.txt-bal {
+                color: #0f172a !important;
+            }
+            #printArea .rpt-duration-top,
+            #printArea .rpt-comp-sub,
+            #printArea .rpt-gen-on,
+            #printArea .rpt-meta-lbl,
+            #printArea .rpt-total-entries,
+            #printArea .rpt-notes-list li,
+            #printArea .rpt-note-meta,
+            #printArea .pdf-footer-bar,
+            #printArea .pdf-sign-row {
+                color: #0f172a !important;
+                opacity: 1 !important;
+            }
+            #printArea .rpt-summary,
+            #printArea .rpt-notes-section,
+            #printArea .pdf-sign-row,
+            #printArea .pdf-footer-bar {
+                page-break-inside: avoid;
+            }
+            #printArea .pdf-sim-page-badge { display: none !important; }
+            #printArea .pdf-sim-page {
+                box-shadow: none !important;
+                border: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            #printArea .pdf-sim-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+
+        /* Smart DOM Pagination & Preview Page Cards */
+        .pdf-preview-pages-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+        }
+        .pdf-sim-page {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            width: 100%;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+        .pdf-sim-page-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 5px 12px;
+        }
+        .pdf-sim-page-inner {
+            box-sizing: border-box;
+            width: 100%;
+        }
+        .pdf-sim-page table.rpt-table {
+            min-width: 0 !important;
+            width: 100% !important;
+            table-layout: auto !important;
+        }
+        .pdf-sim-page table.rpt-table tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
@@ -1949,15 +2099,16 @@
             </div>
         </div>
 
+        <div class="btn-row" id="reportTopActionsRow" style="flex-wrap:wrap; margin-top:0; margin-bottom:10px;">
+            <button class="btn-save" style="background:#15803d; flex: 1 1 30%;" id="btnOpenPdfReport" onclick="openReportPDFViewer()"></button>
+            <button class="btn-save" style="background:#0284c7; flex: 1 1 30%;" id="btnShareReportJpg" onclick="shareReportCurrentPageJpg()">🖼 Share JPG</button>
+            <button class="btn-save" style="flex: 1 1 30%;" id="btnPrintReport" onclick="printReportPDF()"></button>
+        </div>
+
         <div class="report-preview-wrap" id="reportPreviewContent"></div>
 
-        <div class="btn-row" style="flex-wrap:wrap;">
-            <button class="btn-save" style="background:#15803d; flex: 1 1 48%;" id="btnOpenPdfReport" onclick="openReportPDFViewer()"></button>
-            <button class="btn-save" style="background:#0284c7; flex: 1 1 48%;" id="btnShareReportJpg" onclick="shareReportCurrentPageJpg()">🖼 Share JPG</button>
-            <button class="btn-save" style="background:#0f766e; flex: 1 1 48%;" id="btnDownloadExcelTemplate" onclick="downloadPdfTemplateExcel()">📊 Excel Template (PDF Format)</button>
-            <button class="btn-save" style="background:#4338ca; flex: 1 1 48%;" id="btnImportExcelFromReport" onclick="closeModal('reportModal'); openExcelImportModal();">📥 Import Excel (Page/Sheet)</button>
-            <button class="btn-save" style="background:#334155;" id="btnCloseReport" onclick="closeModal('reportModal')"></button>
-            <button class="btn-save" id="btnPrintReport" onclick="printReportPDF()"></button>
+        <div class="btn-row" style="margin-top:12px;">
+            <button class="btn-save" style="background:#334155; width:100%;" id="btnCloseReport" onclick="closeModal('reportModal')"></button>
         </div>
     </div>
 </div>
@@ -2113,6 +2264,11 @@
                             <option value="11" selected>11 px (Normal)</option>
                             <option value="12">12 px (Medium)</option>
                             <option value="13">13 px (Large)</option>
+                            <option value="14">14 px (Extra Large)</option>
+                            <option value="15">15 px (XL)</option>
+                            <option value="16">16 px (XXL)</option>
+                            <option value="18">18 px (Huge)</option>
+                            <option value="20">20 px (Maximum)</option>
                         </select>
                     </div>
                 </div>
@@ -2208,26 +2364,6 @@
                 </div>
                 <div class="col-checkboxes" style="gap:6px;">
                     <label class="col-check"><input type="checkbox" id="pdfShowSignature"><span id="lblPdfShowSign">ഒപ്പ് ഭാഗം കാണിക്കുക (Signature Line)</span></label>
-                </div>
-            </div>
-        </div>
-
-        <!-- 5. Track Book PDF & Editable Report / JPG / View Options -->
-        <div class="rpt-collapse-box open" id="pdfSecEditToolsBox">
-            <button type="button" class="rpt-collapse-header" onclick="togglePdfSecCollapse('pdfSecEditToolsBox')">
-                <span id="secPdfEditTools">5. റിപ്പോർട്ട്, JPG &amp; വ്യൂ എഡിറ്റ്</span>
-                <span class="rpt-collapse-arrow" id="arrowPdfSecEditToolsBox">▴</span>
-            </button>
-            <div class="rpt-collapse-body">
-                <div class="form-group" style="margin-bottom:8px;">
-                    <label id="lblPdfEditModeNote">എഡിറ്റ് ചെയ്യാവുന്ന റിപ്പോർട്ട് / JPG / വ്യൂ ടെക്സ്റ്റ്</label>
-                    <input type="text" id="pdfEditableOverrideNote" placeholder="റിപ്പോർട്ടിലോ JPG-ലോ ചേർക്കേണ്ട അധിക കുറിപ്പ്..." oninput="syncPdfEditablePreview()">
-                </div>
-                <div class="btn-row" style="flex-wrap:wrap; margin-top:6px;">
-                    <button type="button" class="btn-sm-outline" style="flex:1 1 48%;" id="btnPdfOpenTrackPdf" onclick="openTrackPdfFromSettings()">📊 Track Book PDF</button>
-                    <button type="button" class="btn-sm-outline" style="flex:1 1 48%;" id="btnPdfEditReportModal" onclick="openEditableReportEditor()">✎ PDF എഡിറ്റ്</button>
-                    <button type="button" class="btn-sm-outline" style="flex:1 1 48%;" id="btnPdfEditJpgModal" onclick="openEditableJpgEditor()">🖼 JPG എഡിറ്റ് &amp; ഷെയർ</button>
-                    <button type="button" class="btn-sm-outline" style="flex:1 1 48%;" id="btnPdfEditViewModal" onclick="openEditableViewEditor()">👁 വ്യൂ എഡിറ്റ്</button>
                 </div>
             </div>
         </div>
@@ -2501,7 +2637,7 @@
                 <option value="">അധിക കോളം</option>
             </select>
         </div>
-        <div class="form-row" style="grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+        <div class="form-row hidden" id="trackDateRangeRow" style="grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
             <input type="date" id="trackFromDate" onchange="renderTrackBookContent()" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12.5px;">
             <input type="date" id="trackToDate" onchange="renderTrackBookContent()" style="padding:8px; border:1px solid var(--border); border-radius:8px; font-size:12.5px;">
         </div>
@@ -2628,6 +2764,56 @@
     const URL_KEY = 'cashbook_script_url_v1';
     const LANG_KEY = 'cb_lang_v5';
     const LAST_COMPANY_KEY = 'cb_last_company_v1';
+    const DELETED_KEY = 'cb_deleted_v1';
+
+    function loadDeletedMap() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(DELETED_KEY) || '{}');
+            return {
+                entries: (raw && typeof raw.entries === 'object' && raw.entries) ? raw.entries : {},
+                sites: (raw && typeof raw.sites === 'object' && raw.sites) ? raw.sites : {},
+                companies: (raw && typeof raw.companies === 'object' && raw.companies) ? raw.companies : {}
+            };
+        } catch (_) {
+            return { entries: {}, sites: {}, companies: {} };
+        }
+    }
+
+    let deletedMap = loadDeletedMap();
+
+    function saveDeletedMap() {
+        try {
+            localStorage.setItem(DELETED_KEY, JSON.stringify(deletedMap));
+        } catch (_) {}
+    }
+
+    function recordDeleted(kind, id, ts = Date.now()) {
+        if (!id) return;
+        if (!deletedMap[kind]) deletedMap[kind] = {};
+        deletedMap[kind][String(id)] = Number(ts) || Date.now();
+        saveDeletedMap();
+    }
+
+    function clearDeleted(kind, id) {
+        if (!id || !deletedMap[kind]) return;
+        delete deletedMap[kind][String(id)];
+        saveDeletedMap();
+    }
+
+    function mergeDeletedMaps(remoteDeleted) {
+        if (!remoteDeleted || typeof remoteDeleted !== 'object') return;
+        ['entries', 'sites', 'companies'].forEach(kind => {
+            const remKind = remoteDeleted[kind];
+            if (!remKind || typeof remKind !== 'object') return;
+            if (!deletedMap[kind]) deletedMap[kind] = {};
+            Object.entries(remKind).forEach(([id, ts]) => {
+                const rTs = Number(ts) || 0;
+                const lTs = Number(deletedMap[kind][id] || 0);
+                if (rTs > lTs) deletedMap[kind][id] = rTs;
+            });
+        });
+        saveDeletedMap();
+    }
 
     const DEFAULT_CATEGORIES = [];
     const DEFAULT_MODES = [];
@@ -3325,35 +3511,12 @@
 
         // PDF Settings modal full bilingual sync
         setTxt('lblPdfSettingsTitle', 'PDF പേജ് സെറ്റിംഗ്സ്', 'PDF Page Settings');
-        setTxt('secPdfPageSetup', '1. പേജ് സൈസ് & മാർജിൻ (Page Size & Fit)', '1. Page Size & Margin');
-        setTxt('hintPdfPageSetup', 'PDF റിപ്പോർട്ടിനും Track റിപ്പോർട്ടിനും ഒരുപോലെ ബാധകമായ പേജ് സൈസ്, ദിശ, മാർജിൻ എന്നിവ.', 'Page size, orientation, and margin applied to both PDF Report and Track Book Report.');
-        setTxt('lblPdfPageSize', 'പേജ് സൈസ്', 'Page Size');
-        setTxt('lblPdfOrientation', 'ദിശ (Orientation)', 'Orientation');
-        setTxt('lblPdfMargin', 'മാർജിൻ (mm)', 'Margin (mm)');
-        setTxt('lblPdfFontSize', 'ഫോണ്ട് സൈസ് (px)', 'Font Size (px)');
-        setTxt('secPdfHeaderSetup', '2. ഹെഡർ സെറ്റിംഗ്സ് (Header)', '2. Header Settings');
-        setTxt('lblPdfHeaderAlign', 'ഹെഡർ അലൈൻമെന്റ്', 'Header Alignment');
-        setTxt('lblPdfHeaderColor', 'ഹെഡർ / ടേബിൾ നിറം', 'Header / Table Color');
-        setTxt('lblPdfCustomTitle', 'കസ്റ്റം റിപ്പോർട്ട് ടൈറ്റിൽ (ഒഴിച്ചിട്ടാൽ ഡിഫോൾട്ട് വരും)', 'Custom Report Title (leave blank for default)');
         if (document.getElementById('pdfCustomTitle')) {
             document.getElementById('pdfCustomTitle').placeholder = isMl ? 'ഉദാ: Cash Book Statement' : 'e.g. Cash Book Statement';
         }
-        setTxt('lblPdfShowComp', 'കമ്പനി പേര്', 'Company Name');
-        setTxt('lblPdfShowCompSub', 'സബ്-ഹെഡർ', 'Subtitle');
-        setTxt('lblPdfShowDur', 'കാലയളവ് (Duration)', 'Duration');
-        setTxt('lblPdfShowGenOn', 'Generated Date', 'Generated Date');
-        setTxt('secPdfTableSetup', '3. ടേബിൾ & കോളം ഫിറ്റ് (Table & Columns)', '3. Table & Column Fit');
-        setTxt('lblPdfRowPadding', 'വരികളുടെ അകലം (Density)', 'Row Density');
-        setTxt('lblPdfHeaderRepeat', 'ടേബിൾ ബോർഡർ', 'Table Border');
-        setTxt('lblPdfShowZebra', 'Zebra Striping', 'Zebra Striping');
-        setTxt('lblPdfFitCols', 'Fit Columns to Page Width', 'Fit Columns to Page Width');
-        setTxt('secPdfFooterSetup', '4. ഫൂട്ടർ & ഒപ്പ് (Footer & Signature)', '4. Footer & Signature');
-        setTxt('lblPdfFooterText', 'ഫൂട്ടർ കുറിപ്പ് (Footer Note)', 'Footer Note');
         if (document.getElementById('pdfFooterText')) {
             document.getElementById('pdfFooterText').placeholder = isMl ? 'ഉദാ: Computer generated report' : 'e.g. Computer generated report';
         }
-        setTxt('lblPdfShowSign', 'ഒപ്പ് ഭാഗം കാണിക്കുക (Signature Line)', 'Show Signature Line');
-
         setTxt('secPdfPageSetup', '1. പേജ് സൈസ് & മാർജിൻ', '1. Page Size & Margin');
         setTxt('hintPdfPageSetup', 'PDF റിപ്പോർട്ടിനും ട്രാക്ക് ബുക്ക് റിപ്പോർട്ടിനും ബാധകമായ പേജ് സെറ്റിംഗ്സ്.', 'Page settings applied to PDF Report and Track Book Report.');
         setTxt('lblPdfPageSize', 'പേജ് സൈസ്', 'Page Size');
@@ -3382,10 +3545,6 @@
         if (document.getElementById('pdfEditableOverrideNote')) {
             document.getElementById('pdfEditableOverrideNote').placeholder = isMl ? 'റിപ്പോർട്ടിലോ JPG-ലോ ചേർക്കേണ്ട അധിക കുറിപ്പ്...' : 'Extra note for Report or JPG...';
         }
-        setTxt('btnPdfOpenTrackPdf', '📊 ട്രാക്ക് ബുക്ക് PDF', '📊 Track Book PDF');
-        setTxt('btnPdfEditReportModal', '✎ PDF എഡിറ്റ്', '✎ Edit PDF');
-        setTxt('btnPdfEditJpgModal', '🖼 JPG എഡിറ്റ് & ഷെയർ', '🖼 Edit & Share JPG');
-        setTxt('btnPdfEditViewModal', '👁 വ്യൂ എഡിറ്റ്', '👁 Edit View');
         setTxt('lblEditDocHeader', 'ഹെഡർ / ടൈറ്റിൽ', 'Header / Title');
         setTxt('lblEditDocSub', 'സബ്-ഹെഡർ / തീയതി', 'Subtitle / Date');
         setTxt('lblEditDocBody', 'ഉള്ളടക്കം / കുറിപ്പ്', 'Content / Note');
@@ -3412,7 +3571,12 @@
                 isMl ? '10 px' : '10 px',
                 isMl ? '11 px (സാധാരണ)' : '11 px (Normal)',
                 isMl ? '12 px' : '12 px',
-                isMl ? '13 px (വലുത്)' : '13 px (Large)'
+                isMl ? '13 px (വലുത്)' : '13 px (Large)',
+                isMl ? '14 px (വളരെ വലുത്)' : '14 px (Extra Large)',
+                isMl ? '15 px' : '15 px (XL)',
+                isMl ? '16 px' : '16 px (XXL)',
+                isMl ? '18 px' : '18 px (Huge)',
+                isMl ? '20 px (പരമാവധി)' : '20 px (Max)'
             ],
             pdfFitMode: [
                 isMl ? 'സാധാരണ' : 'Normal',
@@ -3583,7 +3747,8 @@
                     action: 'syncAll',
                     companies: companies,
                     sites: sites,
-                    entries: entries
+                    entries: entries,
+                    deleted: deletedMap
                 })
             });
             const json = await res.json();
@@ -3614,16 +3779,26 @@
             if (isPushing || hasPendingPush) return;
             if (json.status === 'ok') {
                 let changed = false;
-                const mergeByUpdatedAt = (localArr, remoteArr, keyFn) => {
+                if (json.deleted) mergeDeletedMaps(json.deleted);
+                const mergeByUpdatedAt = (localArr, remoteArr, keyFn, delKind) => {
+                    const delKindMap = (delKind && deletedMap[delKind]) ? deletedMap[delKind] : {};
                     const map = new Map();
-                    localArr.forEach(item => map.set(keyFn(item), item));
+                    localArr.forEach(item => {
+                        const k = String(keyFn(item));
+                        const delTs = Number(delKindMap[k] || 0);
+                        const lTs = Number(item.updatedAt || item.lastUpdated || 0);
+                        if (delTs > 0 && delTs >= lTs) return;
+                        map.set(k, item);
+                    });
                     remoteArr.forEach(rem => {
-                        const k = keyFn(rem);
+                        const k = String(keyFn(rem));
+                        const rTs = Number(rem.updatedAt || rem.lastUpdated || 0);
+                        const delTs = Number(delKindMap[k] || 0);
+                        if (delTs > 0 && delTs >= rTs) return;
                         const loc = map.get(k);
                         if (!loc) {
                             map.set(k, rem);
                         } else {
-                            const rTs = Number(rem.updatedAt || rem.lastUpdated || 0);
                             const lTs = Number(loc.updatedAt || loc.lastUpdated || 0);
                             if (rTs >= lTs) map.set(k, rem);
                         }
@@ -3631,17 +3806,17 @@
                     return Array.from(map.values());
                 };
                 if (Array.isArray(json.companies) && json.companies.length > 0) {
-                    companies = mergeByUpdatedAt(companies, json.companies, x => x.id);
+                    companies = mergeByUpdatedAt(companies, json.companies, x => x.id, 'companies');
                     changed = true;
                 }
                 if (Array.isArray(json.sites) && json.sites.length > 0) {
-                    sites = mergeByUpdatedAt(sites, json.sites, x => x.id);
+                    sites = mergeByUpdatedAt(sites, json.sites, x => x.id, 'sites');
                     sites.forEach(ensureSiteSchema);
                     changed = true;
                 }
                 const remoteEntries = Array.isArray(json.entries) ? json.entries : (Array.isArray(json.data) ? json.data : null);
                 if (remoteEntries) {
-                    entries = mergeByUpdatedAt(entries, remoteEntries, x => x.id);
+                    entries = mergeByUpdatedAt(entries, remoteEntries, x => x.id, 'entries');
                     changed = true;
                 }
                 if (changed) {
@@ -3789,6 +3964,7 @@
             if (c) { c.name = name; c.header = header; c.updatedAt = Date.now(); }
         } else {
             const newId = 'c_' + Date.now();
+            clearDeleted('companies', newId);
             companies.push({ id: newId, name, header, updatedAt: Date.now() });
             currentCompanyId = newId;
         }
@@ -3803,6 +3979,10 @@
         const comp = getCompany(currentCompanyId);
         if (!confirm(s.confirmDelComp(comp.name))) return;
         const compSiteIds = sites.filter(x => x.companyId === currentCompanyId).map(x => x.id);
+        const delTsComp = Date.now();
+        recordDeleted('companies', currentCompanyId, delTsComp);
+        sites.filter(x => x.companyId === currentCompanyId).forEach(s => recordDeleted('sites', s.id, delTsComp));
+        entries.filter(e => compSiteIds.includes(e.siteId)).forEach(e => recordDeleted('entries', e.id, delTsComp));
         entries = entries.filter(e => !compSiteIds.includes(e.siteId));
         sites = sites.filter(x => x.companyId !== currentCompanyId);
         companies = companies.filter(c => c.id !== currentCompanyId);
@@ -4221,6 +4401,230 @@
 
     let renderedPdfPageBlobs = [];
 
+    function getPaperSizeMm(sizeKey, orientation) {
+        const sizes = {
+            a4: [210, 297],
+            a5: [148, 210],
+            letter: [215.9, 279.4],
+            legal: [215.9, 355.6]
+        };
+        const base = sizes[(sizeKey || 'a4').toLowerCase()] || sizes.a4;
+        return (orientation === 'landscape') ? [base[1], base[0]] : [base[0], base[1]];
+    }
+
+    function getPaperDimensionsPx(sizeKey, orientation, marginMm) {
+        const [pageWmm, pageHmm] = getPaperSizeMm(sizeKey || 'a4', orientation || 'portrait');
+        const mmToPx = 96 / 25.4;
+        const m = Math.max(0, Number(marginMm) || 0);
+        const usableWmm = Math.max(40, pageWmm - m * 2);
+        const usableHmm = Math.max(60, pageHmm - m * 2);
+        const isLand = (orientation === 'landscape');
+        const baseWidthPx = isLand ? 980 : 720;
+        const scalePxPerMm = baseWidthPx / usableWmm;
+        const pageHeightPx = Math.max(420, Math.round(usableHmm * scalePxPerMm));
+        const padPx = Math.max(12, Math.round(m * mmToPx * 0.65));
+        return {
+            pageWmm,
+            pageHmm,
+            usableWmm,
+            usableHmm,
+            widthPx: baseWidthPx,
+            heightPx: pageHeightPx,
+            padPx
+        };
+    }
+
+    function buildSmartPaginatedPages(sourceEl, pageCfg, totalPagesLabelPrefix = 'Page') {
+        const dim = getPaperDimensionsPx(pageCfg.size || 'a4', pageCfg.orientation || 'portrait', pageCfg.marginMm || 8);
+        const stage = document.createElement('div');
+        stage.style.cssText = `position:fixed; left:-10000px; top:0; width:${dim.widthPx}px; background:#ffffff; z-index:-1; pointer-events:none;`;
+
+        const rootClone = sourceEl.cloneNode(true);
+        rootClone.removeAttribute('id');
+        rootClone.style.cssText = `width:${dim.widthPx}px; margin:0; padding:0; background:#ffffff; color:#0f172a; box-sizing:border-box;`;
+        stage.appendChild(rootClone);
+        document.body.appendChild(stage);
+
+        const pages = [];
+        try {
+            const innerRoot = rootClone.firstElementChild || rootClone;
+            const headerEl = innerRoot.querySelector('.rpt-header');
+            const footerEl = innerRoot.querySelector('.pdf-footer-bar');
+            const signEl = innerRoot.querySelector('.pdf-sign-row');
+            const notesEl = innerRoot.querySelector('.rpt-notes-section');
+
+            // Collect non-table blocks and tables in order
+            const blocks = Array.from(innerRoot.children).filter(el =>
+                el !== headerEl && el !== footerEl && el !== signEl && el !== notesEl
+            );
+
+            const headerHeight = headerEl ? headerEl.getBoundingClientRect().height + 10 : 0;
+            const footerHeight = (footerEl ? footerEl.getBoundingClientRect().height + 14 : 0) +
+                                 (signEl ? signEl.getBoundingClientRect().height + 24 : 0);
+            const maxBodyHeight = Math.max(220, dim.heightPx - dim.padPx * 2 - footerHeight);
+
+            let currentPageBlocks = [];
+            let currentHeight = headerHeight;
+
+            const flushPage = (isLastPage = false) => {
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'pdf-sim-page';
+                pageDiv.style.width = `${dim.widthPx}px`;
+                pageDiv.style.padding = `${dim.padPx}px`;
+
+                if (headerEl && pages.length === 0) {
+                    const hClone = headerEl.cloneNode(true);
+                    hClone.style.marginBottom = '10px';
+                    pageDiv.appendChild(hClone);
+                }
+
+                currentPageBlocks.forEach(blk => pageDiv.appendChild(blk));
+
+                if (isLastPage) {
+                    if (notesEl) pageDiv.appendChild(notesEl.cloneNode(true));
+                    if (signEl) pageDiv.appendChild(signEl.cloneNode(true));
+                    if (footerEl) pageDiv.appendChild(footerEl.cloneNode(true));
+                }
+
+                pages.push(pageDiv);
+                currentPageBlocks = [];
+                currentHeight = headerHeight;
+            };
+
+            const ensureSpace = (neededH) => {
+                if (currentPageBlocks.length > 0 && (currentHeight + neededH) > maxBodyHeight) {
+                    flushPage(false);
+                }
+            };
+
+            // Walk through blocks; if a block contains a .rpt-table, paginate <tr> rows with <thead> repeated
+            const processBlock = (blk) => {
+                const table = blk.matches && blk.matches('table.rpt-table') ? blk : (blk.querySelector ? blk.querySelector('table.rpt-table') : null);
+                if (!table) {
+                    const h = blk.getBoundingClientRect().height + 10;
+                    ensureSpace(h);
+                    currentPageBlocks.push(blk.cloneNode(true));
+                    currentHeight += h;
+                    return;
+                }
+
+                // If there is a section title right before the table inside blk
+                const secRow = blk.querySelector ? blk.querySelector('.rpt-sec-row, .rpt-sec-title') : null;
+                const secClone = secRow ? secRow.cloneNode(true) : null;
+                const secHeight = secRow ? secRow.getBoundingClientRect().height + 8 : 0;
+
+                const thead = table.querySelector('thead');
+                const theadClone = thead ? thead.cloneNode(true) : null;
+                const theadHeight = thead ? thead.getBoundingClientRect().height + 4 : 28;
+                const rows = Array.from(table.querySelectorAll('tbody > tr'));
+
+                if (rows.length === 0) {
+                    const h = blk.getBoundingClientRect().height + 10;
+                    ensureSpace(h);
+                    currentPageBlocks.push(blk.cloneNode(true));
+                    currentHeight += h;
+                    return;
+                }
+
+                let rowIdx = 0;
+                let firstChunk = true;
+
+                while (rowIdx < rows.length) {
+                    const needTitle = firstChunk && secClone;
+                    const minNeeded = (needTitle ? secHeight : 0) + theadHeight + 36;
+                    if (currentPageBlocks.length > 0 && (currentHeight + minNeeded) > maxBodyHeight) {
+                        flushPage(false);
+                    }
+
+                    const chunkWrap = document.createElement('div');
+                    if (firstChunk && secClone) {
+                        chunkWrap.appendChild(secClone.cloneNode(true));
+                        currentHeight += secHeight;
+                    }
+
+                    const tblClone = document.createElement('table');
+                    tblClone.className = table.className;
+                    tblClone.setAttribute('style', table.getAttribute('style') || '');
+                    tblClone.style.width = '100%';
+                    tblClone.style.minWidth = '0';
+                    tblClone.style.tableLayout = 'auto';
+
+                    if (theadClone && pages.length === 0 && firstChunk) tblClone.appendChild(theadClone.cloneNode(true));
+                    const tbodyClone = document.createElement('tbody');
+                    tblClone.appendChild(tbodyClone);
+
+                    currentHeight += theadHeight;
+                    let addedAnyRow = false;
+
+                    while (rowIdx < rows.length) {
+                        const tr = rows[rowIdx];
+                        const trH = tr.getBoundingClientRect().height || 28;
+                        if (addedAnyRow && (currentHeight + trH) > maxBodyHeight) {
+                            break;
+                        }
+                        tbodyClone.appendChild(tr.cloneNode(true));
+                        currentHeight += trH;
+                        addedAnyRow = true;
+                        rowIdx++;
+                    }
+
+                    chunkWrap.appendChild(tblClone);
+                    currentPageBlocks.push(chunkWrap);
+                    firstChunk = false;
+
+                    if (rowIdx < rows.length) {
+                        flushPage(false);
+                    }
+                }
+            };
+
+            blocks.forEach(processBlock);
+
+            // Check if notes/sign/footer fit on last page; if not, push a new page
+            const tailHeight = (notesEl ? notesEl.getBoundingClientRect().height + 16 : 0) + footerHeight;
+            if (currentPageBlocks.length > 0 && (currentHeight + tailHeight) > maxBodyHeight) {
+                flushPage(false);
+            }
+            flushPage(true);
+
+            // Stamp Page X of N footers
+            const totalPages = pages.length;
+            pages.forEach((pg, idx) => {
+                const badge = document.createElement('div');
+                badge.className = 'pdf-sim-page-badge';
+                badge.innerHTML = `<span>${escapeHtml(totalPagesLabelPrefix)} ${idx + 1} / ${totalPages}</span>`;
+                pg.insertBefore(badge, pg.firstChild);
+            });
+
+            return { pages, dim };
+        } finally {
+            if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+        }
+    }
+
+    function renderSmartPreviewCards(site) {
+        const previewEl = document.getElementById('reportPreviewContent');
+        if (!previewEl || !site) return;
+        const pageCfg = getPdfPageConfig(site);
+        const fitMode = pageCfg.fitMode || 'fitWidth';
+        if (fitMode === 'fitOnePage') return; // Keep single-sheet view for Fit on One Page
+
+        const rawHtml = previewEl.innerHTML;
+        if (!rawHtml || rawHtml.includes('pdf-preview-pages-stack')) return;
+
+        const temp = document.createElement('div');
+        temp.innerHTML = rawHtml;
+        const labelPrefix = lang === 'ml' ? 'പേജ്' : 'Page';
+        const { pages } = buildSmartPaginatedPages(temp, pageCfg, labelPrefix);
+        if (pages.length <= 1) return;
+
+        const stack = document.createElement('div');
+        stack.className = 'pdf-preview-pages-stack';
+        pages.forEach(pg => stack.appendChild(pg));
+        previewEl.innerHTML = '';
+        previewEl.appendChild(stack);
+    }
+
     async function buildReportPdfBlob(site) {
         if (typeof html2pdf === 'undefined') return null;
         renderReportPreview();
@@ -4228,84 +4632,114 @@
         const pageCfg = getPdfPageConfig(site);
         const m = parseInt(pageCfg.marginMm, 10) || 8;
         const isLand = (pageCfg.orientation === 'landscape');
-        const pxWidth = isLand ? 1060 : 720;
+        const fitMode = pageCfg.fitMode || 'fitWidth';
         const safeSite = (site ? site.name : 'CashBook').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
         const dNow = new Date();
         const dStr = `${String(dNow.getDate()).padStart(2, '0')}-${String(dNow.getMonth() + 1).padStart(2, '0')}-${dNow.getFullYear()}`;
         const fileName = `${safeSite}_${dStr}.pdf`;
 
-        const cloneWrap = document.createElement('div');
-        cloneWrap.style.cssText = `position:absolute; left:0; top:0; width:${pxWidth}px; max-width:${pxWidth}px; background:#ffffff; z-index:99999; pointer-events:none; padding:0; margin:0; box-sizing:border-box; overflow:visible;`;
-        const clone = sourceEl.cloneNode(true);
-        clone.removeAttribute('id');
-        clone.style.cssText = `width:${pxWidth}px; max-width:${pxWidth}px; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; border:none; border-radius:0; overflow:visible; max-height:none; box-sizing:border-box;`;
-        clone.querySelectorAll('.report-preview-wrap').forEach(w => {
-            w.style.overflow = 'visible';
-            w.style.padding = '0';
-            w.style.border = 'none';
-            w.style.width = '100%';
-            w.style.boxSizing = 'border-box';
-        });
-        clone.querySelectorAll('.rpt-table').forEach(tbl => {
-            tbl.style.minWidth = '0';
-            tbl.style.width = '100%';
-            tbl.style.maxWidth = '100%';
-            tbl.style.tableLayout = 'fixed';
-            tbl.style.wordWrap = 'break-word';
-            tbl.style.overflowWrap = 'anywhere';
-            tbl.style.boxSizing = 'border-box';
-        });
-        clone.querySelectorAll('.rpt-table th, .rpt-table td').forEach(cell => {
-            if (cell.classList.contains('date-col')) {
-                cell.style.whiteSpace = 'nowrap';
-                cell.style.wordBreak = 'normal';
-                cell.style.width = '78px';
-                cell.style.minWidth = '78px';
-            } else {
-                cell.style.whiteSpace = 'normal';
-                cell.style.wordBreak = 'break-word';
-            }
-        });
-        clone.querySelectorAll('.rpt-top-meta, .rpt-meta-row').forEach(row => {
-            row.style.flexWrap = 'nowrap';
-            row.style.width = '100%';
-            row.style.boxSizing = 'border-box';
-        });
-        cloneWrap.appendChild(clone);
+        const [pageW, pageH] = getPaperSizeMm(pageCfg.size || 'a4', pageCfg.orientation || 'portrait');
+        const usableW = Math.max(20, pageW - m * 2);
+        const usableH = Math.max(20, pageH - m * 2);
 
         const prevScrollX = window.scrollX;
         const prevScrollY = window.scrollY;
         window.scrollTo(0, 0);
-        document.body.appendChild(cloneWrap);
-        await new Promise(r => setTimeout(r, 140));
+
+        const pdfContainer = document.createElement('div');
+        pdfContainer.style.cssText = 'position:fixed; left:-10000px; top:0; background:#ffffff; z-index:99999; pointer-events:none;';
+        document.body.appendChild(pdfContainer);
 
         try {
-            const opt = {
+            if (fitMode === 'fitOnePage') {
+                const pxWidth = isLand ? 1060 : 720;
+                const clone = sourceEl.cloneNode(true);
+                clone.removeAttribute('id');
+                clone.style.cssText = `width:${pxWidth}px; padding:10px 12px; background:#ffffff; color:#0f172a; box-sizing:border-box;`;
+                pdfContainer.appendChild(clone);
+                await new Promise(r => setTimeout(r, 120));
+                const contentH = clone.scrollHeight || 1;
+                const contentHeightMm = (contentH / pxWidth) * usableW;
+                const neededH = Math.max(pageH, Math.ceil(contentHeightMm + m * 2 + 4));
+                const opt = {
+                    margin: [m, m, m, m],
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.94 },
+                    html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', width: pxWidth, height: contentH },
+                    jsPDF: { unit: 'mm', format: [pageW, neededH], orientation: pageCfg.orientation || 'portrait' },
+                    pagebreak: { mode: [] }
+                };
+                const pdfBlob = await html2pdf().set(opt).from(clone).outputPdf('blob');
+                return { pdfBlob, fileName, fitMode };
+            }
+
+            // Smart DOM Pagination: render each .pdf-sim-page separately so NO <tr> or letter is sliced
+            const { pages, dim } = buildSmartPaginatedPages(sourceEl, pageCfg, 'Page');
+            const { jsPDF } = (window.jspdf || (html2pdf && html2pdf.jsPDF ? { jsPDF: html2pdf.jsPDF } : {}));
+
+            // Use html2pdf worker per page to build a clean multi-page jsPDF document
+            let worker = html2pdf().set({
                 margin: [m, m, m, m],
                 filename: fileName,
                 image: { type: 'jpeg', quality: 0.94 },
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    logging: false,
-                    backgroundColor: '#ffffff',
-                    x: 0,
-                    y: 0,
-                    width: pxWidth,
-                    height: clone.scrollHeight,
-                    scrollX: 0,
-                    scrollY: 0,
-                    windowWidth: pxWidth,
-                    windowHeight: clone.scrollHeight + 40
-                },
+                html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', width: dim.widthPx, windowWidth: dim.widthPx },
                 jsPDF: { unit: 'mm', format: pageCfg.size || 'a4', orientation: pageCfg.orientation || 'portrait' },
-                pagebreak: { mode: ['css', 'legacy'] }
-            };
-            const pdfBlob = await html2pdf().set(opt).from(clone).outputPdf('blob');
-            return { pdfBlob, fileName };
+                pagebreak: { mode: [] }
+            });
+
+            let pdfInstance = null;
+            for (let i = 0; i < pages.length; i++) {
+                const pgEl = pages[i].cloneNode(true);
+                const badge = pgEl.querySelector('.pdf-sim-page-badge');
+                if (badge) badge.remove();
+                pgEl.style.boxShadow = 'none';
+                pgEl.style.border = 'none';
+                pgEl.style.borderRadius = '0';
+                pgEl.style.margin = '0';
+                pgEl.style.width = `${dim.widthPx}px`;
+
+                pdfContainer.innerHTML = '';
+                pdfContainer.appendChild(pgEl);
+                await new Promise(r => setTimeout(r, 60));
+
+                const canvas = await html2pdf().from(pgEl).set({
+                    html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', width: dim.widthPx, windowWidth: dim.widthPx }
+                }).toCanvas().get('canvas');
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.94);
+                const imgPropsH = (canvas.height / canvas.width) * usableW;
+                const drawH = Math.min(usableH, imgPropsH);
+
+                if (!pdfInstance) {
+                    const tmpOpt = {
+                        margin: [m, m, m, m],
+                        image: { type: 'jpeg', quality: 0.94 },
+                        jsPDF: { unit: 'mm', format: pageCfg.size || 'a4', orientation: pageCfg.orientation || 'portrait' }
+                    };
+                    const baseWorker = html2pdf().set(tmpOpt).from(pgEl);
+                    await baseWorker.toPdf();
+                    pdfInstance = await baseWorker.get('pdf');
+                    const firstW = pdfInstance.internal.pageSize.getWidth() - m * 2;
+                    const firstH = Math.min(pdfInstance.internal.pageSize.getHeight() - m * 2, (canvas.height / canvas.width) * firstW);
+                    // Replace first page content cleanly via new jsPDF if available
+                    if (pdfInstance && pdfInstance.internal && pdfInstance.internal.pages && pdfInstance.internal.pages.length >= 2) {
+                        pdfInstance.deletePage(1);
+                        pdfInstance.addPage(pageCfg.size || 'a4', pageCfg.orientation || 'portrait');
+                        pdfInstance.addImage(imgData, 'JPEG', m, m, firstW, firstH);
+                    }
+                } else {
+                    pdfInstance.addPage(pageCfg.size || 'a4', pageCfg.orientation || 'portrait');
+                    const curW = pdfInstance.internal.pageSize.getWidth() - m * 2;
+                    const curH = Math.min(pdfInstance.internal.pageSize.getHeight() - m * 2, (canvas.height / canvas.width) * curW);
+                    pdfInstance.addImage(imgData, 'JPEG', m, m, curW, curH);
+                }
+            }
+
+            const pdfBlob = pdfInstance ? pdfInstance.output('blob') : null;
+            return { pdfBlob, fileName, fitMode };
         } finally {
             window.scrollTo(prevScrollX, prevScrollY);
-            if (cloneWrap && cloneWrap.parentNode) cloneWrap.parentNode.removeChild(cloneWrap);
+            if (pdfContainer && pdfContainer.parentNode) pdfContainer.parentNode.removeChild(pdfContainer);
         }
     }
 
@@ -4616,11 +5050,21 @@
             tSel.classList.toggle('active', isType);
             if (!isType) tSel.value = '';
         }
+        const isDateTab = (tab === 'date' || tab === 'week' || tab === 'month' || tab === 'year' || tab === 'dateRange');
         const dSel = document.getElementById('trackDateWiseSelect');
         if (dSel) {
-            const isDate = (tab === 'date' || tab === 'week' || tab === 'month' || tab === 'year' || tab === 'dateRange');
-            dSel.classList.toggle('active', isDate);
-            if (!isDate) dSel.value = '';
+            dSel.classList.toggle('active', isDateTab);
+            if (!isDateTab) dSel.value = '';
+        }
+        const dateRangeRow = document.getElementById('trackDateRangeRow');
+        if (dateRangeRow) {
+            dateRangeRow.classList.toggle('hidden', !isDateTab);
+            if (!isDateTab) {
+                const fDate = document.getElementById('trackFromDate');
+                const tDate = document.getElementById('trackToDate');
+                if (fDate) fDate.value = '';
+                if (tDate) tDate.value = '';
+            }
         }
         renderTrackBookContent();
     }
@@ -4693,36 +5137,6 @@
 
         const insightsEl = document.getElementById('trackInsightsContainer');
         if (insightsEl) {
-            // Period Comparison: This Month vs Last Month (based on all site entries)
-            const allSite = getEnrichedSiteEntries('', '', false).list;
-            const nowD = new Date();
-            const curYM = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}`;
-            const prevD = new Date(nowD.getFullYear(), nowD.getMonth() - 1, 1);
-            const prevYM = `${prevD.getFullYear()}-${String(prevD.getMonth() + 1).padStart(2, '0')}`;
-            let curIn = 0, curOut = 0, prevIn = 0, prevOut = 0;
-            allSite.forEach(e => {
-                if (!e.date) return;
-                if (e.date.startsWith(curYM)) {
-                    if (e.isIn) curIn += e.amt; else curOut += e.amt;
-                } else if (e.date.startsWith(prevYM)) {
-                    if (e.isIn) prevIn += e.amt; else prevOut += e.amt;
-                }
-            });
-            const compareHtml = `
-                <div class="track-compare-card">
-                    <div class="track-compare-col">
-                        <div class="track-compare-title">${isMl ? 'ഈ മാസം' : 'This Month'} (${curYM})</div>
-                        <div class="track-compare-val" style="color:var(--in-color);">+${curIn.toLocaleString('en-IN')}</div>
-                        <div class="track-compare-val" style="color:var(--out-color);">−${curOut.toLocaleString('en-IN')}</div>
-                    </div>
-                    <div class="track-compare-col">
-                        <div class="track-compare-title">${isMl ? 'കഴിഞ്ഞ മാസം' : 'Last Month'} (${prevYM})</div>
-                        <div class="track-compare-val" style="color:var(--in-color);">+${prevIn.toLocaleString('en-IN')}</div>
-                        <div class="track-compare-val" style="color:var(--out-color);">−${prevOut.toLocaleString('en-IN')}</div>
-                    </div>
-                </div>
-            `;
-
             // Top 3 Expenses / Parties Highlight
             const catSpend = {};
             list.forEach(e => {
@@ -4742,7 +5156,7 @@
                     </div>
                 </div>
             ` : '';
-            insightsEl.innerHTML = compareHtml + topHtml;
+            insightsEl.innerHTML = topHtml;
         }
 
         const container = document.getElementById('trackBookContent');
@@ -5325,6 +5739,9 @@
     function deleteCurrentSite() {
         const site = getSite(currentSiteId);
         if (!site || !confirm(t().confirmDelSite(site.name))) return;
+        const delTsSite = Date.now();
+        recordDeleted('sites', currentSiteId, delTsSite);
+        entries.filter(e => e.siteId === currentSiteId).forEach(e => recordDeleted('entries', e.id, delTsSite));
         entries = entries.filter(e => e.siteId !== currentSiteId);
         sites = sites.filter(x => x.id !== currentSiteId);
         saveData();
@@ -6124,6 +6541,7 @@
             const idx = entries.findIndex(x => x.id === editId);
             if (idx > -1) entries[idx] = entryObj;
         } else {
+            clearDeleted('entries', entryObj.id);
             entries.push(entryObj);
         }
 
@@ -6138,6 +6556,7 @@
         const id = document.getElementById('editEntryId').value;
         if (!id || !confirm(t().confirmDelEntry)) return;
         const site = getSite(currentSiteId);
+        recordDeleted('entries', id, Date.now());
         entries = entries.filter(x => x.id !== id);
         if (site) site.lastUpdated = Date.now();
         saveData();
@@ -6392,10 +6811,49 @@
         const m = parseInt(pageCfg.marginMm, 10) || 8;
         const fs = parseInt(pageCfg.fontSize, 10) || 11;
         const accent = pageCfg.accentColor || '#1e293b';
-        const fitRule = pageCfg.fitColumns ? 'width:100% !important; min-width:0 !important; table-layout:fixed !important;' : '';
+        const fitMode = pageCfg.fitMode || 'fitWidth';
+        const fitRule = (pageCfg.fitColumns || fitMode === 'fitWidth' || fitMode === 'fitOnePage' || fitMode === 'fitAuto')
+            ? 'width:100% !important; min-width:0 !important; table-layout:auto !important;'
+            : 'width:auto !important; min-width:0 !important; table-layout:auto !important;';
+
+        let fitModeCss = '';
+        if (fitMode === 'fitWidth') {
+            fitModeCss = `
+                #printArea { width: 100% !important; max-width: 100% !important; zoom: 1 !important; transform: none !important; }
+                #printArea table.rpt-table { width: 100% !important; table-layout: auto !important; }
+                #printArea table.rpt-table td.date-col, #printArea table.rpt-table th.date-col,
+                #printArea table.rpt-table td.num, #printArea table.rpt-table th.num { white-space: nowrap !important; width: 1% !important; overflow: visible !important; }
+                #printArea table.rpt-table td.remark-col, #printArea table.rpt-table th.remark-col { white-space: normal !important; word-break: break-word !important; overflow-wrap: break-word !important; }
+            `;
+        } else if (fitMode === 'fitOnePage') {
+            fitModeCss = `
+                #printArea { width: 100% !important; max-width: 100% !important; page-break-inside: avoid !important; break-inside: avoid !important; }
+                #printArea > div { page-break-inside: avoid !important; break-inside: avoid !important; }
+                #printArea table.rpt-table, #printArea table.rpt-table tr, #printArea .rpt-summary, #printArea .rpt-notes-section, #printArea .pdf-sign-row, #printArea .pdf-footer-bar {
+                    page-break-inside: avoid !important;
+                    break-inside: avoid !important;
+                }
+                #printArea { zoom: 0.92 !important; }
+            `;
+        } else if (fitMode === 'fitAuto') {
+            fitModeCss = `
+                #printArea { width: 100% !important; max-width: 100% !important; zoom: 0.96 !important; }
+                #printArea table.rpt-table { width: 100% !important; table-layout: auto !important; }
+                #printArea table.rpt-table td.date-col, #printArea table.rpt-table th.date-col,
+                #printArea table.rpt-table td.num, #printArea table.rpt-table th.num { white-space: nowrap !important; width: 1% !important; overflow: visible !important; }
+                #printArea table.rpt-table td.remark-col, #printArea table.rpt-table th.remark-col { white-space: normal !important; word-break: break-word !important; overflow-wrap: break-word !important; }
+            `;
+        } else {
+            // none (Normal 100%)
+            fitModeCss = `
+                #printArea { width: auto !important; zoom: 1 !important; transform: none !important; }
+            `;
+        }
+
         styleEl.textContent = `
             @media print {
                 @page { size: ${sz} ${ori}; margin: ${m}mm; }
+                ${fitModeCss}
                 table.rpt-table { font-size: ${fs}px !important; ${fitRule} }
                 table.rpt-table th { background: ${accent} !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                 .rpt-sec-title { color: #0f172a !important; }
@@ -6776,7 +7234,10 @@
         const footerHtml = buildPdfFooterAndSignHtml(pageCfg);
         const tableInline = `style="font-size:${pageCfg.fontSize || 11}px;${pageCfg.fitColumns ? 'min-width:0;width:100%;' : ''}"`;
 
-        const reportHtml = `<div class="${wrapCls}">
+        const fitModeAttr = escapeHtml(pageCfg.fitMode || 'fitWidth');
+        const previewContainerEl = document.getElementById('reportPreviewContent');
+        if (previewContainerEl) previewContainerEl.setAttribute('data-fit-mode', pageCfg.fitMode || 'fitWidth');
+        const reportHtml = `<div class="${wrapCls}" data-fit-mode="${fitModeAttr}">
             ${headerHtml}
             ${sectionsHtml.replace(/<table class="rpt-table">/g, `<table class="rpt-table" ${tableInline}>`).replace(/<th>/g, `<th style="background:${escapeHtml(pageCfg.accentColor || '#1e293b')};color:#fff;">`).replace(/<th class="/g, `<th style="background:${escapeHtml(pageCfg.accentColor || '#1e293b')};color:#fff;" class="`).replace(/class="rpt-sec-title"/g, `class="rpt-sec-title" style="color:#0f172a;"`)}
             ${notesSectionHtml}
@@ -6785,6 +7246,7 @@
 
         document.getElementById('reportPreviewContent').innerHTML = reportHtml;
         document.getElementById('printArea').innerHTML = reportHtml;
+        renderSmartPreviewCards(site);
     }
 
     function printReportPDF() {
@@ -6814,100 +7276,27 @@
             return;
         }
 
-        renderReportPreview();
         const btn = document.getElementById('btnOpenPdfReport');
         const oldText = btn.textContent;
         btn.disabled = true;
         btn.textContent = s.pdfGenerating;
 
-        let cloneWrap = null;
         try {
-            const sourceEl = document.getElementById('reportPreviewContent');
-            const safeSite = (site ? site.name : 'CashBook').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+            const built = await buildReportPdfBlob(site);
+            if (!built || !built.pdfBlob) {
+                printReportPDF();
+                return;
+            }
+            const { pdfBlob, fileName } = built;
+
+            // JPG പേജ് കാർഡുകൾ റെൻഡർ ചെയ്യാൻ അതേ pdfBlob വീണ്ടും ഉപയോഗിക്കാം
+            if (document.getElementById('pdfPagesJpgPanel')) {
+                renderPdfPagesToJpgCards(pdfBlob, site ? site.name : 'CashBook').catch(() => {});
+            }
+
+            const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
             const dNow = new Date();
             const dStr = `${String(dNow.getDate()).padStart(2, '0')}-${String(dNow.getMonth() + 1).padStart(2, '0')}-${dNow.getFullYear()}`;
-            const fileName = `${safeSite}_${dStr}.pdf`;
-
-            const pageCfg = getPdfPageConfig(site);
-            const m = parseInt(pageCfg.marginMm, 10) || 8;
-
-            // Modal / scroll clipping & left-crop ഒഴിവാക്കാൻ A4-അനുയോജ്യമായ offscreen clone
-            const isLand = (pageCfg.orientation === 'landscape');
-            const pxWidth = isLand ? 1060 : 720;
-            // Use an isolated, offscreen static-positioned wrapper with fixed pixel width
-            // so html2canvas never clips left or right on mobile OR desktop browsers.
-            cloneWrap = document.createElement('div');
-            cloneWrap.style.cssText = `position:absolute; left:0; top:0; width:${pxWidth}px; max-width:${pxWidth}px; background:#ffffff; z-index:99999; pointer-events:none; padding:0; margin:0; box-sizing:border-box; overflow:visible;`;
-            const clone = sourceEl.cloneNode(true);
-            clone.removeAttribute('id');
-            clone.style.cssText = `width:${pxWidth}px; max-width:${pxWidth}px; margin:0; padding:10px 12px; background:#ffffff; color:#0f172a; border:none; border-radius:0; overflow:visible; max-height:none; box-sizing:border-box;`;
-            clone.querySelectorAll('.report-preview-wrap').forEach(w => {
-                w.style.overflow = 'visible';
-                w.style.padding = '0';
-                w.style.border = 'none';
-                w.style.width = '100%';
-                w.style.boxSizing = 'border-box';
-            });
-            clone.querySelectorAll('.rpt-table').forEach(tbl => {
-                tbl.style.minWidth = '0';
-                tbl.style.width = '100%';
-                tbl.style.maxWidth = '100%';
-                tbl.style.tableLayout = 'fixed';
-                tbl.style.wordWrap = 'break-word';
-                tbl.style.overflowWrap = 'anywhere';
-                tbl.style.boxSizing = 'border-box';
-            });
-            clone.querySelectorAll('.rpt-table th, .rpt-table td').forEach(cell => {
-                if (cell.classList.contains('date-col')) {
-                    cell.style.whiteSpace = 'nowrap';
-                    cell.style.wordBreak = 'normal';
-                    cell.style.width = '78px';
-                    cell.style.minWidth = '78px';
-                } else {
-                    cell.style.whiteSpace = 'normal';
-                    cell.style.wordBreak = 'break-word';
-                }
-            });
-            clone.querySelectorAll('.rpt-top-meta, .rpt-meta-row').forEach(row => {
-                row.style.flexWrap = 'nowrap';
-                row.style.width = '100%';
-                row.style.boxSizing = 'border-box';
-            });
-            cloneWrap.appendChild(clone);
-            // Temporarily scroll to top so html2canvas captures at exact (0,0) with zero offset
-            const prevScrollX = window.scrollX;
-            const prevScrollY = window.scrollY;
-            window.scrollTo(0, 0);
-            document.body.appendChild(cloneWrap);
-
-            // Wait for fonts/layout to settle
-            await new Promise(r => setTimeout(r, 150));
-
-            const opt = {
-                margin: [m, m, m, m],
-                filename: fileName,
-                image: { type: 'jpeg', quality: 0.94 },
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true,
-                    logging: false,
-                    backgroundColor: '#ffffff',
-                    x: 0,
-                    y: 0,
-                    width: pxWidth,
-                    height: clone.scrollHeight,
-                    scrollX: 0,
-                    scrollY: 0,
-                    windowWidth: pxWidth,
-                    windowHeight: clone.scrollHeight + 40
-                },
-                jsPDF: { unit: 'mm', format: pageCfg.size || 'a4', orientation: pageCfg.orientation || 'portrait' },
-                pagebreak: { mode: ['css', 'legacy'] }
-            };
-
-            const pdfBlob = await html2pdf().set(opt).from(clone).outputPdf('blob');
-            window.scrollTo(prevScrollX, prevScrollY);
-            const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
             if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
                 await navigator.share({
@@ -6927,9 +7316,8 @@
             setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
         } catch (err) {
             if (err && err.name === 'AbortError') return;
-            alert(s.pdfNoNet);
+            printReportPDF();
         } finally {
-            if (cloneWrap && cloneWrap.parentNode) cloneWrap.parentNode.removeChild(cloneWrap);
             btn.disabled = false;
             btn.textContent = oldText;
         }
@@ -6955,17 +7343,26 @@
             const res = await fetch(scriptUrl);
             const json = await res.json();
             if (json.status === 'ok') {
+                if (json.deleted) mergeDeletedMaps(json.deleted);
+                const filterDeleted = (arr, delKind) => {
+                    const dk = deletedMap[delKind] || {};
+                    return arr.filter(item => {
+                        const delTs = Number(dk[String(item.id)] || 0);
+                        const ts = Number(item.updatedAt || item.lastUpdated || 0);
+                        return !(delTs > 0 && delTs >= ts);
+                    });
+                };
                 if (Array.isArray(json.companies) && json.companies.length > 0) {
-                    companies = json.companies;
+                    companies = filterDeleted(json.companies, 'companies');
                 }
                 if (Array.isArray(json.sites) && json.sites.length > 0) {
-                    sites = json.sites;
+                    sites = filterDeleted(json.sites, 'sites');
                     sites.forEach(ensureSiteSchema);
                 }
                 if (Array.isArray(json.entries)) {
-                    entries = json.entries;
+                    entries = filterDeleted(json.entries, 'entries');
                 } else if (Array.isArray(json.data)) {
-                    entries = json.data;
+                    entries = filterDeleted(json.data, 'entries');
                 }
                 if (!companies.find(c => c.id === currentCompanyId)) {
                     currentCompanyId = companies[0].id;
@@ -7001,7 +7398,8 @@
                     action: 'syncAll',
                     companies: companies,
                     sites: sites,
-                    entries: entries
+                    entries: entries,
+                    deleted: deletedMap
                 })
             });
             const json = await res.json();
@@ -7192,6 +7590,9 @@
     function deleteSiteFromBookSettings(siteId) {
         const site = sites.find(s => s.id === siteId);
         if (!site || !confirm(t().confirmDelSite(site.name))) return;
+        const delTsBs = Date.now();
+        recordDeleted('sites', siteId, delTsBs);
+        entries.filter(e => e.siteId === siteId).forEach(e => recordDeleted('entries', e.id, delTsBs));
         entries = entries.filter(e => e.siteId !== siteId);
         sites = sites.filter(s => s.id !== siteId);
         saveData();
@@ -7404,6 +7805,9 @@
         if (selectedSiteIds.size === 0) return;
         if (!confirm(lang === 'ml' ? `തിരഞ്ഞെടുത്ത ${selectedSiteIds.size} ബുക്കുകളും അവയിലെ എൻട്രികളും നീക്കം ചെയ്യണോ?` : `Delete ${selectedSiteIds.size} selected book(s) and their entries?`)) return;
         const ids = Array.from(selectedSiteIds);
+        const delTsSelS = Date.now();
+        ids.forEach(sid => recordDeleted('sites', sid, delTsSelS));
+        entries.filter(e => ids.includes(e.siteId)).forEach(e => recordDeleted('entries', e.id, delTsSelS));
         entries = entries.filter(e => !ids.includes(e.siteId));
         sites = sites.filter(s => !ids.includes(s.id));
         saveData();
@@ -7414,6 +7818,8 @@
         if (selectedEntryIds.size === 0) return;
         if (!confirm(lang === 'ml' ? `തിരഞ്ഞെടുത്ത ${selectedEntryIds.size} എൻട്രികൾ നീക്കം ചെയ്യണോ?` : `Delete ${selectedEntryIds.size} selected entry(s)?`)) return;
         const ids = Array.from(selectedEntryIds);
+        const delTsSelE = Date.now();
+        ids.forEach(eid => recordDeleted('entries', eid, delTsSelE));
         entries = entries.filter(e => !ids.includes(e.id));
         const site = getSite(currentSiteId);
         if (site) site.lastUpdated = Date.now();
@@ -7473,6 +7879,10 @@
         const comp = getCompany(compId);
         if (!confirm(t().confirmDelComp(comp.name))) return;
         const compSiteIds = sites.filter(x => x.companyId === compId).map(x => x.id);
+        const delTsSpec = Date.now();
+        recordDeleted('companies', compId, delTsSpec);
+        compSiteIds.forEach(sid => recordDeleted('sites', sid, delTsSpec));
+        entries.filter(e => compSiteIds.includes(e.siteId)).forEach(e => recordDeleted('entries', e.id, delTsSpec));
         entries = entries.filter(e => !compSiteIds.includes(e.siteId));
         sites = sites.filter(x => x.companyId !== compId);
         companies = companies.filter(c => c.id !== compId);
@@ -7516,6 +7926,7 @@
         localStorage.removeItem(SITES_KEY);
         localStorage.removeItem(ENTRIES_KEY);
         localStorage.removeItem(LAST_COMPANY_KEY);
+        localStorage.removeItem(DELETED_KEY);
         location.reload();
     }
 
@@ -7752,7 +8163,7 @@
                     [comp ? comp.name : 'Company', '', '', '', '', '', '', ''],
                     ['Book / Sheet:', site ? site.name : 'Main Book', 'Page:', '1', '', '', '', ''],
                     headers,
-                    ['2026-12-01', 'Party Namedvance', 'Party Name', 'Advance/Payment', ...(customCols.map(() => '')), 'Cash', 50000, ''],
+                    ['2026-12-01', 'Party Name Advance', 'Party Name', 'Advance/Payment', ...(customCols.map(() => '')), 'Cash', 50000, ''],
                     ['2026-12-02', 'Cement 20 Bags', 'Party Name', 'Material', ...(customCols.map(() => '')), 'Online/UPI', '', 8500],
                     ['Total', '', '', '', ...(customCols.map(() => '')), '', 50000, 8500]
                 ]
@@ -7921,9 +8332,9 @@
 
         return {
             date: normalizeExcelDate(rawDate),
-            note: remark || category || party || 'Imported Entry',
+            note: remark || '',
             party,
-            category: category || (type === 'in' ? 'Advance/Payment' : 'Other'),
+            category: category || '',
             mode,
             type,
             amount,
