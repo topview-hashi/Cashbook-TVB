@@ -7338,36 +7338,62 @@
 
     async function loadFromCloud() {
         if (!scriptUrl) return openModal('settingsModal');
+        if (typeof isPushing !== 'undefined' && typeof hasPendingPush !== 'undefined' && (isPushing || hasPendingPush)) {
+            await autoPushToCloud();
+        }
         document.getElementById('cloudStatusText').textContent = t().cloudLoading;
         try {
             const res = await fetch(scriptUrl);
             const json = await res.json();
             if (json.status === 'ok') {
                 if (json.deleted) mergeDeletedMaps(json.deleted);
-                const filterDeleted = (arr, delKind) => {
-                    const dk = deletedMap[delKind] || {};
-                    return arr.filter(item => {
-                        const delTs = Number(dk[String(item.id)] || 0);
+                const mergeItems = (localArr, remoteArr, delKind) => {
+                    const dk = (deletedMap && deletedMap[delKind]) || {};
+                    const map = new Map();
+
+                    (localArr || []).forEach(item => {
+                        if (!item || item.id === undefined || item.id === null) return;
+                        const id = String(item.id);
+                        const delTs = Number(dk[id] || 0);
                         const ts = Number(item.updatedAt || item.lastUpdated || 0);
-                        return !(delTs > 0 && delTs >= ts);
+                        if (delTs > 0 && delTs > ts) return;
+                        map.set(id, item);
                     });
+
+                    (remoteArr || []).forEach(rem => {
+                        if (!rem || rem.id === undefined || rem.id === null) return;
+                        const id = String(rem.id);
+                        const delTs = Number(dk[id] || 0);
+                        const rTs = Number(rem.updatedAt || rem.lastUpdated || 0);
+                        if (delTs > 0 && delTs > rTs) return;
+                        const loc = map.get(id);
+                        if (!loc) {
+                            map.set(id, rem);
+                        } else {
+                            const lTs = Number(loc.updatedAt || loc.lastUpdated || 0);
+                            if (rTs >= lTs) map.set(id, rem);
+                        }
+                    });
+                    return Array.from(map.values());
                 };
+
                 if (Array.isArray(json.companies) && json.companies.length > 0) {
-                    companies = filterDeleted(json.companies, 'companies');
+                    companies = mergeItems(companies, json.companies, 'companies');
                 }
                 if (Array.isArray(json.sites) && json.sites.length > 0) {
-                    sites = filterDeleted(json.sites, 'sites');
+                    sites = mergeItems(sites, json.sites, 'sites');
                     sites.forEach(ensureSiteSchema);
                 }
-                if (Array.isArray(json.entries)) {
-                    entries = filterDeleted(json.entries, 'entries');
-                } else if (Array.isArray(json.data)) {
-                    entries = filterDeleted(json.data, 'entries');
+                const remoteEntries = Array.isArray(json.entries)
+                    ? json.entries
+                    : (Array.isArray(json.data) ? json.data : null);
+                if (remoteEntries) {
+                    entries = mergeItems(entries, remoteEntries, 'entries');
                 }
-                if (!companies.find(c => c.id === currentCompanyId)) {
+                if (companies.length > 0 && !companies.find(c => c.id === currentCompanyId)) {
                     currentCompanyId = companies[0].id;
                 }
-                saveData();
+                saveData(true);
                 if (currentSiteId && !sites.find(s => s.id === currentSiteId)) {
                     backToHome();
                 } else if (currentSiteId) {
