@@ -574,7 +574,48 @@
         .entry-card.in { border-left-color: var(--in-color); }
         .entry-card.out { border-left-color: var(--out-color); }
         .entry-left { flex: 1; min-width: 0; }
-        .entry-remark { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; word-break: break-word; }
+        .entry-remark { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; word-break: break-word; white-space: pre-wrap; }
+        .select-with-add { display: flex; gap: 6px; align-items: center; }
+        .select-with-add select { flex: 1; min-width: 0; }
+        .btn-inline-add {
+            height: 44px; padding: 0 13px; font-size: 18px; font-weight: 800;
+            background: var(--primary); color: #fff; border: none; border-radius: 8px;
+            cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .form-group textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+            font-size: 15px; outline: none; background: white; resize: vertical; font-family: inherit;
+        }
+        html[data-theme="dark"] .form-group textarea { background: #1e293b; color: var(--text); border-color: var(--border); }
+        .amt-calc-wrap { display: flex; gap: 6px; align-items: center; }
+        .amt-calc-wrap input { flex: 1; min-width: 0; }
+        .calc-toggle-btn {
+            height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #bfdbfe;
+            background: #eff6ff; color: var(--primary); font-size: 18px; cursor: pointer; flex-shrink: 0;
+        }
+        .calc-pad {
+            margin-top: 8px; background: #f8fafc; border: 1px solid var(--border);
+            border-radius: 10px; padding: 8px;
+        }
+        html[data-theme="dark"] .calc-pad { background: #0f172a; }
+        .calc-expr {
+            font-size: 13px; font-weight: 700; color: var(--primary);
+            min-height: 20px; text-align: right; padding: 2px 6px 6px; word-break: break-all;
+        }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .calc-btn {
+            padding: 10px 0; border-radius: 8px; border: 1px solid #cbd5e1;
+            background: #fff; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+        }
+        html[data-theme="dark"] .calc-btn { background: #1e293b; border-color: var(--border); color: var(--text); }
+        .calc-btn.op { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
+        .calc-btn.eq { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .calc-btn.clr { background: var(--out-bg); color: var(--out-color); border-color: #fca5a5; }
+        .time-12h-pill {
+            display: inline-block; margin-top: 4px; font-size: 11.5px; font-weight: 700;
+            color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+            border-radius: 6px; padding: 2px 7px;
+        }
         .entry-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); align-items: center; }
         .badge { padding: 2px 7px; border-radius: 5px; background: #f1f5f9; color: #334155; font-weight: 600; }
         .badge-party { background: #fef3c7; color: #92400e; }
@@ -1953,59 +1994,60 @@
             <input type="hidden" id="entryType">
             <div class="form-group">
                 <label id="lblEntryAmount"></label>
-                <div style="display:flex; gap:6px; align-items:center;">
-                    <input type="number" id="entryAmount" placeholder="0" step="0.01" required style="flex:1;">
-                    <button type="button" class="btn-add-mini" id="btnToggleAmountCalc" onclick="toggleAmountCalcPad()" style="height:42px; padding:0 12px; font-size:17px; flex-shrink:0;">🧮</button>
+                <div class="amt-calc-wrap">
+                    <input type="number" id="entryAmount" placeholder="0" step="0.01" required onfocus="syncCalcFromAmount()" oninput="syncCalcFromAmount()">
+                    <button type="button" class="calc-toggle-btn" id="btnToggleAmtCalc" onclick="toggleAmountCalc()" title="Calculator">🧮</button>
                 </div>
-                <div id="amountCalcPad" class="hidden" style="margin-top:8px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:8px;">
-                    <div id="amountCalcExpr" style="font-size:13px; font-weight:700; color:var(--muted); text-align:right; min-height:20px; padding:2px 6px 6px; word-break:break-all;">0</div>
-                    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:14px;" onclick="calcPress('C')">C</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:14px;" onclick="calcPress('/')">÷</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:14px;" onclick="calcPress('*')">×</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:14px;" onclick="calcPress('BK')">⌫</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('7')">7</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('8')">8</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('9')">9</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('-')">−</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('4')">4</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('5')">5</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('6')">6</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('+')">+</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('1')">1</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('2')">2</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('3')">3</button>
-                        <button type="button" class="btn-add-mini" style="padding:10px 0; font-size:15px;" onclick="calcPress('=')">=</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px; grid-column:span 2;" onclick="calcPress('0')">0</button>
-                        <button type="button" class="btn-sm-outline" style="padding:10px 0; font-size:15px;" onclick="calcPress('.')">.</button>
-                        <button type="button" class="btn-add-mini" id="btnCalcDone" style="padding:10px 0; font-size:13px; background:var(--in-color);" onclick="calcApplyAndClose()">OK</button>
+                <div class="calc-pad hidden" id="amountCalcPad">
+                    <div class="calc-expr" id="amountCalcExpr"></div>
+                    <div class="calc-grid">
+                        <button type="button" class="calc-btn clr" onclick="calcAction('C')">C</button>
+                        <button type="button" class="calc-btn op" onclick="calcAction('(')">(</button>
+                        <button type="button" class="calc-btn op" onclick="calcAction(')')">)</button>
+                        <button type="button" class="calc-btn op" onclick="calcAction('/')">÷</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('7')">7</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('8')">8</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('9')">9</button>
+                        <button type="button" class="calc-btn op" onclick="calcAction('*')">×</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('4')">4</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('5')">5</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('6')">6</button>
+                        <button type="button" class="calc-btn op" onclick="calcAction('-')">−</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('1')">1</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('2')">2</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('3')">3</button>
+                        <button type="button" class="calc-btn op" onclick="calcAction('+')">+</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('0')">0</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('.')">.</button>
+                        <button type="button" class="calc-btn" onclick="calcAction('BS')">⌫</button>
+                        <button type="button" class="calc-btn eq" onclick="calcAction('=')">=</button>
                     </div>
                 </div>
             </div>
             <div class="form-group">
                 <label id="lblEntryRemark"></label>
-                <input type="text" id="entryRemark">
+                <textarea id="entryRemark" rows="2"></textarea>
             </div>
             <div class="form-group">
                 <label id="lblEntryParty"></label>
-                <div style="display:flex; gap:6px; align-items:center;">
-                    <select id="entryPartySelect" style="flex:1;"></select>
-                    <button type="button" class="btn-add-mini" id="btnAddPartyInline" onclick="promptAddStandardOption('parties', 'entryPartySelect', 'lblParty')" style="height:42px; padding:0 13px; font-size:18px; font-weight:800; flex-shrink:0;">+</button>
+                <div class="select-with-add">
+                    <select id="entryPartySelect"></select>
+                    <button type="button" class="btn-inline-add" id="btnAddPartyInline" onclick="promptAddSiteOption('parties', 'entryPartySelect')">+</button>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group">
                     <label id="lblEntryCategory"></label>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <select id="entryCategory" style="flex:1; min-width:0;"></select>
-                        <button type="button" class="btn-add-mini" id="btnAddCatInline" onclick="promptAddStandardOption('categories', 'entryCategory', 'lblCategory')" style="height:42px; padding:0 12px; font-size:18px; font-weight:800; flex-shrink:0;">+</button>
+                    <div class="select-with-add">
+                        <select id="entryCategory"></select>
+                        <button type="button" class="btn-inline-add" id="btnAddCategoryInline" onclick="promptAddSiteOption('categories', 'entryCategory')">+</button>
                     </div>
                 </div>
                 <div class="form-group">
                     <label id="lblEntryMode"></label>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <select id="entryMode" style="flex:1; min-width:0;"></select>
-                        <button type="button" class="btn-add-mini" id="btnAddModeInline" onclick="promptAddStandardOption('modes', 'entryMode', 'lblMode')" style="height:42px; padding:0 12px; font-size:18px; font-weight:800; flex-shrink:0;">+</button>
+                    <div class="select-with-add">
+                        <select id="entryMode"></select>
+                        <button type="button" class="btn-inline-add" id="btnAddModeInline" onclick="promptAddSiteOption('modes', 'entryMode')">+</button>
                     </div>
                 </div>
             </div>
@@ -2019,7 +2061,8 @@
                 </div>
                 <div class="form-group">
                     <label id="lblEntryTime"></label>
-                    <input type="time" id="entryTime">
+                    <input type="time" id="entryTime" oninput="updateEntryTime12hPreview()" onchange="updateEntryTime12hPreview()">
+                    <span id="entryTime12hPreview" class="time-12h-pill"></span>
                 </div>
             </div>
             <div class="form-group">
@@ -2430,10 +2473,12 @@
             <button class="close-btn" onclick="closeModal('siteNotesModal')">&times;</button>
         </div>
         <p class="hint-text" id="hintSiteNotes"></p>
-        <form onsubmit="addSiteNote(event)" class="add-inline-row" style="margin-bottom:12px; align-items:center;">
-            <input type="text" id="newSiteNoteInput" required style="flex:1; min-width:0;">
-            <input type="date" id="newSiteNoteDate" style="width:128px; flex-shrink:0; padding:8px 6px; font-size:12px;">
-            <button type="submit" class="btn-add-mini" id="btnAddSiteNote"></button>
+        <form onsubmit="addSiteNote(event)" style="margin-bottom:12px;">
+            <textarea id="newSiteNoteInput" rows="2" required style="width:100%; padding:9px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; outline:none; resize:vertical; font-family:inherit; margin-bottom:6px;"></textarea>
+            <div style="display:flex; gap:6px; align-items:center; justify-content:space-between;">
+                <input type="date" id="newSiteNoteDate" style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; font-size:12.5px; background:white; max-width:155px;">
+                <button type="submit" class="btn-add-mini" id="btnAddSiteNote" style="height:36px; padding:0 16px;"></button>
+            </div>
         </form>
         <div id="siteNotesListContainer"></div>
         <div class="btn-row">
@@ -2518,8 +2563,7 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <input type="time" id="dailyReminderTime" value="20:00" onchange="saveReminderSettings()" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
-                    <span id="dailyReminderTime12h" class="badge" style="padding:7px 9px; font-size:12px; white-space:nowrap;">08:00 PM</span>
-                    <button type="button" class="btn-sm-outline" id="btnSetRemSave" onclick="saveReminderSettings(true)">Save</button>
+                    <button type="button" class="btn-sm-outline" id="btnSetRemSave" onclick="saveReminderSettings(true)">സേവ്</button>
                 </div>
                 <p class="hint-text" id="reminderStatusText" style="margin:6px 0 0;"></p>
             </div>
@@ -3067,11 +3111,17 @@
             alertNeedUrl: 'ആദ്യം URL നൽകുക.',
             alertRestoreOk: 'ബാക്കപ്പ് വിജയകരമായി റീസ്റ്റോർ ചെയ്തു!',
             alertRestoreErr: 'ബാക്കപ്പ് ഫയൽ ശരിയല്ല.',
-            addOptionPrompt: (lbl) => `പുതിയ ${lbl} ചേർക്കുക:`,
-            addOptionTooltip: 'പുതിയ ഓപ്ഷൻ ചേർക്കുക',
-            noteDateTitle: 'നോട്ട് തീയതി',
+            addOptionTitle: 'പുതിയ ഓപ്ഷൻ ചേർക്കുക',
+            promptAddParty: 'ചേർക്കേണ്ട പുതിയ പാർട്ടിയുടെ പേര് നൽകുക:',
+            promptAddCategory: 'ചേർക്കേണ്ട പുതിയ കാറ്റഗറി നൽകുക:',
+            promptAddMode: 'ചേർക്കേണ്ട പുതിയ പേയ്മെന്റ് മോഡ് നൽകുക:',
             calcToggleTitle: 'കാൽക്കുലേറ്റർ',
-            calcDone: 'ശരി'
+            calcDone: 'ചേർക്കുക (=)',
+            noteDateTitle: 'നോട്ട് തീയതി',
+            reminderOnLabel: (tm) => `റിമൈൻഡർ ഓണാണ് (ദിവസവും ${tm})`,
+            reminderOffLabel: 'റിമൈൻഡർ ഓഫാണ്.',
+            reminderSavedOn: (tm) => `ഡെയ്‌ലി റിമൈൻഡർ ${tm}-ന് സെറ്റ് ചെയ്തു.`,
+            reminderSavedOff: 'ഡെയ്‌ലി റിമൈൻഡർ ഓഫ് ചെയ്തു.'
         },
         en: {
             toggleLabel: 'ML',
@@ -3272,11 +3322,17 @@
             alertNeedUrl: 'Please enter the URL first.',
             alertRestoreOk: 'Backup restored successfully!',
             alertRestoreErr: 'Invalid backup file.',
-            addOptionPrompt: (lbl) => `Add new ${lbl}:`,
-            addOptionTooltip: 'Add new option',
-            noteDateTitle: 'Note Date',
+            addOptionTitle: 'Add new option',
+            promptAddParty: 'Enter new party name to add:',
+            promptAddCategory: 'Enter new category name to add:',
+            promptAddMode: 'Enter new payment mode to add:',
             calcToggleTitle: 'Calculator',
-            calcDone: 'OK'
+            calcDone: 'Apply (=)',
+            noteDateTitle: 'Note Date',
+            reminderOnLabel: (tm) => `Reminder is ON (Daily at ${tm})`,
+            reminderOffLabel: 'Reminder is OFF.',
+            reminderSavedOn: (tm) => `Daily reminder set for ${tm}.`,
+            reminderSavedOff: 'Daily reminder turned OFF.'
         }
     };
 
@@ -3609,6 +3665,12 @@
         setTxt('lblEditDocBody', 'ഉള്ളടക്കം / കുറിപ്പ്', 'Content / Note');
         setTxt('btnShareEditedJpg', '🖼 JPG ഷെയർ', '🖼 Share JPG');
         setTxt('btnPrintEditedPdf', '📄 PDF / പ്രിന്റ്', '📄 PDF / Print');
+        ['btnAddPartyInline', 'btnAddCategoryInline', 'btnAddModeInline'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.title = t().addOptionTitle;
+        });
+        const _ct = document.getElementById('btnToggleAmtCalc');
+        if (_ct) _ct.title = t().calcToggleTitle;
 
         const pdfSelMap = {
             pdfPageSize: [
@@ -4083,10 +4145,10 @@
     }
 
     function openSiteNotesModal() {
-        const dtInp = document.getElementById('newSiteNoteDate');
-        if (dtInp) {
-            dtInp.value = toYMD(new Date());
-            dtInp.title = t().noteDateTitle;
+        const dEl = document.getElementById('newSiteNoteDate');
+        if (dEl) {
+            dEl.valueAsDate = new Date();
+            dEl.title = t().noteDateTitle;
         }
         renderSiteNotesList();
         openModal('siteNotesModal');
@@ -4126,13 +4188,15 @@
         const site = getSite(currentSiteId);
         if (!site) return;
         if (!Array.isArray(site.notes)) site.notes = [];
-        const dtInp = document.getElementById('newSiteNoteDate');
-        const noteDate = (dtInp && dtInp.value) ? dtInp.value : toYMD(new Date());
+        const ndEl = document.getElementById('newSiteNoteDate');
+        const pickedDate = (ndEl && ndEl.value) ? ndEl.value : '';
+        const dateDisp = pickedDate ? formatDisplayDate(pickedDate) : new Date().toLocaleDateString('en-IN');
+        const timeDisp = new Date().toLocaleTimeString('en-IN', { hour12: true, hour: '2-digit', minute: '2-digit' });
         site.notes.unshift({
             id: 'n_' + Date.now(),
-            date: noteDate,
             text,
-            createdAt: formatDisplayDate(noteDate) + ' • ' + formatDisplayTime(getCurrentTimeHM())
+            noteDate: pickedDate,
+            createdAt: `${dateDisp} ${timeDisp}`
         });
         site.lastUpdated = Date.now();
         saveData();
@@ -6243,6 +6307,12 @@
         populateEntryDropdowns('', '', site.modes[0] || '', {});
         document.getElementById('entryDate').valueAsDate = new Date();
         document.getElementById('entryTime').value = getCurrentTimeHM();
+        updateEntryTime12hPreview();
+        calcExpression = '';
+        const _cp = document.getElementById('amountCalcPad');
+        if (_cp) _cp.classList.add('hidden');
+        const _ce = document.getElementById('amountCalcExpr');
+        if (_ce) _ce.textContent = '0';
         pendingAttachment = null;
         document.getElementById('entryAttachment').value = '';
         renderAttachmentPreview();
@@ -7117,33 +7187,34 @@
         else if (document.getElementById('reportModal').classList.contains('active')) renderReportPreview();
     }
 
+    function columnHasData(colVal, list) {
+        if (!Array.isArray(list) || list.length === 0) return true;
+        if (colVal === 'date') return list.some(e => e.date && String(e.date).trim() !== '');
+        if (colVal === 'remark') return list.some(e => (e.note || '').trim() !== '');
+        if (colVal === 'party') return list.some(e => (e.party || '').trim() !== '');
+        if (colVal === 'category') return list.some(e => (e.category || '').trim() !== '');
+        if (colVal === 'mode') return list.some(e => (e.mode || '').trim() !== '');
+        if (colVal === 'income') return list.some(e => e.isIn && e.amt > 0);
+        if (colVal === 'expense') return list.some(e => !e.isIn && e.amt > 0);
+        if (colVal === 'balance') return true;
+        if (colVal && colVal.startsWith('custom:')) {
+            const k = colVal.slice(7);
+            return list.some(e => e.custom && String(e.custom[k] || '').trim() !== '');
+        }
+        return true;
+    }
+
     function buildReportCheckboxes() {
         const site = getSite(currentSiteId);
         const ps = site.pdfSettings;
         const allCols = getAllSiteColumnsOrdered(site);
-        const fromDate = document.getElementById('reportFromDate') ? document.getElementById('reportFromDate').value : '';
-        const toDate = document.getElementById('reportToDate') ? document.getElementById('reportToDate').value : '';
-        const chkOb = document.getElementById('chkShowOpeningBal');
-        const showOpeningBal = chkOb ? chkOb.checked : ((ps && typeof ps.showOpeningBalance !== 'undefined') ? ps.showOpeningBalance : true);
-        const { list } = getEnrichedSiteEntries(fromDate, toDate, showOpeningBal);
-
-        const colHasData = (colKey) => {
-            if (!Array.isArray(list) || list.length === 0) return false;
-            if (colKey === 'party') return list.some(e => String(e.party || '').trim() !== '');
-            if (colKey === 'category') return list.some(e => String(e.category || '').trim() !== '');
-            if (colKey === 'mode') return list.some(e => String(e.mode || '').trim() !== '');
-            if (colKey === 'remark') return list.some(e => String(e.note || '').trim() !== '');
-            if (colKey.startsWith('custom:')) {
-                const name = colKey.slice(7);
-                return list.some(e => e.custom && String(e.custom[name] || '').trim() !== '');
-            }
-            return true;
-        };
-
+        const fDate = document.getElementById('reportFromDate') ? document.getElementById('reportFromDate').value : '';
+        const tDate = document.getElementById('reportToDate') ? document.getElementById('reportToDate').value : '';
+        const { list } = getEnrichedSiteEntries(fDate, tDate, false);
         document.getElementById('colCheckboxes').innerHTML = allCols.map(c => {
-            const hasData = colHasData(c.val);
-            const savedChecked = ps.columns.includes(c.val) || (c.val.startsWith('custom:') && !ps._customSaved);
-            const isChecked = savedChecked && hasData;
+            const baseChecked = ps.columns.includes(c.val) || (c.val.startsWith('custom:') && !ps._customSaved);
+            const hasData = columnHasData(c.val, list);
+            const isChecked = baseChecked && hasData;
             return `
             <label class="col-check">
                 <input type="checkbox" value="${escapeHtml(c.val)}" ${isChecked ? 'checked' : ''} onchange="renderReportPreview()">
@@ -8046,11 +8117,9 @@
         const st = document.getElementById('reminderStatusText');
         if (tog) tog.checked = !!saved.enabled;
         if (tm) tm.value = saved.time || '20:00';
-        const t12 = formatDisplayTime(saved.time || '20:00');
-        const badge12 = document.getElementById('dailyReminderTime12h');
-        if (badge12) badge12.textContent = t12;
         if (st) {
-            st.textContent = (lang === 'ml') ? (saved.enabled ? `റിമൈൻഡർ ഓണാണ് (ദിവസവും ${t12})` : 'റിമൈൻഡർ ഓഫാണ്.') : (saved.enabled ? `Reminder is ON (Daily at ${t12})` : 'Reminder is OFF.');
+            const tm12 = formatDisplayTime(saved.time || '20:00');
+            st.textContent = saved.enabled ? t().reminderOnLabel(tm12) : t().reminderOffLabel;
         }
     }
 
@@ -8061,16 +8130,14 @@
         const time = tm ? (tm.value || '20:00') : '20:00';
         localStorage.setItem(REMINDER_KEY, JSON.stringify({ enabled, time }));
         const st = document.getElementById('reminderStatusText');
-        const t12 = formatDisplayTime(time);
-        const badge12 = document.getElementById('dailyReminderTime12h');
-        if (badge12) badge12.textContent = t12;
+        const tm12 = formatDisplayTime(time);
         if (st) {
-            st.textContent = (lang === 'ml') ? (enabled ? `റിമൈൻഡർ ഓണാണ് (ദിവസവും ${t12})` : 'റിമൈൻഡർ ഓഫാണ്.') : (enabled ? `Reminder is ON (Daily at ${t12})` : 'Reminder is OFF.');
+            st.textContent = enabled ? t().reminderOnLabel(tm12) : t().reminderOffLabel;
         }
         if (enabled && 'Notification' in window && Notification.permission === 'default') {
             Notification.requestPermission();
         }
-        if (showAlert) alert((lang === 'ml') ? (enabled ? `ഡെയ്‌ലി റിമൈൻഡർ ${t12}-ന് സെറ്റ് ചെയ്തു.` : 'ഡെയ്‌ലി റിമൈൻഡർ ഓഫ് ചെയ്തു.') : (enabled ? `Daily reminder set for ${t12}.` : 'Daily reminder turned OFF.'));
+        if (showAlert) alert(enabled ? t().reminderSavedOn(tm12) : t().reminderSavedOff);
     }
 
     function resetAllLocalData() {
@@ -8705,21 +8772,26 @@
         } catch (_) {}
     })();
 
-    /* ==================== INLINE DROPDOWN ADD & AMOUNT CALCULATOR ==================== */
-    function promptAddStandardOption(listKey, selectId, labelKey) {
+
+    /* ==================== INLINE DROPDOWN ADD, 12H TIME & AMOUNT CALCULATOR ==================== */
+    function promptAddSiteOption(key, selectId) {
         const site = getSite(currentSiteId);
         if (!site) return;
-        ensureSiteSchema(site);
         const s = t();
-        const lbl = s[labelKey] || listKey;
-        const raw = prompt(s.addOptionPrompt(lbl));
+        const promptMap = {
+            parties: s.promptAddParty,
+            categories: s.promptAddCategory,
+            modes: s.promptAddMode
+        };
+        const raw = prompt(promptMap[key] || s.addOptionTitle);
         if (!raw || !raw.trim()) return;
         const clean = raw.trim();
-        if (!Array.isArray(site[listKey])) site[listKey] = [];
-        if (!site[listKey].includes(clean)) {
-            site[listKey].push(clean);
+        if (!Array.isArray(site[key])) site[key] = [];
+        if (!site[key].includes(clean)) {
+            site[key].push(clean);
             site.lastUpdated = Date.now();
             saveData();
+            populateFilterModes();
         }
         const sel = document.getElementById(selectId);
         if (sel) {
@@ -8735,69 +8807,71 @@
             }
             sel.value = clean;
         }
-        populateFilterModes();
     }
 
-    let calcExprStr = '';
+    function updateEntryTime12hPreview() {
+        const inp = document.getElementById('entryTime');
+        const pill = document.getElementById('entryTime12hPreview');
+        if (!inp || !pill) return;
+        pill.textContent = inp.value ? formatDisplayTime(inp.value) : '';
+    }
 
-    function toggleAmountCalcPad() {
+    let calcExpression = '';
+    function toggleAmountCalc() {
         const pad = document.getElementById('amountCalcPad');
-        const exprEl = document.getElementById('amountCalcExpr');
-        const doneBtn = document.getElementById('btnCalcDone');
-        const togBtn = document.getElementById('btnToggleAmountCalc');
         if (!pad) return;
-        if (doneBtn) doneBtn.textContent = t().calcDone;
-        if (togBtn) togBtn.title = t().calcToggleTitle;
         const willOpen = pad.classList.contains('hidden');
         pad.classList.toggle('hidden', !willOpen);
-        if (willOpen) {
-            const cur = document.getElementById('entryAmount').value;
-            calcExprStr = cur ? String(cur) : '';
-            if (exprEl) exprEl.textContent = calcExprStr || '0';
+        if (willOpen) syncCalcFromAmount();
+    }
+
+    function syncCalcFromAmount() {
+        const inp = document.getElementById('entryAmount');
+        const exprEl = document.getElementById('amountCalcExpr');
+        if (inp && !calcExpression) {
+            calcExpression = inp.value ? String(inp.value) : '';
         }
+        if (exprEl) exprEl.textContent = calcExpression || '0';
     }
 
     function safeEvalCalc(expr) {
-        const cleaned = String(expr || '').replace(/[^0-9+\-*/.]/g, '');
-        if (!cleaned) return null;
+        if (!expr) return '';
+        const sanitized = expr.replace(/[^0-9+\-*/().]/g, '');
+        if (!sanitized) return '';
         try {
-            const res = Function('"use strict"; return (' + cleaned + ')')();
-            if (typeof res === 'number' && isFinite(res)) {
-                return Math.round(res * 100) / 100;
+            const val = Function('"use strict"; return (' + sanitized + ')')();
+            if (typeof val === 'number' && isFinite(val)) {
+                return Math.round(val * 100) / 100;
             }
         } catch (_) {}
         return null;
     }
 
-    function calcPress(key) {
+    function calcAction(key) {
+        const inp = document.getElementById('entryAmount');
         const exprEl = document.getElementById('amountCalcExpr');
-        const amtEl = document.getElementById('entryAmount');
         if (key === 'C') {
-            calcExprStr = '';
-        } else if (key === 'BK') {
-            calcExprStr = calcExprStr.slice(0, -1);
-        } else if (key === '=') {
-            const val = safeEvalCalc(calcExprStr);
-            if (val !== null) {
-                calcExprStr = String(val);
-                if (amtEl) amtEl.value = val;
-            }
-        } else {
-            calcExprStr += key;
-            const liveVal = safeEvalCalc(calcExprStr);
-            if (liveVal !== null && amtEl && !/[+\-*/.]$/.test(calcExprStr)) {
-                amtEl.value = liveVal;
-            }
+            calcExpression = '';
+            if (inp) inp.value = '';
+            if (exprEl) exprEl.textContent = '0';
+            return;
         }
-        if (exprEl) exprEl.textContent = calcExprStr || '0';
-    }
-
-    function calcApplyAndClose() {
-        const val = safeEvalCalc(calcExprStr);
-        const amtEl = document.getElementById('entryAmount');
-        if (val !== null && amtEl) amtEl.value = val;
-        const pad = document.getElementById('amountCalcPad');
-        if (pad) pad.classList.add('hidden');
+        if (key === 'BS') {
+            calcExpression = calcExpression.slice(0, -1);
+            if (exprEl) exprEl.textContent = calcExpression || '0';
+            return;
+        }
+        if (key === '=') {
+            const res = safeEvalCalc(calcExpression);
+            if (res !== null && res !== '') {
+                calcExpression = String(res);
+                if (inp) inp.value = String(res);
+                if (exprEl) exprEl.textContent = String(res);
+            }
+            return;
+        }
+        calcExpression += key;
+        if (exprEl) exprEl.textContent = calcExpression;
     }
 
     init();
