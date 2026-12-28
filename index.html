@@ -1402,6 +1402,8 @@
             min-width: 140px;
             text-align: center;
         }
+        .pdf-center-fit { margin-left: auto !important; margin-right: auto !important; }
+        .pdf-center-fit .pdf-sim-page { margin-left: auto !important; margin-right: auto !important; }
         #dynamicPrintStyle {}
 
 
@@ -1985,8 +1987,11 @@
                 </div>
             </div>
             <div class="form-group">
-                <label id="lblEntryAttachment"></label>
-                <div class="attach-box">
+                <button type="button" id="entryAttachmentToggle" class="btn-sm-outline" onclick="toggleAttachmentBox()" style="width:100%; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; font-size:13.5px;">
+                    <span id="lblEntryAttachment">📎 അറ്റാച്ച്ഡ് ഫയൽ</span>
+                    <span id="entryAttachmentArrow">▾</span>
+                </button>
+                <div class="attach-box hidden" id="attachBox" style="margin-top:8px;">
                     <input type="file" id="entryAttachment" accept="image/*,.pdf,application/pdf" onchange="handleAttachmentChange(event)" style="border:none; padding:4px 0; background:transparent; font-size:13px;">
                     <div style="display:flex; gap:6px; align-items:center;">
                         <input type="url" id="entryAttachmentUrl" placeholder="അല്ലെങ്കിൽ Google Drive / ഫയൽ ലിങ്ക് ഇവിടെ നൽകുക" style="flex:1; padding:8px 10px; font-size:12.5px; border:1px solid #cbd5e1; border-radius:6px;">
@@ -2275,12 +2280,18 @@
                 <div class="form-row">
                     <div class="form-group" style="grid-column: 1 / -1; margin-bottom:0;">
                         <label id="lblPdfFitMode">പേജ് ഫിറ്റ് (Page Fit Option)</label>
-                        <select id="pdfFitMode">
-                            <option value="none">Normal (സാധാരണ - 100%)</option>
-                            <option value="fitWidth" selected>Fit to Width (പേജ് വീതിയിൽ ഫിറ്റ്)</option>
-                            <option value="fitOnePage">Fit on One Page (ഒറ്റ പേജിൽ ഫിറ്റ്)</option>
-                            <option value="fitAuto">Auto Scale (ഓട്ടോ ഫിറ്റ്)</option>
-                        </select>
+                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <select id="pdfFitMode" style="flex:1; min-width:180px;">
+                                <option value="none">Normal (സാധാരണ - 100%)</option>
+                                <option value="fitWidth" selected>Fit to Width (പേജ് വീതിയിൽ ഫിറ്റ്)</option>
+                                <option value="fitOnePage">Fit on One Page (ഒറ്റ പേജിൽ ഫിറ്റ്)</option>
+                                <option value="fitAuto">Auto Scale (ഓട്ടോ ഫിറ്റ്)</option>
+                            </select>
+                            <label class="col-check" style="margin:0; white-space:nowrap;">
+                                <input type="checkbox" id="pdfCenterFit">
+                                <span id="lblPdfCenterFit">സെന്റർ (Center)</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -3752,7 +3763,7 @@
                 })
             });
             const json = await res.json();
-            const msg = json.status === 'ok' ? `${t().cloudAutoSynced} (${new Date().toLocaleTimeString()})` : t().cloudSyncErr;
+            const msg = json.status === 'ok' ? `${t().cloudAutoSynced} (${new Date().toLocaleTimeString('en-IN', { hour12: true, hour: '2-digit', minute: '2-digit' })})` : t().cloudSyncErr;
             if (st) st.textContent = msg;
             updateSyncIndicator(json.status === 'ok' ? 'synced' : 'offline', msg);
         } catch (err) {
@@ -3833,7 +3844,7 @@
                     }
                 }
                 const st = document.getElementById('cloudStatusText');
-                const msg = `${t().cloudAutoSynced} (${new Date().toLocaleTimeString()})`;
+                const msg = `${t().cloudAutoSynced} (${new Date().toLocaleTimeString('en-IN', { hour12: true, hour: '2-digit', minute: '2-digit' })})`;
                 if (st) st.textContent = msg;
                 updateSyncIndicator('synced', msg);
             }
@@ -4044,8 +4055,12 @@
                 <div style="flex:1; min-width:0;">
                     <div class="note-item-text">📌 ${escapeHtml(n.text)}</div>
                     ${n.createdAt ? `<div class="note-item-meta">${escapeHtml(n.createdAt)}</div>` : ''}
+                    ${n.updatedAt ? `<div class="note-item-meta" style="color:var(--primary);">Edited: ${escapeHtml(n.updatedAt)}</div>` : ''}
                 </div>
-                <button type="button" class="btn-del" style="padding:6px 10px; font-size:12px;" onclick="deleteSiteNote(${idx})">&times;</button>
+                <div style="display:flex; gap:5px; flex-shrink:0;">
+                    <button type="button" class="btn-sm-outline" style="padding:6px 9px; font-size:12px;" title="${lang === 'ml' ? 'നോട്ട് എഡിറ്റ് ചെയ്യുക' : 'Edit note'}" onclick="editSiteNote(${idx})">✎</button>
+                    <button type="button" class="btn-del" style="padding:6px 10px; font-size:12px;" onclick="deleteSiteNote(${idx})">&times;</button>
+                </div>
             </div>
         `).join('') + `</div>`;
     }
@@ -4061,11 +4076,27 @@
         site.notes.unshift({
             id: 'n_' + Date.now(),
             text,
-            createdAt: new Date().toLocaleString('en-IN')
+            createdAt: new Date().toLocaleString('en-IN', { hour12: true, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
         });
         site.lastUpdated = Date.now();
         saveData();
         input.value = '';
+        renderSiteNotesList();
+    }
+
+    function editSiteNote(idx) {
+        const site = getSite(currentSiteId);
+        if (!site || !Array.isArray(site.notes) || !site.notes[idx]) return;
+        const note = site.notes[idx];
+        const msg = lang === 'ml' ? 'നോട്ട് തിരുത്തുക:' : 'Edit note:';
+        const updated = prompt(msg, note.text || '');
+        if (updated === null) return;
+        const clean = updated.trim();
+        if (!clean) return;
+        note.text = clean;
+        note.updatedAt = new Date().toLocaleString('en-IN', { hour12: true, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        site.lastUpdated = Date.now();
+        saveData();
         renderSiteNotesList();
     }
 
@@ -4337,7 +4368,7 @@
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#64748b';
                 ctx.font = `600 11px ${fontFamily}`;
-                ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN')}`, W / 2, y + 24);
+                ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN', { hour12: true, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`, W / 2, y + 24);
             }
 
             canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.92);
@@ -5313,7 +5344,7 @@
         } else if (list.length > 0) {
             durStr = s.rptDurationRange(formatDisplayDate(list[0].date), formatDisplayDate(list[list.length - 1].date));
         }
-        const genStr = new Date().toLocaleString('en-IN');
+        const genStr = new Date().toLocaleString('en-IN', { hour12: true, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
         let tableHtml = '';
         if (currentTrackTab === 'log' || currentTrackTab === 'in' || currentTrackTab === 'out') {
@@ -5393,7 +5424,7 @@
         const s = t();
         const m = window._trackGroupMap[groupKey];
         const bal = m.inAmt - m.outAmt;
-        const genStr = new Date().toLocaleString('en-IN');
+        const genStr = new Date().toLocaleString('en-IN', { hour12: true, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
         let run = 0;
         const rowsHtml = m.items.map(e => {
@@ -6071,6 +6102,15 @@
         renderAttachmentPreview();
     }
 
+    function toggleAttachmentBox(forceOpen) {
+        const box = document.getElementById('attachBox');
+        const arrow = document.getElementById('entryAttachmentArrow');
+        if (!box) return;
+        const willOpen = (typeof forceOpen === 'boolean') ? forceOpen : box.classList.contains('hidden');
+        box.classList.toggle('hidden', !willOpen);
+        if (arrow) arrow.textContent = willOpen ? '▴' : '▾';
+    }
+
     function renderAttachmentPreview() {
         const s = t();
         const container = document.getElementById('attachmentPreviewContainer');
@@ -6150,6 +6190,7 @@
         pendingAttachment = null;
         document.getElementById('entryAttachment').value = '';
         renderAttachmentPreview();
+        toggleAttachmentBox(false);
         document.getElementById('deleteEntryBtn').style.display = 'none';
         openModal('entryModal');
         setTimeout(() => document.getElementById('entryAmount').focus(), 100);
@@ -6505,6 +6546,7 @@
         pendingAttachment = e.attachment || null;
         document.getElementById('entryAttachment').value = '';
         renderAttachmentPreview();
+        toggleAttachmentBox(!!(pendingAttachment && (pendingAttachment.dataUrl || pendingAttachment.viewUrl)));
         document.getElementById('deleteEntryBtn').style.display = 'inline-block';
         openModal('entryModal');
     }
@@ -6978,6 +7020,7 @@
         setChk('pdfShowZebra', p.showZebra !== false);
         setChk('pdfFitColumns', p.fitColumns !== false);
         setVal('pdfFitMode', p.fitMode || 'fitWidth');
+        setChk('pdfCenterFit', !!p.centerFit);
         setVal('pdfFooterText', p.footerText || '');
         setChk('pdfShowSignature', !!p.showSignature);
 
@@ -7007,6 +7050,7 @@
             showZebra: getChk('pdfShowZebra'),
             fitColumns: getChk('pdfFitColumns'),
             fitMode: getVal('pdfFitMode', 'fitWidth'),
+            centerFit: getChk('pdfCenterFit'),
             footerText: getVal('pdfFooterText', '').trim(),
             showSignature: getChk('pdfShowSignature')
         };
@@ -8540,6 +8584,43 @@
             ? `${selectedSheets.length} ഷീറ്റുകളിൽ നിന്നായി ${addedCount} എൻട്രികൾ "${site.name}" ബുക്കിലേക്ക് ചേർത്തു!`
             : `Imported ${addedCount} entries from ${selectedSheets.length} sheet(s) into "${site.name}"!`);
     }
+
+
+    /* ==================== MOBILE BACK BUTTON HANDLER ==================== */
+    (function setupMobileBackButton() {
+        try {
+            if (!window.history || !window.history.pushState) return;
+            window.history.pushState({ cbRoot: true }, '');
+            window.addEventListener('popstate', () => {
+                // 1. Clear active multi-selection first
+                if (typeof selectedEntryIds !== 'undefined' && selectedEntryIds && selectedEntryIds.size > 0) {
+                    clearEntrySelection();
+                    window.history.pushState({ cbState: 'sel-entry-cleared' }, '');
+                    return;
+                }
+                if (typeof selectedSiteIds !== 'undefined' && selectedSiteIds && selectedSiteIds.size > 0) {
+                    clearSiteSelection();
+                    window.history.pushState({ cbState: 'sel-site-cleared' }, '');
+                    return;
+                }
+                // 2. Close topmost open modal if any
+                const openModals = Array.from(document.querySelectorAll('.modal-overlay.active'));
+                if (openModals.length > 0) {
+                    const topModal = openModals[openModals.length - 1];
+                    topModal.classList.remove('active');
+                    window.history.pushState({ cbState: 'modal-closed' }, '');
+                    return;
+                }
+                // 3. Return from open book (siteView) to home view
+                const siteView = document.getElementById('siteView');
+                if (siteView && !siteView.classList.contains('hidden')) {
+                    backToHome();
+                    window.history.pushState({ cbState: 'home' }, '');
+                    return;
+                }
+            });
+        } catch (_) {}
+    })();
 
     init();
 </script>
