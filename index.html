@@ -1896,6 +1896,29 @@
         <div id="filterPanel" class="filter-panel hidden">
             <div class="filter-panel-grid" id="filterPanelGrid">
                 <div class="filter-field">
+                    <label id="lblFilterDuration">കാലയളവ് (Duration)</label>
+                    <select id="filterDurationPreset" class="filter-select" onchange="applyBookFilterDurationPreset(this.value)">
+                        <option value="all" id="optFilterDurAll">എല്ലാം (All)</option>
+                        <option value="today" id="optFilterDurToday">ഇന്ന് (Today)</option>
+                        <option value="yesterday" id="optFilterDurYesterday">ഇന്നലെ (Yesterday)</option>
+                        <option value="thisWeek" id="optFilterDurThisWeek">ഈ ആഴ്ച (This Week)</option>
+                        <option value="lastWeek" id="optFilterDurLastWeek">കഴിഞ്ഞ ആഴ്ച (Last Week)</option>
+                        <option value="thisMonth" id="optFilterDurThisMonth">ഈ മാസം (This Month)</option>
+                        <option value="lastMonth" id="optFilterDurLastMonth">കഴിഞ്ഞ മാസം (Last Month)</option>
+                        <option value="thisYear" id="optFilterDurThisYear">ഈ വർഷം (This Year)</option>
+                        <option value="lastYear" id="optFilterDurLastYear">കഴിഞ്ഞ വർഷം (Last Year)</option>
+                        <option value="custom" id="optFilterDurCustom">കസ്റ്റം തീയതി (Custom)</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label id="lblFilterFromDate">മുതൽ (From)</label>
+                    <input type="date" id="filterFromDate" class="filter-select" onchange="onBookFilterCustomDateChange()">
+                </div>
+                <div class="filter-field">
+                    <label id="lblFilterToDate">വരെ (To)</label>
+                    <input type="date" id="filterToDate" class="filter-select" onchange="onBookFilterCustomDateChange()">
+                </div>
+                <div class="filter-field">
                     <label id="lblFilterType"></label>
                     <select id="filterType" class="filter-select" onchange="renderEntries()"></select>
                 </div>
@@ -1992,14 +2015,24 @@
         <form id="entryForm" onsubmit="saveEntry(event)">
             <input type="hidden" id="editEntryId">
             <input type="hidden" id="entryType">
+            <div class="form-row">
+                <div class="form-group">
+                    <label id="lblEntryDate"></label>
+                    <input type="date" id="entryDate" required>
+                </div>
+                <div class="form-group">
+                    <label id="lblEntryTime"></label>
+                    <input type="time" id="entryTime" oninput="updateEntryTime12hPreview()" onchange="updateEntryTime12hPreview()">
+                    <span id="entryTime12hPreview" class="time-12h-pill"></span>
+                </div>
+            </div>
             <div class="form-group">
                 <label id="lblEntryAmount"></label>
                 <div class="amt-calc-wrap">
-                    <input type="number" id="entryAmount" placeholder="0" step="0.01" required onfocus="syncCalcFromAmount()" oninput="syncCalcFromAmount()">
-                    <button type="button" class="calc-toggle-btn" id="btnToggleAmtCalc" onclick="toggleAmountCalc()" title="Calculator">🧮</button>
+                    <input type="text" id="entryAmount" placeholder="0" readonly inputmode="none" required onclick="openAmountCalc()" onfocus="openAmountCalc()" style="cursor:pointer; font-size:18px; font-weight:800; letter-spacing:0.3px;">
                 </div>
                 <div class="calc-pad hidden" id="amountCalcPad">
-                    <div class="calc-expr" id="amountCalcExpr"></div>
+                    <div class="calc-expr" id="amountCalcExpr">0</div>
                     <div class="calc-grid">
                         <button type="button" class="calc-btn clr" onclick="calcAction('C')">C</button>
                         <button type="button" class="calc-btn op" onclick="calcAction('(')">(</button>
@@ -2024,18 +2057,14 @@
                     </div>
                 </div>
             </div>
-            <div class="form-group">
-                <label id="lblEntryRemark"></label>
-                <textarea id="entryRemark" rows="2"></textarea>
-            </div>
-            <div class="form-group">
-                <label id="lblEntryParty"></label>
-                <div class="select-with-add">
-                    <select id="entryPartySelect"></select>
-                    <button type="button" class="btn-inline-add" id="btnAddPartyInline" onclick="promptAddSiteOption('parties', 'entryPartySelect')">+</button>
-                </div>
-            </div>
             <div class="form-row">
+                <div class="form-group">
+                    <label id="lblEntryParty"></label>
+                    <div class="select-with-add">
+                        <select id="entryPartySelect"></select>
+                        <button type="button" class="btn-inline-add" id="btnAddPartyInline" onclick="promptAddSiteOption('parties', 'entryPartySelect')">+</button>
+                    </div>
+                </div>
                 <div class="form-group">
                     <label id="lblEntryCategory"></label>
                     <div class="select-with-add">
@@ -2043,28 +2072,22 @@
                         <button type="button" class="btn-inline-add" id="btnAddCategoryInline" onclick="promptAddSiteOption('categories', 'entryCategory')">+</button>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label id="lblEntryMode"></label>
-                    <div class="select-with-add">
-                        <select id="entryMode"></select>
-                        <button type="button" class="btn-inline-add" id="btnAddModeInline" onclick="promptAddSiteOption('modes', 'entryMode')">+</button>
-                    </div>
+            </div>
+            <div class="form-group">
+                <label id="lblEntryRemark"></label>
+                <textarea id="entryRemark" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label id="lblEntryMode"></label>
+                <div class="select-with-add">
+                    <select id="entryMode"></select>
+                    <button type="button" class="btn-inline-add" id="btnAddModeInline" onclick="promptAddSiteOption('modes', 'entryMode')">+</button>
                 </div>
             </div>
             <!-- Dynamic Additional Columns -->
             <div id="customFieldsInputs"></div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label id="lblEntryDate"></label>
-                    <input type="date" id="entryDate" required>
-                </div>
-                <div class="form-group">
-                    <label id="lblEntryTime"></label>
-                    <input type="time" id="entryTime" oninput="updateEntryTime12hPreview()" onchange="updateEntryTime12hPreview()">
-                    <span id="entryTime12hPreview" class="time-12h-pill"></span>
-                </div>
-            </div>
+
             <div class="form-group">
                 <button type="button" id="entryAttachmentToggle" class="btn-sm-outline" onclick="toggleAttachmentBox()" style="width:100%; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; font-size:13.5px;">
                     <span id="lblEntryAttachment">📎 അറ്റാച്ച്ഡ് ഫയൽ</span>
@@ -4261,7 +4284,69 @@
         }
     }
 
+    function onBookFilterCustomDateChange() {
+        const presetSel = document.getElementById('filterDurationPreset');
+        if (presetSel) presetSel.value = 'custom';
+        renderEntries();
+    }
+
+    function applyBookFilterDurationPreset(preset, skipRender = false) {
+        const fromEl = document.getElementById('filterFromDate');
+        const toEl = document.getElementById('filterToDate');
+        if (!fromEl || !toEl) return;
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        if (preset === 'all') {
+            fromEl.value = '';
+            toEl.value = '';
+        } else if (preset === 'today') {
+            fromEl.value = fmt(today);
+            toEl.value = fmt(today);
+        } else if (preset === 'yesterday') {
+            const y = new Date(today); y.setDate(y.getDate() - 1);
+            fromEl.value = fmt(y);
+            toEl.value = fmt(y);
+        } else if (preset === 'thisWeek') {
+            const day = today.getDay();
+            const diffToMon = (day === 0 ? -6 : 1 - day);
+            const mon = new Date(today); mon.setDate(today.getDate() + diffToMon);
+            const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+            fromEl.value = fmt(mon);
+            toEl.value = fmt(sun);
+        } else if (preset === 'lastWeek') {
+            const day = today.getDay();
+            const diffToMon = (day === 0 ? -6 : 1 - day) - 7;
+            const mon = new Date(today); mon.setDate(today.getDate() + diffToMon);
+            const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+            fromEl.value = fmt(mon);
+            toEl.value = fmt(sun);
+        } else if (preset === 'thisMonth') {
+            const first = new Date(today.getFullYear(), today.getMonth(), 1);
+            const last = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            fromEl.value = fmt(first);
+            toEl.value = fmt(last);
+        } else if (preset === 'lastMonth') {
+            const first = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const last = new Date(today.getFullYear(), today.getMonth(), 0);
+            fromEl.value = fmt(first);
+            toEl.value = fmt(last);
+        } else if (preset === 'thisYear') {
+            fromEl.value = `${today.getFullYear()}-01-01`;
+            toEl.value = `${today.getFullYear()}-12-31`;
+        } else if (preset === 'lastYear') {
+            const ly = today.getFullYear() - 1;
+            fromEl.value = `${ly}-01-01`;
+            toEl.value = `${ly}-12-31`;
+        }
+        if (!skipRender) renderEntries();
+    }
+
     function clearAllFilters() {
+        if (document.getElementById('filterDurationPreset')) document.getElementById('filterDurationPreset').value = 'all';
+        if (document.getElementById('filterFromDate')) document.getElementById('filterFromDate').value = '';
+        if (document.getElementById('filterToDate')) document.getElementById('filterToDate').value = '';
         if (document.getElementById('filterType')) document.getElementById('filterType').value = '';
         if (document.getElementById('filterMode')) document.getElementById('filterMode').value = '';
         if (document.getElementById('filterCategory')) document.getElementById('filterCategory').value = '';
@@ -5938,14 +6023,17 @@
         const s = t();
         const site = getSite(currentSiteId);
         const search = document.getElementById('searchInput').value.toLowerCase();
+        const fromFilter = document.getElementById('filterFromDate') ? document.getElementById('filterFromDate').value : '';
+        const toFilter = document.getElementById('filterToDate') ? document.getElementById('filterToDate').value : '';
         const typeFilter = document.getElementById('filterType') ? document.getElementById('filterType').value : '';
         const modeFilter = document.getElementById('filterMode') ? document.getElementById('filterMode').value : '';
         const catFilter = document.getElementById('filterCategory') ? document.getElementById('filterCategory').value : '';
         const partyFilter = document.getElementById('filterParty') ? document.getElementById('filterParty').value : '';
         const customFilters = getCustomFilterValues();
         const customFilterKeys = Object.keys(customFilters);
-        updateFilterBadge(typeFilter, modeFilter, catFilter, partyFilter, customFilterKeys.length);
-        const { list, totalIn, totalOut, net } = getEnrichedSiteEntries();
+        const dateFilterCount = (fromFilter || toFilter) ? 1 : 0;
+        updateFilterBadge(typeFilter, modeFilter, catFilter, partyFilter, customFilterKeys.length + dateFilterCount);
+        const { list, totalIn, totalOut, net } = getEnrichedSiteEntries(fromFilter, toFilter, false);
 
         const filtered = [...list].reverse().filter(e => {
             const customVals = e.custom ? Object.values(e.custom).join(' ').toLowerCase() : '';
@@ -6853,9 +6941,18 @@
             chkNotes.checked = (site.pdfSettings && typeof site.pdfSettings.showNotes !== 'undefined')
                 ? site.pdfSettings.showNotes : true;
         }
+        const bookPreset = document.getElementById('filterDurationPreset') ? document.getElementById('filterDurationPreset').value : 'all';
+        const bookFrom = document.getElementById('filterFromDate') ? document.getElementById('filterFromDate').value : '';
+        const bookTo = document.getElementById('filterToDate') ? document.getElementById('filterToDate').value : '';
         const presetSel = document.getElementById('reportDurationPreset');
-        if (presetSel) presetSel.value = 'all';
-        applyDurationPreset('all', true);
+        if (bookFrom || bookTo || (bookPreset && bookPreset !== 'all')) {
+            if (presetSel) presetSel.value = bookPreset || 'custom';
+            if (document.getElementById('reportFromDate')) document.getElementById('reportFromDate').value = bookFrom;
+            if (document.getElementById('reportToDate')) document.getElementById('reportToDate').value = bookTo;
+        } else {
+            if (presetSel) presetSel.value = 'all';
+            applyDurationPreset('all', true);
+        }
         reportNotesDropdownOpen = false;
         buildReportModalTypesCheckboxes();
         buildReportCheckboxes();
@@ -7237,7 +7334,40 @@
         const toDate = document.getElementById('reportToDate').value;
         const chkOb = document.getElementById('chkShowOpeningBal');
         const showOpeningBal = chkOb ? chkOb.checked : ((site.pdfSettings && typeof site.pdfSettings.showOpeningBalance !== 'undefined') ? site.pdfSettings.showOpeningBalance : true);
-        const { list, totalIn, totalOut, net, openingBalance } = getEnrichedSiteEntries(fromDate, toDate, showOpeningBal);
+        const enrichedRaw = getEnrichedSiteEntries(fromDate, toDate, showOpeningBal);
+        const fSearch = (document.getElementById('searchInput') ? document.getElementById('searchInput').value : '').toLowerCase();
+        const fType = document.getElementById('filterType') ? document.getElementById('filterType').value : '';
+        const fMode = document.getElementById('filterMode') ? document.getElementById('filterMode').value : '';
+        const fCat = document.getElementById('filterCategory') ? document.getElementById('filterCategory').value : '';
+        const fParty = document.getElementById('filterParty') ? document.getElementById('filterParty').value : '';
+        const fCustom = getCustomFilterValues();
+        const fCustomKeys = Object.keys(fCustom);
+        const hasExtraFilter = !!(fSearch || fType || fMode || fCat || fParty || fCustomKeys.length);
+        let list = enrichedRaw.list;
+        let totalIn = enrichedRaw.totalIn;
+        let totalOut = enrichedRaw.totalOut;
+        let net = enrichedRaw.net;
+        let openingBalance = enrichedRaw.openingBalance;
+        if (hasExtraFilter) {
+            list = enrichedRaw.list.filter(e => {
+                const customVals = e.custom ? Object.values(e.custom).join(' ').toLowerCase() : '';
+                const matchText = !fSearch || (e.note || '').toLowerCase().includes(fSearch) || (e.party || '').toLowerCase().includes(fSearch) || (e.category || '').toLowerCase().includes(fSearch) || customVals.includes(fSearch) || String(e.amt).includes(fSearch);
+                const matchType = !fType || (fType === 'in' ? e.isIn : !e.isIn);
+                const matchMode = !fMode || (e.mode || 'Cash') === fMode;
+                const matchCat = !fCat || (e.category || '') === fCat;
+                const matchParty = !fParty || (e.party || '') === fParty;
+                const matchCustom = fCustomKeys.every(col => (e.custom && e.custom[col]) === fCustom[col]);
+                return matchText && matchType && matchMode && matchCat && matchParty && matchCustom;
+            });
+            totalIn = 0; totalOut = 0;
+            let run = showOpeningBal ? openingBalance : 0;
+            list = list.map(e => {
+                if (e.isIn) { totalIn += e.amt; run += e.amt; }
+                else { totalOut += e.amt; run -= e.amt; }
+                return { ...e, running: run };
+            });
+            net = (showOpeningBal ? openingBalance : 0) + totalIn - totalOut;
+        }
 
         let durationText = s.rptDurationAll;
         if (fromDate && toDate) {
@@ -8817,6 +8947,13 @@
     }
 
     let calcExpression = '';
+    function openAmountCalc() {
+        const pad = document.getElementById('amountCalcPad');
+        if (!pad) return;
+        pad.classList.remove('hidden');
+        syncCalcFromAmount();
+    }
+
     function toggleAmountCalc() {
         const pad = document.getElementById('amountCalcPad');
         if (!pad) return;
@@ -8868,10 +9005,16 @@
                 if (inp) inp.value = String(res);
                 if (exprEl) exprEl.textContent = String(res);
             }
+            const pad = document.getElementById('amountCalcPad');
+            if (pad) pad.classList.add('hidden');
             return;
         }
         calcExpression += key;
         if (exprEl) exprEl.textContent = calcExpression;
+        const liveVal = safeEvalCalc(calcExpression);
+        if (inp && liveVal !== null && liveVal !== '') {
+            inp.value = String(liveVal);
+        }
     }
 
     init();
